@@ -40,7 +40,6 @@ func (p Parser) PathFilter() git.PathFilter {
 }
 
 func (p *Parser) ExcludePath(path string) {
-	p.Exclude = append(p.Exclude, path)
 	p.excludeRe = append(p.excludeRe, patterns.NewLiteral(path))
 }
 

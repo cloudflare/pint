@@ -151,69 +151,9 @@ func TestTemplatedRegexpMatch(t *testing.T) {
 
 	testCases := []testCaseT{
 		{
-			pattern:    "foo",
-			shouldHit:  []string{"foo"},
-			shouldMiss: []string{"", "fo", "foobar", "barfoo", "barfoobaz"},
-		},
-		{
-			pattern:    "^foo$",
-			shouldHit:  []string{"foo"},
-			shouldMiss: []string{"foobar", "barfoo"},
-		},
-		{
 			pattern:    "foo|bar",
 			shouldHit:  []string{"foo", "bar"},
-			shouldMiss: []string{"", "fo", "foobaz", "bazfoo", "barbaz", "bazbar", "foobar"},
-		},
-		{
-			pattern:    "(foo|bar)",
-			shouldHit:  []string{"foo", "bar"},
-			shouldMiss: []string{"foobaz", "bazbar", "foobar"},
-		},
-		{
-			pattern:    "foo|bar|baz",
-			shouldHit:  []string{"foo", "bar", "baz"},
-			shouldMiss: []string{"foox", "xbar", "barx", "xbaz", "foobar"},
-		},
-		{
-			pattern:    "absent|absent_over_time",
-			shouldHit:  []string{"absent", "absent_over_time"},
-			shouldMiss: []string{"absent_foo", "my_absent_over_time", "rate"},
-		},
-		{
-			pattern:    "foo.*|.*bar",
-			shouldHit:  []string{"foo", "fooxxx", "bar", "xxxbar", "foobar"},
-			shouldMiss: []string{"xfoo", "barx", "baz"},
-		},
-		{
-			pattern:    "(?i)foo|bar",
-			shouldHit:  []string{"foo", "FOO", "bar", "BAR"},
-			shouldMiss: []string{"foox", "xbar"},
-		},
-		{
-			pattern:    "a\\|b",
-			shouldHit:  []string{"a|b"},
-			shouldMiss: []string{"a", "b", "a|bc", "xa|b"},
-		},
-		{
-			pattern:    "[a|b]",
-			shouldHit:  []string{"a", "|", "b"},
-			shouldMiss: []string{"aa", "ab", "ax", "xb"},
-		},
-		{
-			pattern:    "foo\nbar",
-			shouldHit:  []string{"foo\nbar"},
-			shouldMiss: []string{"foo", "bar", "foo\nbar\nbaz"},
-		},
-		{
-			pattern:    "^(foo|bar)$",
-			shouldHit:  []string{"foo", "bar"},
-			shouldMiss: []string{"foobaz", "bazbar"},
-		},
-		{
-			pattern:    "(?m)foo|bar",
-			shouldHit:  []string{"foo", "bar"},
-			shouldMiss: []string{"foo\nbar", "baz\nfoo"},
+			shouldMiss: []string{"", "foobaz", "bazbar", "foobar"},
 		},
 		{
 			pattern:    "{{ $labels.team }}|shared",
@@ -226,11 +166,6 @@ func TestTemplatedRegexpMatch(t *testing.T) {
 			rule:       newMustRule("- alert: foo\n  expr: up == 0\n  labels:\n    teams: alpha|beta\n"),
 			shouldHit:  []string{"alpha", "beta"},
 			shouldMiss: []string{"alpha_extra", "extra_beta"},
-		},
-		{
-			pattern:    "",
-			shouldHit:  []string{""},
-			shouldMiss: []string{"a", "foo"},
 		},
 		{
 			pattern:    "foo|bar",

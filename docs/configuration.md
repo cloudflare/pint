@@ -37,7 +37,7 @@ prometheus "..." {
 
 All regexp patterns use [Go regexp](https://pkg.go.dev/regexp) module and are fully anchored.
 This means that when you pass `.*` regexp expression internally it will be represented as
-`^.*$`, where `^` indicates beginning of a string and `$` is the end of string.
+`^(?:.*)$`, where `^` indicates beginning of a string and `$` is the end of string.
 This follows [PromQL behaviour](https://prometheus.io/docs/prometheus/latest/querying/basics/)
 for consistency with Prometheus.
 If you have a string `alice bob john` and you want to match a sub-string `bob`, then be sure to use
@@ -128,7 +128,7 @@ parser {
 **NOTE**: remember that all options that accept regexp patterns (shown as `"(.*)"` in syntax docs) are **anchored**.
 If you do set any patterns in the `parser` section then they must match the way you run pint.
 For example, if you have a git repository with a `rules` directory containing Prometheus rules then
-you might set `include = ["rules/.*"]` in the config. Internally, it will be parsed as the regexp `^rules/.*$`.
+you might set `include = ["rules/.*"]` in the config. Internally, it will be parsed as the regexp `^(?:rules/.*)$`.
 This means that if you then pass absolute paths to pint commands (`pint lint /my/repo/rules`) it won't match that regexp.
 If you do want to use pint with both relative and absolute paths, make sure your regexp patterns allow for it, example:
 
