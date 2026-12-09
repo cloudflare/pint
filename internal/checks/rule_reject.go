@@ -14,7 +14,7 @@ const (
 	RejectCheckName = "rule/reject"
 )
 
-func NewRejectCheck(l, a bool, k, v *TemplatedRegexp, s Severity) Reject {
+func NewRejectCheck(l, a bool, k, v *TemplatedRegexp, comment string, s Severity) Reject {
 	var instance string
 	r := []string{}
 	if k != nil {
@@ -30,6 +30,7 @@ func NewRejectCheck(l, a bool, k, v *TemplatedRegexp, s Severity) Reject {
 		checkAnnotations: a,
 		keyRe:            k,
 		valueRe:          v,
+		comment:          comment,
 		severity:         s,
 		instance:         instance,
 	}
@@ -38,6 +39,7 @@ func NewRejectCheck(l, a bool, k, v *TemplatedRegexp, s Severity) Reject {
 type Reject struct {
 	keyRe            *TemplatedRegexp
 	valueRe          *TemplatedRegexp
+	comment          string
 	instance         string
 	severity         Severity
 	checkLabels      bool
@@ -86,7 +88,7 @@ func (c Reject) reject(rule parser.Rule, label *parser.YamlKeyValue) (problems [
 			Lines:    label.Key.Pos.Lines(),
 			Reporter: c.Reporter(),
 			Summary:  "key not allowed",
-			Details:  "",
+			Details:  maybeComment(c.comment),
 			Diagnostics: []diags.Diagnostic{
 				{
 					Message:     fmt.Sprintf("key is not allowed to match `%s`.", c.keyRe.anchored),
@@ -109,7 +111,7 @@ func (c Reject) reject(rule parser.Rule, label *parser.YamlKeyValue) (problems [
 			},
 			Reporter: c.Reporter(),
 			Summary:  "value not allowed",
-			Details:  "",
+			Details:  maybeComment(c.comment),
 			Diagnostics: []diags.Diagnostic{
 				{
 					Message:     fmt.Sprintf("value is not allowed to match `%s`.", c.valueRe.anchored),

@@ -66,7 +66,9 @@ Results can optionally be reported as comments on a pull request when using one 
 - [GitHub API](https://docs.github.com/en/rest)
 - [GitLab API](https://docs.gitlab.com/ee/api/rest/)
 
-Exit code will be one (1) if any issues were detected with severity `Bug` or higher. This permits running
+Exit code will be one (1) if any issues were detected with severity `Bug` or higher
+(this can be customised using `--fail-on` flag).
+This permits running
 `pint` in your CI system whilst at the same you will get detailed reports on your source control system.
 
 If any commit on the PR contains `[skip ci]` or `[no ci]` somewhere in the commit message then pint will
@@ -212,7 +214,7 @@ pint watch rule_files local
 
 #### Accessing watch mode metrics
 
-Query `/metrics` HTTP endpoint to see all expose metrics, example with default flags:
+Query `/metrics` HTTP endpoint to see all exposed metrics, example with default flags:
 
 ```shell
 curl -s http://localhost:8080/metrics
@@ -230,13 +232,18 @@ scrape_configs:
 Available metrics:
 
 - `pint_problem` - exported for every problem detected by pint.
+  By default only problems with severity `bug` or higher are exported; pass
+  `--min-severity` flag to change the minimum severity.
   To avoid exposing too many metrics at once pass `--max-problems` flag to watch command.
   When this flag is set, pint will expose only up to `--max-problems` value number of
   `pint_problem` metrics.
-- `pint_problems` - this metric is the total number of all problems detected by pint,
-  including those not exported due to the `--max-problems` flag.
+- `pint_problems` - this metric is the total number of problems detected by pint
+  at or above `--min-severity`, including those not exported due to the
+  `--max-problems` flag.
+- `pint_rule_file_owner` - boolean metric exposing the configured owner for each rule file
+  that has an owner set via comments.
 
-The `pint problem` metric can include the `owner` label for each rule. This is useful
+The `pint_problem` metric includes the `owner` label for each rule (empty if no owner is set). This is useful
 to route alerts based on metrics to the right team.
 To set a rule owner add a `# pint file/owner $owner` comment in a file, to set
 an owner for all rules in that file. You can also set an owner per rule, by adding
@@ -330,26 +337,25 @@ parser {
 ## Control comments
 
 There is a number of comments you can add to your rule files in order to change
-pint behaviour, some of them allow you to exclude selected files or line, see
+pint behaviour, some of them allow you to exclude selected files or lines, see
 [docs here](./ignoring.md) for details.
 
-There are a few requirements for any comment to be recognized by pint:
-
-- All comments must have a `pint` prefix.
-- All comments must have at least one space between `#` symbol and `pint` prefix.
+All control comments must start with `#` followed by the `pint` prefix (spaces
+between `#` and `pint` are optional).
 
 Good comment examples:
 
 ```yaml
 # pint file/owner bob
 #   pint file/owner bob
+#pint file/owner bob
 ```
 
 Bad comment examples:
 
 ```yaml
 # file/owner bob
-#pint file/owner bob
+#pintfile/owner bob
 ```
 
 ## Release Notes

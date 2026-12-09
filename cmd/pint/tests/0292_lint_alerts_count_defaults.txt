@@ -1,0 +1,41 @@
+http response prometheus /api/v1/status/flags 200 {"status":"success","data":{"storage.tsdb.retention.time": "1d"}}
+http response prometheus /api/v1/metadata 200 {"status":"success","data":{}}
+http response prometheus /api/v1/status/config 200 {"status":"success","data":{"yaml":"global:\n  scrape_interval: 1m\n"}}
+http response prometheus /api/v1/query_range 200 {"status":"success","data":{"resultType":"matrix","result":[]}}
+http response prometheus /api/v1/query 200 {"status":"success","data":{"resultType":"vector","result":[]}}
+http start prometheus 127.0.0.1:2292
+
+exec pint --no-color lint --min-severity=info rules.yml
+! stdout .
+cmp stderr stderr.txt
+
+-- stderr.txt --
+level=INFO msg="Loading configuration file" path=.pint.hcl
+level=INFO msg="Finding all rules to check" paths=["rules.yml"]
+level=INFO msg="Configured new Prometheus server" name=prom uris=1 uptime=up tags=[] include=[] exclude=[]
+level=INFO msg="Checking Prometheus rules" entries=1 workers=10 online=true
+Information: alert count estimate (alerts/count)
+  ---> rules.yml:6 -> `alert1`
+6 |     expr: up{job="foo"} == 0
+              ^^^^^^^^^^^^^^^^^^
+              `prom` Prometheus server at http://127.0.0.1:2292 would trigger 0 alert(s) in the last 1d.
+
+level=INFO msg="Problems found" Information=1
+-- rules.yml --
+groups:
+- name: example
+  rules:
+  - alert: alert1
+    # pint disable promql/series(prom)
+    expr: up{job="foo"} == 0
+    for: 5m
+
+-- .pint.hcl --
+prometheus "prom" {
+  uri      = "http://127.0.0.1:2292"
+  timeout  = "5s"
+  required = true
+}
+rule {
+  alerts {}
+}

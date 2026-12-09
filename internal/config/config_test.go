@@ -1843,6 +1843,29 @@ rule {
 				Rule: newRule(t, "- record: foo\n  expr: sum(foo)\n"),
 			},
 		},
+		{
+			title: "for and keep_firing_for with same duration",
+			config: `
+rule {
+  for {
+    min = "5m"
+    max = "10m"
+  }
+  keep_firing_for {
+    min = "5m"
+    max = "10m"
+  }
+}
+`,
+			entry: &discovery.Entry{
+				State: discovery.Modified,
+				Path: discovery.Path{
+					Name:          "rules.yml",
+					SymlinkTarget: "rules.yml",
+				},
+				Rule: newRule(t, "- alert: foo\n  expr: sum(foo)\n"),
+			},
+		},
 	}
 
 	dir := t.TempDir()
@@ -2223,7 +2246,7 @@ func TestConfigErrors(t *testing.T) {
 	match = ""
   }
 }`,
-			err: "prometheusQuery discovery requires at least one template",
+			err: "filepath discovery requires at least one template",
 		},
 		{
 			config: `rule {

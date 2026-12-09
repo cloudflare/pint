@@ -9,7 +9,7 @@
 # --- Disabling checks with advanced match features ---
 
 # Disable promql/series only for rules that are being ADDED in a PR.
-# Existing (unmodified) rules still get the check, so broken edits are caught.
+# Modified and renamed rules still get the check, so broken edits are caught.
 rule {
   match {
     state = ["added"]

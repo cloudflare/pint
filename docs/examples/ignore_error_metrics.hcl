@@ -11,7 +11,7 @@ prometheus "prod" {
 
 # Extra global configuration for the promql/series check.
 check "promql/series" {
-  # Don't report missing metrics for any metric with name matching
+  # Report warnings instead of bugs for missing metrics matching
   # one of the regexp matchers below.
   ignoreMetrics = [
     ".+_error",

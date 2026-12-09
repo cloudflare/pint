@@ -42,7 +42,7 @@ on one side of the query. For example:
 ```js
 sum(foo{job="a"}) <--- This query will have results from all job="a" targets ready.
 /
-sum(bar{job="b})  <--- This query will have results only from one job="b" target ready.
+sum(bar{job="b"}) <--- This query will have results only from one job="b" target ready.
 > 0.1
 ```
 

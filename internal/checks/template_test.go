@@ -32,7 +32,7 @@ func TestTemplatedRegexpExpand(t *testing.T) {
 		{
 			input: "{{nil}}",
 			rule:  parser.Rule{},
-			err:   `template: regexp:1:125: executing "regexp" at <nil>: nil is not a command`,
+			err:   `template: regexp:1:145: executing "regexp" at <nil>: nil is not a command`,
 		},
 		{
 			input:  "",
@@ -53,6 +53,16 @@ func TestTemplatedRegexpExpand(t *testing.T) {
 			input:  "for is {{ $for }}",
 			rule:   newMustRule("- alert: foo\n  expr: foo\n  for: 5m\n"),
 			output: "^for is 5m$",
+		},
+		{
+			input:  "expr is {{ $expr }}",
+			rule:   newMustRule("- alert: foo\n  expr: up == 0\n"),
+			output: "^expr is up == 0$",
+		},
+		{
+			input:  "expr is {{ $expr }}",
+			rule:   newMustRule("- record: foo\n  expr: sum(up)\n"),
+			output: "^expr is sum(up)$",
 		},
 		{
 			input:  "record is {{ $record }}!",

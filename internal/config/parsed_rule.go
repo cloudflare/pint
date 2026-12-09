@@ -272,7 +272,7 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 					rule,
 					defaultStates,
 					checks.RejectCheckName,
-					checks.NewRejectCheck(true, false, re, nil, severity),
+					checks.NewRejectCheck(true, false, re, nil, reject.Comment, severity),
 					nil,
 				))
 			}
@@ -281,7 +281,7 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 					rule,
 					defaultStates,
 					checks.RejectCheckName,
-					checks.NewRejectCheck(true, false, nil, re, severity),
+					checks.NewRejectCheck(true, false, nil, re, reject.Comment, severity),
 					nil,
 				))
 			}
@@ -290,7 +290,7 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 					rule,
 					defaultStates,
 					checks.RejectCheckName,
-					checks.NewRejectCheck(false, true, re, nil, severity),
+					checks.NewRejectCheck(false, true, re, nil, reject.Comment, severity),
 					nil,
 				))
 			}
@@ -299,7 +299,7 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 					rule,
 					defaultStates,
 					checks.RejectCheckName,
-					checks.NewRejectCheck(false, true, nil, re, severity),
+					checks.NewRejectCheck(false, true, nil, re, reject.Comment, severity),
 					nil,
 				))
 			}
@@ -407,7 +407,7 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 					checks.SelectorCheckName,
 					checks.NewSelectorCheck(
 						checks.MustTemplatedRegexp(selector.Key),
-						checks.MustRawTemplatedRegexp(call.Key),
+						checks.MustTemplatedRegexp(call.Key),
 						name,
 						selector.Comment,
 						selector.GetSeverity(checks.Warning),

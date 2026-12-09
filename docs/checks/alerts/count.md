@@ -38,7 +38,7 @@ alerts {
   number of alerts is high enough.
 - `comment` - set a custom comment that will be added to reported problems.
 - `severity` - set custom severity for reported issues, defaults to `info`.
-  This can be only set when `minCount` is set to a non-zero value.
+  Setting a severity higher than `info` requires `minCount` to be set to a non-zero value.
 
 ## How to enable it
 

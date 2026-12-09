@@ -10,29 +10,23 @@ You will only ever see this check reporting problems if you have a file
 with a comment that looks like one of pint control comments
 (see [page](../../ignoring.md)) but pint cannot parse it.
 
-This might be, for example, when you're trying to disable some checks
-for a specific rule using `# pint disable ...`, but the comment is not
-"touching" any rule and so pint cannot apply it.
+This happens for example when a control comment is missing required arguments,
+has an invalid snooze timestamp, or has unexpected trailing text.
 
-Valid rule specific comments:
+Valid control comments:
 
 ```yaml
 # pint disable promql/series(my_metric)
-- record: foo
-  expr: sum(my_metric) without(instance)
-
-- record: foo
-  # pint disable promql/series(my_metric)
-  expr: sum(my_metric) without(instance)
+# pint snooze 2099-01-01 promql/series(my_metric)
+# pint ignore/line
 ```
 
-Invalid comment that's not attached to any rule:
+Invalid control comments:
 
 ```yaml
-# pint disable promql/series(my_metric)
-
-- record: foo
-  expr: sum(my_metric) without(instance)
+# pint disable
+# pint snooze invalid-date promql/series(my_metric)
+# pint ignore/line extra text
 ```
 
 ## Configuration

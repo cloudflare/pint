@@ -7,7 +7,11 @@ prometheus "prod" {
 }
 
 rule {
-  # Limit all range queries to at most 4h, regardless of retention.
+  # Limit alerting rule range queries to at most 4h, regardless of retention.
+  ignore {
+    kind = "recording"
+  }
+
   range_query {
     max        = "4h"
     comment    = "Range queries must not exceed 4h to keep query cost low"

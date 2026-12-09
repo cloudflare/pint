@@ -206,6 +206,33 @@
 
 ---
 
+[TestRejectCheck/rejected_key_/_comment - 1]
+- description: rejected key / comment
+  content: |
+    - alert: foo
+      expr: sum(foo)
+      labels:
+        bad: bar
+  output: |
+    4 |     bad: bar
+            ^^^ key is not allowed to match `^bad$`.
+  problem:
+    reporter: rule/reject
+    summary: key not allowed
+    details: 'Rule comment: custom comment'
+    diagnostics:
+    - message: key is not allowed to match `^bad$`.
+      firstcolumn: 1
+      lastcolumn: 3
+      kind: 0
+    lines:
+      first: 4
+      last: 4
+    severity: 2
+    anchor: 0
+
+---
+
 [TestRejectCheck/rejected_key_/_don't_check_annotations - 1]
 []
 
@@ -307,6 +334,33 @@
       first: 4
       last: 4
     severity: 1
+    anchor: 0
+
+---
+
+[TestRejectCheck/rejected_value_/_comment - 1]
+- description: rejected value / comment
+  content: |
+    - alert: foo
+      expr: sum(foo)
+      labels:
+        foo: bad
+  output: |
+    4 |     foo: bad
+                 ^^^ value is not allowed to match `^bad$`.
+  problem:
+    reporter: rule/reject
+    summary: value not allowed
+    details: 'Rule comment: custom comment'
+    diagnostics:
+    - message: value is not allowed to match `^bad$`.
+      firstcolumn: 1
+      lastcolumn: 3
+      kind: 0
+    lines:
+      first: 4
+      last: 4
+    severity: 2
     anchor: 0
 
 ---

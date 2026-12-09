@@ -138,7 +138,7 @@ func (c SelectorCheck) checkSource(keyRe, callRe *regexp.Regexp, s *source.Sourc
 					FirstColumn: int(vs.PosRange.Start) + 1,
 					LastColumn:  int(vs.PosRange.End),
 					Message: fmt.Sprintf(
-						"%s must specify `%s` label. Please add a `{%s=\"...\"} matcher.",
+						"%s must specify `%s` label. Please add a `{%s=\"...\"}` matcher.",
 						prefix, c.requiredName, c.requiredName,
 					),
 					Kind: diags.Issue,

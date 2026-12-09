@@ -58,7 +58,7 @@ func TestDiscoveryConfig(t *testing.T) {
 					},
 				},
 			},
-			err: "prometheusQuery discovery requires at least one template",
+			err: "filepath discovery requires at least one template",
 		},
 		{
 			conf: Discovery{

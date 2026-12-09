@@ -6,14 +6,14 @@ grand_parent: Documentation
 
 # promql/regexp
 
-This checks will inspect all query metric selectors that use regexp matchers
+This check will inspect all query metric selectors that use regexp matchers
 to look for common problems.
 
 ## Unnecessary regexp selectors
 
 This check will warn if metric selector uses a regexp match but the regexp query
 doesn't have any patterns and so a simple string equality match can be used.
-Since regexp checks are more expensive using a simple equality check if
+Since regexp checks are more expensive using a simple equality check is
 preferable.
 
 Example of a query that would trigger this warning:
@@ -43,7 +43,7 @@ This check will report selectors with redundant anchors.
 
 ## Smelly selectors
 
-Metric labels are suppose to be opaque strings that you use for filtering, but sometimes
+Metric labels are supposed to be opaque strings that you use for filtering, but sometimes
 you might end up with a single label value that is really a few different strings concatenated together,
 rather than a few different labels. Which then forces you to use regexp label selectors that target
 individual parts of that one very long label.

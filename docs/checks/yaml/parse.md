@@ -33,7 +33,7 @@ will load any value that can be represented as a string, for example a number:
 - alert: Foo
   expr: up == 0
   annotations:
-    priotity: 1
+    priority: 1
 ```
 
 The above rule will work in Prometheus but, for example, if you try to parse

@@ -6,7 +6,7 @@ grand_parent: Documentation
 
 # rule/link
 
-This check allows to validate if URLs passed in alerting rule
+This check allows to validate URLs passed in alerting rule
 annotations. It will send a GET request to each link matching
 configured regexp and warn if it gets a non-200 response.
 
@@ -25,20 +25,20 @@ link "$pattern" {
 ```
 
 - `$pattern` - regexp pattern to match, each rule will only check link
-  URLs that match this patter. This can be templated to reference checked
+  URLs that match this pattern. This can be templated to reference checked
   rule fields, see [Configuration](../../configuration.md) for details.
 - `uri` - optional URI rewrite rule, this will be used as the URI for all
   requests if specified, regexp capture groups can be referenced here.
 - `comment` - set a custom comment that will be added to reported problems.
 - `severity` - set custom severity for reported issues, defaults to a bug.
-- `timeout` - timeout to be used for all request, defaults to 1 minute.
-- `headers` - a list of HTTP headers to set on all requests.
+- `timeout` - timeout to be used for all requests, defaults to 1 minute.
+- `headers` - a map of HTTP headers to set on all requests.
 
 ## How to enable it
 
 This check is not enabled by default as it requires explicit configuration
 to work.
-To enable it add one or more `rule {...}` blocks and specify all rejected patterns
+To enable it add one or more `rule {...}` blocks and specify all link patterns
 there.
 
 Examples:

@@ -19,8 +19,8 @@ report {
 }
 ```
 
-- `comment` - set a custom comment that will be added to reported problems.
-- `severity` - set custom severity for reported issues.
+- `comment` - required custom comment that will be added to reported problems.
+- `severity` - required severity for reported issues.
 
 ## How to enable it
 
@@ -29,7 +29,7 @@ to work.
 To enable it add one or more `rule {...}` blocks that matches some rules and
 then add a `report` block there.
 
-Example where we block all recording rule:
+Example where we block all recording rules:
 
 ```js
 rule {

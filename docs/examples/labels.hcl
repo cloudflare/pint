@@ -18,7 +18,7 @@ rule {
   label "components" {
     # Every alerting rule must have this label set.
     required = true
-    # If any alerting rule fails our check pint will report his as a 'Bug'
+    # If any alerting rule fails our check pint will report this as a 'Bug'
     # severity problem, which will fail (exit with non-zero exit code)
     # when running 'pint lint' or 'pint ci'.
     # Set it to 'warning' if you don't want to fail pint runs.

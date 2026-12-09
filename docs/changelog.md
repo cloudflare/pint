@@ -6,6 +6,23 @@
 
 - `go-yaml` was upgraded to v4 and this version gives us more information
   in YAML parsing errors.
+- `rule/for` check instance names now include the field name (`for` or `keep_firing_for`).
+  Existing disable comments must be updated to include it,
+  for example `rule/for(5m:0)` must now be one of:
+  - `rule/for(for:5m:0)`
+  - `rule/for(keep_firing_for:5m:0)`
+
+### Fixed
+
+- `alerts` configuration block now treats `range`, `step`, and `resolve` as optional
+  and applies their documented defaults (`1d`, `1m`, `5m`).
+- `promql/selector` `call` patterns are now anchored as documented, so `call "rate"`
+  no longer matches `irate`, and check instance names use `^pattern$`.
+- Added missing `$expr` variable alias for templated regexps.
+- `rule/reject` now includes the configured `comment` in reported problem details.
+- `prometheus.uptime` is now validated as a PromQL metric selector, so selectors with
+  label matchers such as `up{job="prometheus"}` are accepted.
+- Fixed `filepath` discovery error message when no `template` block is configured.
 
 ## v0.90.0
 

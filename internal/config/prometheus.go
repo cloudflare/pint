@@ -6,7 +6,6 @@ import (
 	"crypto/x509"
 	"errors"
 	"fmt"
-	"go/parser"
 	"log/slog"
 	"net/url"
 	"os"
@@ -16,6 +15,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
+	"github.com/cloudflare/pint/internal/parser"
 	"github.com/cloudflare/pint/internal/promapi"
 )
 
@@ -115,7 +115,7 @@ func (pc PrometheusConfig) validate() error {
 	}
 
 	if pc.Uptime != "" {
-		if _, err := parser.ParseExpr(pc.Uptime); err != nil {
+		if _, err := parser.PromQLParser.ParseMetricSelector(pc.Uptime); err != nil {
 			return fmt.Errorf("invalid Prometheus uptime metric selector %q: %w", pc.Uptime, err)
 		}
 	}

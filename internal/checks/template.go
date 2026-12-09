@@ -8,10 +8,10 @@ import (
 	"github.com/cloudflare/pint/internal/parser"
 )
 
-var aliases = "{{ $alert := .Alert }}{{ $record := .Record }}{{ $for := .For }}{{ $labels := .Labels }}{{ $annotations := .Annotations }}"
+var aliases = "{{ $alert := .Alert }}{{ $record := .Record }}{{ $expr := .Expr }}{{ $for := .For }}{{ $labels := .Labels }}{{ $annotations := .Annotations }}"
 
-func NewTemplatedRegexp(s string) (*TemplatedRegexp, error) {
-	tr := TemplatedRegexp{anchored: "^" + s + "$", original: s, static: nil}
+func newTemplatedRegexp(anchored, original string) (*TemplatedRegexp, error) {
+	tr := TemplatedRegexp{anchored: anchored, original: original, static: nil}
 	re, expanded, err := tr.expand(parser.Rule{})
 	if err != nil {
 		return nil, err
@@ -22,16 +22,12 @@ func NewTemplatedRegexp(s string) (*TemplatedRegexp, error) {
 	return &tr, nil
 }
 
+func NewTemplatedRegexp(s string) (*TemplatedRegexp, error) {
+	return newTemplatedRegexp("^"+s+"$", s)
+}
+
 func NewRawTemplatedRegexp(s string) (*TemplatedRegexp, error) {
-	tr := TemplatedRegexp{anchored: s, original: s, static: nil}
-	re, expanded, err := tr.expand(parser.Rule{})
-	if err != nil {
-		return nil, err
-	}
-	if expanded == tr.anchored {
-		tr.static = re
-	}
-	return &tr, nil
+	return newTemplatedRegexp(s, s)
 }
 
 func MustTemplatedRegexp(re string) *TemplatedRegexp {

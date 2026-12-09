@@ -9,8 +9,9 @@ grand_parent: Documentation
 This check can be used to enforce rule ownership comments used by `pint watch`
 command when exporting metrics about problems detected in rules.
 
-If you see this check reports it means that `--require-owner` flag is enabled
-for pint and a rule file is missing required ownership comment.
+If you see this check reporting problems it means that either `--require-owner`
+is enabled and a rule is missing an ownership comment, or a `# pint file/owner`
+/ `# pint rule/owner` comment does not match `owners.allowed`.
 
 To set a rule owner add a `# pint file/owner $owner` comment in a file, to set
 an owner for all rules in that file. You can also set an owner per rule, by adding
@@ -31,7 +32,9 @@ Example:
 
 ## Configuration
 
-This check doesn't have any configuration options.
+This check can optionally be configured with a list of allowed owner names
+using the `owners` configuration block, see [Owners](../../configuration.md#owners)
+for details.
 
 ## How to enable it
 

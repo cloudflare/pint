@@ -1,7 +1,7 @@
 # Example using templated regular expressions.
 # Some checks allow regexp patterns to reference rule fields using
 # Go text/template syntax. Exposed fields are:
-#   $alert, $record, $for, $labels.<name>, $annotations.<name>
+#   $alert, $record, $expr, $for, $labels.<name>, $annotations.<name>
 
 # Reject label or annotation values that are identical to the alert name.
 # This prevents redundant labels like "alertname: foo" on an alert named "foo".
@@ -18,8 +18,9 @@ rule {
   }
 }
 
-# Require all recording rule names to contain the value of the "team" label.
-# If a rule has labels: { team: "platform" }, the name must include "platform".
+# Require all recording rule names to start with the value of the "team" label
+# followed by a colon. If a rule has labels: { team: "platform" }, the name
+# must start with "platform:".
 rule {
   match {
     kind = "recording"

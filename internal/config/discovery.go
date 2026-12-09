@@ -291,7 +291,7 @@ func (fp FilePath) validate() (err error) {
 		}
 	}
 	if len(fp.Template) == 0 {
-		return errors.New("prometheusQuery discovery requires at least one template")
+		return errors.New("filepath discovery requires at least one template")
 	}
 	for _, pt := range fp.Template {
 		if err = pt.validate(); err != nil {

@@ -28,8 +28,11 @@ for more details.
 
 This check will also warn if an annotation template uses `.Value` to display
 the result of a query that uses `rate()`, `irate()`, or `deriv()` without
-applying one of the `humanize` template functions. These functions produce
-very small floating point numbers that are hard to read without formatting.
+formatting it using one of the `humanize` functions or `printf`. These functions
+produce very small floating point numbers that are hard to read without formatting.
+
+It will also report a problem if a label or annotation template references a label
+that cannot be produced by the alert's `expr`.
 
 This check will also validate any PromQL query passed to the `query` template
 function. It will report a problem if the query has a syntax error, or if the

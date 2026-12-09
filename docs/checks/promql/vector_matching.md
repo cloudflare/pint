@@ -42,9 +42,7 @@ of the query have different sets of labels causing no results to be returned.
 **NOTE**: it's impossible for this check to inspect all time series in Prometheus
 against all other series as it would be too expensive.
 It will first check if given query returns anything, and
-only if it doesn't it will run extra checks. When running extra checks it will sample
-only a few time series from each side of the query, so it might not find all possible
-issues.
+only if it doesn't it will run extra checks comparing label sets from each side of the query.
 
 ## Configuration
 

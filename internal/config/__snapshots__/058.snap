@@ -84,7 +84,7 @@ checks:
 - promql/impossible
 - promql/nan
 - group/interval
-- promql/selector(absent:^.+_total$:job)
-- promql/selector(absent:^.+_total$:namespace)
+- promql/selector(^absent$:^.+_total$:job)
+- promql/selector(^absent$:^.+_total$:namespace)
 
 ---

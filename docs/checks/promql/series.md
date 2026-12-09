@@ -65,7 +65,7 @@ alerting rule with matching name defined. For queries that don't pass any
 ### Your query is using recording rules
 
 If a metric isn't present in Prometheus but pint finds a recording rule
-with matching name then it will emit a warning and skip further checks.
+with matching name then it will emit an informational report and skip further checks.
 
 Example with alert rule that depends on two recording rules:
 
@@ -87,8 +87,8 @@ If all three rules were added in a single PR and pint didn't try to match
 metrics to recording rule then `pint ci` would block such PR because metrics
 this alert is using are not present in Prometheus.
 
-To avoid this pint will only emit a warning, to make it obvious that it was
-unable to run a full set of checks, but won't report any problems.
+To avoid this pint will only emit an informational report, to make it obvious that it was
+unable to run a full set of checks, and won't report a bug.
 
 For best results you should split your PR and first add all recording rules
 before adding the alert that depends on it. Otherwise pint might miss some
@@ -180,8 +180,8 @@ check "promql/series" {
   but the name matches any of provided regexp matchers then pint will only report a
   warning, instead of a bug level report.
 - `ignoreMatchingElsewhere` - list of [metric selectors](https://prometheus.io/docs/prometheus/latest/querying/basics/#time-series-selectors), when `promql/series` validates if `foo` is present on Prometheus
-  `promA` but if finds it on another Prometheus (`promB`) and the time series found on `promB`
-  match any of the selector specified here, then pint won't report `foo` as missing.
+  `promA` but it finds it on another Prometheus (`promB`) and the time series found on `promB`
+  match any of the selectors specified here, then pint won't report `foo` as missing.
 - `ignoreLabelsValue` - allows to configure a global list of label **names** for which pint
   should **NOT** report problems if there's a query that uses a **value** that does not exist.
   This can be also set per rule using `# pint rule/set promql/series ignore/label-value $labelName`
@@ -229,7 +229,7 @@ to metric selectors in queries that match the selector in `ignoreLabelsValue`.
 For example if you have a rule that uses the same metric with two different selectors:
 
 ```yaml
-- alerts: ...
+- alert: ...
   expr: |
     rate(http_requests_total{env="prod", code="401"}[5m]) > 0
     or
@@ -267,19 +267,19 @@ We also have this configuration for pint:
 
 ```js
 check "promql/series" {
-  ignoreMatchingElsewhere = {
+  ignoreMatchingElsewhere = [
     "{job=\"pushgateway\"}"
-  }
+  ]
 }
 ```
 
 When pint checks the rule using this query it will run `promql/series`
 three times - once for `promA`, once for `promB` and once for `promC`.
 When it runs on `promB` it doesn't find `my_service_errors_total{env="prod"}` present, so it checks
-`promA` and `promB` to tell you if it's present there. Since `promA` has `my_service_errors_total{env="prod"}`
+`promA` and `promC` to tell you if it's present there. Since `promA` has `my_service_errors_total{env="prod"}`
 time series present pint will next check if these time series match any of the selectors from `ignoreMatchingElsewhere`.
 `my_service_errors_total{env="prod", job="pushgateway", instance="foo", reason="bad request"}` matches `{job="pushgateway"}`
-so pint decided NOT to report that `foo` is missing on `promB`.
+so pint decides NOT to report that `my_service_errors_total` is missing on `promB`.
 
 ### min-age
 
@@ -312,7 +312,7 @@ Example:
 
 - record: ...
   # Report problems if:
-  # - metric "foo" is missing for at least 1 hour (defaults)
+  # - metric "foo" is missing for at least 2 hours (default)
   # - metric "bar{instance=xxx}" is missing for at least 4 hours
   # pint rule/set promql/series(bar{instance="xxx"}) min-age 4h
   expr: sum(foo) / sum(bar{instance="xxx"})
@@ -456,7 +456,7 @@ Example:
 ```
 
 Matching is done the same way PromQL matchers work - if the selector from
-the query has more matchers than the comment the it will be still matched.
+the query has more matchers than the comment then it will still be matched.
 
 Example:
 
