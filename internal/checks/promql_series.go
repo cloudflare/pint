@@ -37,6 +37,7 @@ type PromqlSeriesSettings struct {
 }
 
 func (c *PromqlSeriesSettings) Validate() error {
+	c.ignoreMetricsRe = nil
 	for _, raw := range c.IgnoreMetrics {
 		re, err := patterns.NewAnchored(raw)
 		if err != nil {

@@ -46,11 +46,8 @@ func (c Check) Decode() (s CheckSettings, err error) {
 }
 
 func (c Check) validate() error {
-	s, err := c.Decode()
-	if err != nil {
-		return err
-	}
-	return s.Validate()
+	_, err := c.Decode()
+	return err
 }
 
 type CheckSettings interface {

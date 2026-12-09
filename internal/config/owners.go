@@ -13,6 +13,7 @@ type Owners struct {
 }
 
 func (o *Owners) validate() error {
+	o.allowedRe = nil
 	for _, pattern := range o.Allowed {
 		re, err := patterns.CompileAnchored(pattern)
 		if err != nil {

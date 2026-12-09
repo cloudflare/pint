@@ -11,13 +11,17 @@
   for example `rule/for(5m:0)` must now be one of:
   - `rule/for(for:5m:0)`
   - `rule/for(keep_firing_for:5m:0)`
+- `promql/selector` `call` patterns are now anchored as documented, so `call "rate"`
+  no longer matches `irate`, and check instance names now wrap the `call` pattern
+  with `^...$`.
+  Existing disable comments must be updated to include them,
+  for example `promql/selector(absent:^up$:job)` must now be
+  `promql/selector(^absent$:^up$:job)`.
 
 ### Fixed
 
 - `alerts` configuration block now treats `range`, `step`, and `resolve` as optional
   and applies their documented defaults (`1d`, `1m`, `5m`).
-- `promql/selector` `call` patterns are now anchored as documented, so `call "rate"`
-  no longer matches `irate`, and check instance names use `^pattern$`.
 - Added missing `$expr` variable alias for templated regexps.
 - `rule/reject` now includes the configured `comment` in reported problem details.
 - `prometheus.uptime` is now validated as a PromQL metric selector, so selectors with
@@ -28,6 +32,7 @@
 - Reported problems and logs now show configured regexp patterns as written,
   without extra `^...$` wrappers.
 - Invalid regexps passed to `--disabled` (`-d`) now return an error instead of panicking.
+- Fixed `prometheus` `exclude` disabling the server for all paths when `include` is not set.
 
 ## v0.90.0
 

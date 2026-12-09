@@ -202,9 +202,24 @@ func TestSetDisabledChecks(t *testing.T) {
 			expected: []string{checks.SyntaxCheckName, checks.RateCheckName},
 		},
 		{
+			title:    "alternation anchored to full check name",
+			inputs:   [][]string{{checks.RateCheckName + "|" + checks.NaNCheckName}},
+			expected: []string{checks.RateCheckName + "|" + checks.NaNCheckName, checks.NaNCheckName, checks.RateCheckName},
+		},
+		{
+			title:    "alternation partial pattern does not match",
+			inputs:   [][]string{{"promql/rat|promql/na"}},
+			expected: []string{"promql/rat|promql/na"},
+		},
+		{
 			title:  "invalid regexp",
 			inputs: [][]string{{"(.+++)"}},
 			err:    "error parsing regexp: invalid nested repetition operator: `++`",
+		},
+		{
+			title:  "unmatched closing paren",
+			inputs: [][]string{{"foo)(bar"}},
+			err:    "error parsing regexp: unexpected ): `foo)(bar`",
 		},
 	}
 
@@ -232,7 +247,7 @@ func TestSetDisabledChecks(t *testing.T) {
 				}
 				require.NoError(t, err)
 			}
-			require.Equal(t, tc.expected, cfg.Checks.Disabled)
+			require.ElementsMatch(t, tc.expected, cfg.Checks.Disabled)
 		})
 	}
 }

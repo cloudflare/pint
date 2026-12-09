@@ -6,7 +6,85 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/require"
+
+	"github.com/cloudflare/pint/internal/patterns"
 )
+
+func TestFailoverGroupIsEnabledForPath(t *testing.T) {
+	mustAnchored := func(t *testing.T, raw []string) []patterns.AnchoredRegexp {
+		t.Helper()
+		out := make([]patterns.AnchoredRegexp, 0, len(raw))
+		for _, s := range raw {
+			re, err := patterns.NewAnchored(s)
+			require.NoError(t, err)
+			out = append(out, re)
+		}
+		return out
+	}
+
+	type testCaseT struct {
+		name    string
+		path    string
+		include []string
+		exclude []string
+		enabled bool
+	}
+
+	testCases := []testCaseT{
+		{
+			name:    "no filters enables any path",
+			path:    "rules/foo.yml",
+			enabled: true,
+		},
+		{
+			name:    "exclude only disables matching path",
+			exclude: []string{"rules/excluded.yml"},
+			path:    "rules/excluded.yml",
+			enabled: false,
+		},
+		{
+			name:    "exclude only enables non-matching path",
+			exclude: []string{"rules/excluded.yml"},
+			path:    "rules/allowed.yml",
+			enabled: true,
+		},
+		{
+			name:    "include only enables matching path",
+			include: []string{"rules/foo.yml|rules/bar.yml"},
+			path:    "rules/bar.yml",
+			enabled: true,
+		},
+		{
+			name:    "include only disables non-matching path",
+			include: []string{"rules/foo.yml|rules/bar.yml"},
+			path:    "rules/foo.yml.bak",
+			enabled: false,
+		},
+		{
+			name:    "exclude takes precedence over include",
+			include: []string{"rules/.*"},
+			exclude: []string{"rules/secret.yml"},
+			path:    "rules/secret.yml",
+			enabled: false,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			fg := NewFailoverGroup(
+				"test",
+				"",
+				nil,
+				false,
+				"up",
+				mustAnchored(t, tc.include),
+				mustAnchored(t, tc.exclude),
+				nil,
+			)
+			require.Equal(t, tc.enabled, fg.IsEnabledForPath(tc.path))
+		})
+	}
+}
 
 func TestFailoverGroupStartWorkers(t *testing.T) {
 	type testCaseT struct {

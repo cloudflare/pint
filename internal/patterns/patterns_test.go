@@ -194,6 +194,11 @@ func TestNewLiteral(t *testing.T) {
 			shouldHit:  []string{"a|b"},
 			shouldMiss: []string{"a", "b"},
 		},
+		{
+			input:      `[a]+(b)?^$\`,
+			shouldHit:  []string{`[a]+(b)?^$\`},
+			shouldMiss: []string{"ab", "a", `[a]+(b)?^$\x`},
+		},
 	}
 
 	for _, tc := range testCases {

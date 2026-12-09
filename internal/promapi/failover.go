@@ -153,13 +153,13 @@ func (fg *FailoverGroup) MergeUpstreams(src *FailoverGroup) {
 }
 
 func (fg *FailoverGroup) IsEnabledForPath(path string) bool {
-	if len(fg.pathsInclude) == 0 && len(fg.pathsExclude) == 0 {
-		return true
-	}
 	for _, re := range fg.pathsExclude {
 		if re.MatchString(path) {
 			return false
 		}
+	}
+	if len(fg.pathsInclude) == 0 {
+		return true
 	}
 	for _, re := range fg.pathsInclude {
 		if re.MatchString(path) {

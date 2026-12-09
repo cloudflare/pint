@@ -28,6 +28,7 @@ type RuleDependencySettings struct {
 }
 
 func (c *RuleDependencySettings) Validate() error {
+	c.ignoreGroupMismatchRe = nil
 	for _, raw := range c.IgnoreGroupMismatch {
 		re, err := patterns.CompileAnchored(raw)
 		if err != nil {
