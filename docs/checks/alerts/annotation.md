@@ -181,7 +181,7 @@ groups:
       expr: ...
 ```
 
-Where `$value` is the _anchored_ value of the `value` option.
+Where `$value` is the *anchored* value of the `value` option.
 
 Example rule:
 

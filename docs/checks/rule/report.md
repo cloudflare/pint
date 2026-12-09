@@ -77,5 +77,5 @@ You can disable this check until a given time by adding a comment to it. Example
 
 Where `$TIMESTAMP` is either [RFC3339](https://www.rfc-editor.org/rfc/rfc3339)
 formatted or `YYYY-MM-DD`.
-Adding this comment will disable `rule/report` _until_ `$TIMESTAMP`, after which
+Adding this comment will disable `rule/report` *until* `$TIMESTAMP`, after which
 the check will be re-enabled.
