@@ -21,7 +21,7 @@ Pint will ignore any disk space limits, since that doesn't tell us
 what the effective time retention is.
 But it will check the value of `--storage.tsdb.retention.time` flag passed
 to Prometheus and it will warn if any selector tries to query more
-data then Prometheus can store.
+data than Prometheus can store.
 
 For example if Prometheus is running with `--storage.tsdb.retention.time=30d`
 then it will store up to 30 days of historical metrics data.
@@ -138,7 +138,8 @@ To disable a custom maximum range duration rule use:
 # pint disable promql/range_query($duration)
 ```
 
-Where `$duration` is the value of `max` option in `range_query` rule.
+Where `$duration` is the humanized value of the `max` option in the `range_query`
+rule (for example `24h` becomes `1d`, and `90m` becomes `1h30m`).
 
 Example:
 
@@ -156,5 +157,5 @@ You can disable this check until a given time by adding a comment to it. Example
 
 Where `$TIMESTAMP` is either [RFC3339](https://www.rfc-editor.org/rfc/rfc3339)
 formatted or `YYYY-MM-DD`.
-Adding this comment will disable `promql/range_query` _until_ `$TIMESTAMP`, after which
+Adding this comment will disable `promql/range_query` *until* `$TIMESTAMP`, after which
 the check will be re-enabled.

@@ -32,7 +32,7 @@ annotation "$pattern" {
   By default the whole annotation value is validated against `value` regexp or
   the `values` list. If you want to break the value into sub-strings and
   validate each of them independently you can do this by setting `token`
-  to a regexp that captures a single sub-string.
+  to an unanchored regexp matching each token.
 - `value` - optional value regexp to enforce, if not set pint will only
   check if the annotation exists.
 - `values` - optional list of allowed values - this is an alternative to using
@@ -66,7 +66,7 @@ rule {
   annotation "dashboard" {
     severity = "bug"
     comment  = "You must add a link to a Grafana dashboard showing impact of this alert"
-    value    = "https://grafana\.example\.com/.+"
+    value    = "https://grafana\\.example\\.com/.+"
   }
 }
 ```
@@ -152,7 +152,7 @@ groups:
   - name: ...
     rules:
     # pint disable alerts/annotation($pattern:$required)
-    - record: ...
+    - alert: ...
       expr: ...
 ```
 
@@ -176,24 +176,26 @@ Example comment disabling that rule:
 groups:
   - name: ...
     rules:
-    # pint disable alerts/annotation($pattern:$value:$required)
-    - record: ...
+    # pint disable alerts/annotation($pattern=~$value:$required)
+    - alert: ...
       expr: ...
 ```
+
+Where `$value` is the *anchored* value of the `value` option.
 
 Example rule:
 
 ```js
 annotation "dashboard" {
   severity = "bug"
-  value    = "https://grafana\.example\.com/.+"
+  value    = "https://grafana\\.example\\.com/.+"
 }
 ```
 
 Example comment disabling that rule:
 
 ```yaml
-# pint disable alerts/annotation(dashboard:https://grafana\.example\.com/.+:true)
+# pint disable alerts/annotation(dashboard=~^https://grafana\.example\.com/.+$:false)
 ```
 
 ## How to snooze it

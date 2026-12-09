@@ -5,7 +5,6 @@ import (
 	"io/fs"
 	"os"
 	"path"
-	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
@@ -17,6 +16,7 @@ import (
 	"github.com/cloudflare/pint/internal/discovery"
 	"github.com/cloudflare/pint/internal/git"
 	"github.com/cloudflare/pint/internal/parser"
+	"github.com/cloudflare/pint/internal/patterns"
 )
 
 func TestGlobPathFinder(t *testing.T) {
@@ -33,6 +33,12 @@ func TestGlobPathFinder(t *testing.T) {
 	testRuleBody := "# pint file/owner bob\n\n- record: foo\n  expr: sum(foo)\n"
 	testFile := p.Parse(strings.NewReader(testRuleBody))
 	require.NoError(t, testFile.Error.Err)
+	mustAnchored := func(s string) patterns.AnchoredRegexp {
+		re, err := patterns.NewAnchored(s)
+		require.NoError(t, err)
+		return re
+	}
+	relaxedAll := []patterns.AnchoredRegexp{mustAnchored(".*")}
 	testCases := []testCaseT{
 		{
 			files:  map[string]string{},
@@ -49,7 +55,7 @@ func TestGlobPathFinder(t *testing.T) {
 				".git/config": "test",
 				"bar.yml":     testRuleBody,
 			},
-			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, []*regexp.Regexp{regexp.MustCompile(".*")}), parser.DefaultOptions, nil),
+			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, relaxedAll), parser.DefaultOptions, nil),
 			entries: []*discovery.Entry{
 				{
 					State: discovery.Noop,
@@ -111,7 +117,7 @@ func TestGlobPathFinder(t *testing.T) {
 		},
 		{
 			files:  map[string]string{"bar.yml": testRuleBody},
-			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, []*regexp.Regexp{regexp.MustCompile(".*")}), parser.DefaultOptions, nil),
+			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, relaxedAll), parser.DefaultOptions, nil),
 			entries: []*discovery.Entry{
 				{
 					State: discovery.Noop,
@@ -127,7 +133,7 @@ func TestGlobPathFinder(t *testing.T) {
 		},
 		{
 			files:  map[string]string{"foo/bar.yml": testRuleBody + "\n\n# pint file/owner alice\n"},
-			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, []*regexp.Regexp{regexp.MustCompile(".*")}), parser.DefaultOptions, nil),
+			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, relaxedAll), parser.DefaultOptions, nil),
 			entries: []*discovery.Entry{
 				{
 					State: discovery.Noop,
@@ -161,7 +167,7 @@ func TestGlobPathFinder(t *testing.T) {
 		},
 		{
 			files:  map[string]string{"bar.yml": "record:::{}\n  expr: sum(foo)\n\n# pint file/owner bob\n"},
-			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, []*regexp.Regexp{regexp.MustCompile(".*")}), parser.DefaultOptions, nil),
+			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, relaxedAll), parser.DefaultOptions, nil),
 			entries: []*discovery.Entry{
 				{
 					State: discovery.Noop,
@@ -301,7 +307,7 @@ func TestGlobPathFinder(t *testing.T) {
 			symlinks: map[string]string{
 				"b/c/link.yml": "../../a/bar.yml",
 			},
-			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, []*regexp.Regexp{regexp.MustCompile(".*")}), parser.DefaultOptions, nil),
+			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, relaxedAll), parser.DefaultOptions, nil),
 		},
 		{
 			files: map[string]string{"a/bar.yml": "xxx:\nyyy:\n"},
@@ -341,14 +347,14 @@ func TestGlobPathFinder(t *testing.T) {
 			symlinks: map[string]string{
 				"b/c/link.yml": "../../a/bar.yml",
 			},
-			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, []*regexp.Regexp{regexp.MustCompile(".*")}), parser.DefaultOptions, nil),
+			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, relaxedAll), parser.DefaultOptions, nil),
 		},
 		{
 			files: map[string]string{"a/bar.yml": "xxx:\nyyy:\n"},
 			symlinks: map[string]string{
 				"b/c/d": "../../a",
 			},
-			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, []*regexp.Regexp{regexp.MustCompile(".*")}), parser.DefaultOptions, nil),
+			finder: discovery.NewGlobFinder([]string{"*"}, git.NewPathFilter(nil, nil, relaxedAll), parser.DefaultOptions, nil),
 		},
 		{
 			files: map[string]string{"a/bar.yml": testRuleBody},
@@ -484,7 +490,7 @@ func TestGlobPathFinder(t *testing.T) {
 			finder: discovery.NewGlobFinder(
 				[]string{"*"},
 				git.NewPathFilter(
-					[]*regexp.Regexp{regexp.MustCompile("^other/")},
+					[]patterns.AnchoredRegexp{mustAnchored("other/.*")},
 					nil,
 					nil,
 				),

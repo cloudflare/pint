@@ -28,7 +28,7 @@ func NewRuleForCheck(key RuleForKey, minFor, maxFor time.Duration, comment strin
 		maxFor:   maxFor,
 		comment:  comment,
 		severity: severity,
-		instance: fmt.Sprintf("%s(%s:%s)", RuleForCheckName, output.HumanizeDuration(minFor), output.HumanizeDuration(maxFor)),
+		instance: fmt.Sprintf("%s(%s:%s:%s)", RuleForCheckName, key, output.HumanizeDuration(minFor), output.HumanizeDuration(maxFor)),
 	}
 }
 

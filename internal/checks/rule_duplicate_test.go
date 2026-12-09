@@ -2,12 +2,12 @@ package checks_test
 
 import (
 	"errors"
-	"regexp"
 	"testing"
 	"time"
 
 	"github.com/cloudflare/pint/internal/checks"
 	"github.com/cloudflare/pint/internal/discovery"
+	"github.com/cloudflare/pint/internal/patterns"
 	"github.com/cloudflare/pint/internal/promapi"
 )
 
@@ -169,7 +169,7 @@ func TestRuleDuplicateCheck(t *testing.T) {
 					true,
 					"up",
 					nil,
-					[]*regexp.Regexp{regexp.MustCompile(".*")},
+					[]patterns.AnchoredRegexp{mustAnchored(t, ".*")},
 					nil,
 				)
 			},
@@ -210,7 +210,7 @@ func TestRuleDuplicateCheck(t *testing.T) {
 					},
 					true,
 					"up",
-					[]*regexp.Regexp{regexp.MustCompile("fake.yml")},
+					[]patterns.AnchoredRegexp{mustAnchored(t, "fake.yml")},
 					nil,
 					nil,
 				)
@@ -572,7 +572,7 @@ func TestRuleDuplicateCheck(t *testing.T) {
 					true,
 					"up",
 					nil,
-					[]*regexp.Regexp{regexp.MustCompile(".*")},
+					[]patterns.AnchoredRegexp{mustAnchored(t, ".*")},
 					nil,
 				)
 			},
@@ -596,7 +596,7 @@ func TestRuleDuplicateCheck(t *testing.T) {
 					},
 					true,
 					"up",
-					[]*regexp.Regexp{regexp.MustCompile("fake.yml")},
+					[]patterns.AnchoredRegexp{mustAnchored(t, "fake.yml")},
 					nil,
 					nil,
 				)

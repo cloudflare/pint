@@ -5,8 +5,9 @@
 
 repository {
   github {
-    # Base URI for GitHub Enterprise; omit for github.com.
-    baseuri = "https://github.example.com"
+    # Base and upload URIs for GitHub Enterprise; omit both for github.com.
+    baseuri   = "https://github.example.com"
+    uploaduri = "https://github.example.com"
 
     # Repository owner and name.
     owner = "my-org"

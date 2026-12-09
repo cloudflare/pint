@@ -674,6 +674,166 @@ func TestMatch(t *testing.T) {
 			match:   config.Match{},
 			isMatch: true,
 		},
+		{
+			cmd:  config.LintCommand,
+			path: "foo.yml",
+			entry: &discovery.Entry{
+				Rule:  parser.Rule{},
+				State: discovery.Noop,
+			},
+			match: config.Match{
+				Path: "foo.yml|bar.yml",
+			},
+			isMatch: true,
+		},
+		{
+			cmd:  config.LintCommand,
+			path: "foo.yml.bak",
+			entry: &discovery.Entry{
+				Rule:  parser.Rule{},
+				State: discovery.Noop,
+			},
+			match: config.Match{
+				Path: "foo.yml|bar.yml",
+			},
+			isMatch: false,
+		},
+		{
+			cmd:  config.LintCommand,
+			path: "dir/bar.yml",
+			entry: &discovery.Entry{
+				Rule:  parser.Rule{},
+				State: discovery.Noop,
+			},
+			match: config.Match{
+				Path: "foo.yml|bar.yml",
+			},
+			isMatch: false,
+		},
+		{
+			cmd:  config.LintCommand,
+			path: "rules.yml",
+			entry: &discovery.Entry{
+				Rule: parser.Rule{
+					AlertingRule: &parser.AlertingRule{
+						Alert: parser.YamlNode{Value: "FooExtra"},
+					},
+				},
+				State: discovery.Noop,
+			},
+			match: config.Match{
+				Name: "Foo|Bar",
+			},
+			isMatch: false,
+		},
+		{
+			cmd:  config.LintCommand,
+			path: "rules.yml",
+			entry: &discovery.Entry{
+				Rule: parser.Rule{
+					AlertingRule: &parser.AlertingRule{
+						Alert: parser.YamlNode{Value: "ExtraBar"},
+					},
+				},
+				State: discovery.Noop,
+			},
+			match: config.Match{
+				Name: "Foo|Bar",
+			},
+			isMatch: false,
+		},
+		{
+			cmd:  config.LintCommand,
+			path: "rules.yml",
+			entry: &discovery.Entry{
+				Rule: parser.Rule{
+					AlertingRule: &parser.AlertingRule{
+						Labels: &parser.YamlMap{
+							Items: []*parser.YamlKeyValue{
+								{
+									Key:   &parser.YamlNode{Value: "env_extra"},
+									Value: &parser.YamlNode{Value: "prod"},
+								},
+							},
+						},
+					},
+				},
+				State: discovery.Noop,
+			},
+			match: config.Match{
+				Label: &config.MatchLabel{Key: "env|cluster", Value: "prod"},
+			},
+			isMatch: false,
+		},
+		{
+			cmd:  config.LintCommand,
+			path: "rules.yml",
+			entry: &discovery.Entry{
+				Rule: parser.Rule{
+					AlertingRule: &parser.AlertingRule{
+						Labels: &parser.YamlMap{
+							Items: []*parser.YamlKeyValue{
+								{
+									Key:   &parser.YamlNode{Value: "env"},
+									Value: &parser.YamlNode{Value: "my_staging"},
+								},
+							},
+						},
+					},
+				},
+				State: discovery.Noop,
+			},
+			match: config.Match{
+				Label: &config.MatchLabel{Key: "env", Value: "prod|staging"},
+			},
+			isMatch: false,
+		},
+		{
+			cmd:  config.LintCommand,
+			path: "rules.yml",
+			entry: &discovery.Entry{
+				Rule: parser.Rule{
+					AlertingRule: &parser.AlertingRule{
+						Annotations: &parser.YamlMap{
+							Items: []*parser.YamlKeyValue{
+								{
+									Key:   &parser.YamlNode{Value: "summary_extra"},
+									Value: &parser.YamlNode{Value: "ok"},
+								},
+							},
+						},
+					},
+				},
+				State: discovery.Noop,
+			},
+			match: config.Match{
+				Annotation: &config.MatchAnnotation{Key: "summary|description", Value: "ok"},
+			},
+			isMatch: false,
+		},
+		{
+			cmd:  config.LintCommand,
+			path: "rules.yml",
+			entry: &discovery.Entry{
+				Rule: parser.Rule{
+					AlertingRule: &parser.AlertingRule{
+						Annotations: &parser.YamlMap{
+							Items: []*parser.YamlKeyValue{
+								{
+									Key:   &parser.YamlNode{Value: "priority"},
+									Value: &parser.YamlNode{Value: "not_high"},
+								},
+							},
+						},
+					},
+				},
+				State: discovery.Noop,
+			},
+			match: config.Match{
+				Annotation: &config.MatchAnnotation{Key: "priority", Value: "critical|high"},
+			},
+			isMatch: false,
+		},
 	}
 
 	for i := range testCases {

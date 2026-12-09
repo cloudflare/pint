@@ -5,27 +5,29 @@ import (
 )
 
 type RuleLinkSettings struct {
-	Regex    string            `hcl:",label" json:"key,omitempty"`
-	URI      string            `hcl:"uri,optional" json:"uri,omitempty"`
-	Timeout  string            `hcl:"timeout,optional" json:"timeout,omitempty"`
-	Headers  map[string]string `hcl:"headers,optional" json:"headers,omitempty"`
-	Comment  string            `hcl:"comment,optional" json:"comment,omitempty"`
-	Severity string            `hcl:"severity,optional" json:"severity,omitempty"`
+	Headers map[string]string `hcl:"headers,optional" json:"headers,omitempty"`
+
+	re       *checks.TemplatedRegexp
+	Regex    string `hcl:",label" json:"key,omitempty"`
+	URI      string `hcl:"uri,optional" json:"uri,omitempty"`
+	Timeout  string `hcl:"timeout,optional" json:"timeout,omitempty"`
+	Comment  string `hcl:"comment,optional" json:"comment,omitempty"`
+	Severity string `hcl:"severity,optional" json:"severity,omitempty"`
 }
 
-func (s RuleLinkSettings) validate() error {
-	if _, err := checks.NewTemplatedRegexp(s.Regex); err != nil {
+func (s *RuleLinkSettings) validate() (err error) {
+	if s.re, err = checks.NewTemplatedRegexp(s.Regex); err != nil {
 		return err
 	}
 
 	if s.Timeout != "" {
-		if _, err := parseDuration(s.Timeout); err != nil {
+		if _, err = parseDuration(s.Timeout); err != nil {
 			return err
 		}
 	}
 
 	if s.Severity != "" {
-		if _, err := checks.ParseSeverity(s.Severity); err != nil {
+		if _, err = checks.ParseSeverity(s.Severity); err != nil {
 			return err
 		}
 	}

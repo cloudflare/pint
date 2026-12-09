@@ -29,7 +29,7 @@ level=DEBUG msg="Running git command" args=["rev-parse","--abbrev-ref","HEAD"]
 level=DEBUG msg="Got branch information" base=origin/main current=v2
 level=INFO msg="Finding all rules to check on current git branch" base=origin/main
 level=DEBUG msg="Excluding git directory from glob results" path=.git glob=*
-level=DEBUG msg="File path is in the exclude list" path=.pint.hcl exclude=["^.pint.hcl$"]
+level=DEBUG msg="File path is in the exclude list" path=.pint.hcl exclude=[".pint.hcl"]
 level=DEBUG msg="File parsed" path=rules.yml rules=1
 level=DEBUG msg="Glob finder completed" count=1
 level=DEBUG msg="Running git command" args=["merge-base","origin/main","ee3148da2d375f4809a554e798db415adc7f4733"]

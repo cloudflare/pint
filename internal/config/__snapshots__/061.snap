@@ -1,0 +1,82 @@
+
+[TestGetChecksForRule/for_and_keep_firing_for_with_same_duration - 1]
+title: for and keep_firing_for with same duration
+config: |-
+  {
+    "ci": {
+      "baseBranch": "master",
+      "maxCommits": 20
+    },
+    "parser": {},
+    "repository": {},
+    "checks": {
+      "enabled": [
+        "alerts/absent",
+        "alerts/annotation",
+        "alerts/comparison",
+        "alerts/count",
+        "alerts/external_labels",
+        "alerts/for",
+        "alerts/template",
+        "labels/conflict",
+        "promql/aggregate",
+        "promql/counter",
+        "promql/features",
+        "promql/fragile",
+        "group/interval",
+        "promql/impossible",
+        "promql/nan",
+        "promql/offset",
+        "promql/range_query",
+        "promql/rate",
+        "promql/regexp",
+        "promql/selector",
+        "promql/series",
+        "promql/syntax",
+        "promql/vector_matching",
+        "query/cost",
+        "rule/dependency",
+        "rule/duplicate",
+        "rule/for",
+        "rule/label",
+        "rule/link",
+        "rule/name",
+        "rule/reject",
+        "rule/report"
+      ]
+    },
+    "owners": {},
+    "rules": [
+      {
+        "for": {
+          "min": "5m",
+          "max": "10m"
+        },
+        "keep_firing_for": {
+          "min": "5m",
+          "max": "10m"
+        }
+      }
+    ]
+  }
+entry:
+  path:
+    name: rules.yml
+    symlinktarget: rules.yml
+  filecomments: []
+  rulecomments: []
+checks:
+- promql/syntax
+- alerts/for
+- alerts/comparison
+- alerts/template
+- promql/fragile
+- promql/regexp
+- rule/dependency
+- promql/impossible
+- promql/nan
+- group/interval
+- rule/for(for:5m:10m)
+- rule/for(keep_firing_for:5m:10m)
+
+---

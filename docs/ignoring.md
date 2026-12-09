@@ -12,8 +12,7 @@ exclude some parts or whole files from checks.
 
 ## Ignoring whole files
 
-Add a `# pint ignore/file` comment on top of the file, everything below that line
-will be ignored.
+Add a `# pint ignore/file` comment anywhere in the file to ignore the entire file.
 
 Example:
 
@@ -30,7 +29,7 @@ groups:
 ## Ignoring individual lines
 
 To ignore just one line use `# pint ignore/line` at the end of that line or
-`# ignore/next-line` on the line before.
+`# pint ignore/next-line` on the line before.
 This is useful if you're linting templates used to generate Prometheus
 configuration and it contains some extra lines that are not valid YAML.
 
@@ -97,12 +96,13 @@ checks {
 
 ## Disabling individual checks for specific files
 
-To disable individual check for a specific rule use `# pint file/disable ...` comments
+To disable an individual check for all rules in a file use `# pint file/disable ...` comments
 anywhere in the file. This will disable given check for all rules in that file.
 
 See each individual [check](checks/index.md) documentation for details.
 
-You can also use tags set on Prometheus configuration blocks inside comments.
+You can also disable checks for specific Prometheus servers using
+`# pint file/disable ...($prometheus)` or tags set on Prometheus configuration blocks.
 Tags must use `+` prefix, so if you want to disable `promql/series` check on all
 Prometheus servers with `testing` tag then add this comment:
 

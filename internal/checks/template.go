@@ -6,32 +6,33 @@ import (
 	"text/template"
 
 	"github.com/cloudflare/pint/internal/parser"
+	"github.com/cloudflare/pint/internal/patterns"
 )
 
-var aliases = "{{ $alert := .Alert }}{{ $record := .Record }}{{ $for := .For }}{{ $labels := .Labels }}{{ $annotations := .Annotations }}"
+var aliases = "{{ $alert := .Alert }}{{ $record := .Record }}{{ $expr := .Expr }}{{ $for := .For }}{{ $labels := .Labels }}{{ $annotations := .Annotations }}"
 
-func NewTemplatedRegexp(s string) (*TemplatedRegexp, error) {
-	tr := TemplatedRegexp{anchored: "^" + s + "$", original: s, static: nil}
+func newTemplatedRegexp(original string, isAnchored bool) (*TemplatedRegexp, error) {
+	anchored := original
+	if isAnchored {
+		anchored = "^" + original + "$"
+	}
+	tr := TemplatedRegexp{anchored: anchored, original: original, isAnchored: isAnchored, static: nil}
 	re, expanded, err := tr.expand(parser.Rule{})
 	if err != nil {
 		return nil, err
 	}
-	if expanded == tr.anchored {
+	if expanded == tr.original {
 		tr.static = re
 	}
 	return &tr, nil
 }
 
+func NewTemplatedRegexp(s string) (*TemplatedRegexp, error) {
+	return newTemplatedRegexp(s, true)
+}
+
 func NewRawTemplatedRegexp(s string) (*TemplatedRegexp, error) {
-	tr := TemplatedRegexp{anchored: s, original: s, static: nil}
-	re, expanded, err := tr.expand(parser.Rule{})
-	if err != nil {
-		return nil, err
-	}
-	if expanded == tr.anchored {
-		tr.static = re
-	}
-	return &tr, nil
+	return newTemplatedRegexp(s, false)
 }
 
 func MustTemplatedRegexp(re string) *TemplatedRegexp {
@@ -45,9 +46,10 @@ func MustRawTemplatedRegexp(re string) *TemplatedRegexp {
 }
 
 type TemplatedRegexp struct {
-	static   *regexp.Regexp
-	anchored string
-	original string
+	static     *regexp.Regexp
+	anchored   string
+	original   string
+	isAnchored bool
 }
 
 func (tr TemplatedRegexp) Expand(rule parser.Rule) (*regexp.Regexp, error) {
@@ -60,7 +62,7 @@ func (tr TemplatedRegexp) Expand(rule parser.Rule) (*regexp.Regexp, error) {
 
 func (tr TemplatedRegexp) expand(rule parser.Rule) (*regexp.Regexp, string, error) {
 	tctx := newTemplateContext(rule)
-	tmpl, err := newTemplateFromContext(tr.anchored)
+	tmpl, err := newTemplateFromContext(tr.original)
 	if err != nil {
 		return nil, "", err
 	}
@@ -71,7 +73,12 @@ func (tr TemplatedRegexp) expand(rule parser.Rule) (*regexp.Regexp, string, erro
 	}
 
 	s := buf.String()
-	re, err := regexp.Compile(s)
+	var re *regexp.Regexp
+	if tr.isAnchored {
+		re, err = patterns.CompileAnchored(s)
+	} else {
+		re, err = regexp.Compile(s)
+	}
 	if err != nil {
 		return nil, "", err
 	}

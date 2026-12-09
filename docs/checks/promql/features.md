@@ -30,7 +30,7 @@ Currently detected features:
   `start_timestamp`, `limitk`, `limit_ratio`, and others.
 - `promql-duration-expr` - required when using arithmetic expressions in time durations.
 - `promql-extended-range-selectors` - required when using `anchored` or `smoothed` range selector modifiers.
-- `promql-binop-fill-modifiers` - required when using `fill()` binary operator modifier.
+- `promql-binop-fill-modifiers` - required when using `fill()`, `fill_left()`, or `fill_right()` binary operator modifiers.
 - `promql-unquoted-utf8-names` - required when using unquoted metric or label names
   with Unicode letters or dots, like `http.server.request.duration{service.name="api"}`.
 

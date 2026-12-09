@@ -12,6 +12,7 @@ import (
 	"github.com/cloudflare/pint/internal/diags"
 	"github.com/cloudflare/pint/internal/discovery"
 	"github.com/cloudflare/pint/internal/parser/source"
+	"github.com/cloudflare/pint/internal/patterns"
 
 	"github.com/prometheus/prometheus/model/labels"
 	promParser "github.com/prometheus/prometheus/promql/parser"
@@ -27,8 +28,9 @@ type RuleDependencySettings struct {
 }
 
 func (c *RuleDependencySettings) Validate() error {
-	for _, re := range c.IgnoreGroupMismatch {
-		re, err := regexp.Compile("^" + re + "$")
+	c.ignoreGroupMismatchRe = nil
+	for _, raw := range c.IgnoreGroupMismatch {
+		re, err := patterns.CompileAnchored(raw)
 		if err != nil {
 			return err
 		}

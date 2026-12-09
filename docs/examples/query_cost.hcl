@@ -5,8 +5,12 @@ prometheus "prod" {
   uri = "https://prometheus-prod.example.com"
 }
 
-# Informational cost reporting for all rules.
+# Informational cost reporting for alerting rules.
 rule {
+  match {
+    kind = "alerting"
+  }
+
   cost {}
 }
 

@@ -132,6 +132,17 @@ func TestSelector(t *testing.T) {
 			prometheus: noProm,
 			problems:   true,
 		},
+		{
+			description: "call pattern is anchored",
+			content: `
+- alert: foo
+  expr: irate(errors[5m]) > 0
+`,
+			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
+				return checks.NewSelectorCheck(checks.MustTemplatedRegexp(".+"), checks.MustTemplatedRegexp("rate"), "job", "comment", checks.Warning)
+			},
+			prometheus: noProm,
+		},
 	}
 	runTests(t, testCases)
 }

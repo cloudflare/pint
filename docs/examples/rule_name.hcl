@@ -19,8 +19,8 @@ rule {
     kind = "alerting"
   }
 
-  name "[a-zA-Z0-9_]+" {
-    comment  = "Alert names must use snake_case (lowercase letters and underscores only)"
+  name "[a-z0-9_]+" {
+    comment  = "Alert names must use snake_case (lowercase letters, digits, and underscores only)"
     severity = "warning"
   }
 }

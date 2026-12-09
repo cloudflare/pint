@@ -3,12 +3,12 @@ package checks_test
 import (
 	"context"
 	"errors"
-	"regexp"
 	"testing"
 	"time"
 
 	"github.com/cloudflare/pint/internal/checks"
 	"github.com/cloudflare/pint/internal/discovery"
+	"github.com/cloudflare/pint/internal/patterns"
 	"github.com/cloudflare/pint/internal/promapi"
 )
 
@@ -72,8 +72,8 @@ func TestRuleDependencyCheck(t *testing.T) {
 					},
 					true,
 					"up",
-					[]*regexp.Regexp{},
-					[]*regexp.Regexp{regexp.MustCompile("excluded.yml")},
+					[]patterns.AnchoredRegexp{},
+					[]patterns.AnchoredRegexp{mustAnchored(t, "excluded.yml")},
 					[]string{},
 				)
 			},
@@ -595,6 +595,95 @@ func TestRuleDependencyCheck(t *testing.T) {
   rules:
   - record: foo:sum
     expr: sum(foo)
+`, discovery.Noop, "base.yaml", "base.yaml"),
+		},
+		{
+			description: "ignores foo:sum cross-group dependency when foo:sum|bar:sum is in ignoreGroupMismatch",
+			content: `groups:
+- name: aggregations
+  rules:
+  - record: foo:rate
+    expr: rate(foo:sum[5m])
+`,
+			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
+				return checks.NewRuleDependencyCheck()
+			},
+			ctx: func(ctx context.Context, _ string) context.Context {
+				s := checks.RuleDependencySettings{
+					IgnoreGroupMismatch: []string{"foo:sum|bar:sum"},
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.RuleDependencyCheckName), &s)
+			},
+			prometheus: newSimpleProm,
+			entries: parseWithStatePath(`groups:
+- name: base
+  rules:
+  - record: foo:sum
+    expr: sum(foo)
+`, discovery.Noop, "base.yaml", "base.yaml"),
+		},
+		{
+			description: "warns about foo:sum_extra cross-group dependency when foo:sum|bar:sum is in ignoreGroupMismatch",
+			content: `groups:
+- name: aggregations
+  rules:
+  - record: foo:rate
+    expr: rate(foo:sum_extra[5m])
+`,
+			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
+				return checks.NewRuleDependencyCheck()
+			},
+			ctx: func(ctx context.Context, _ string) context.Context {
+				s := checks.RuleDependencySettings{
+					IgnoreGroupMismatch: []string{"foo:sum|bar:sum"},
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.RuleDependencyCheckName), &s)
+			},
+			prometheus: newSimpleProm,
+			problems:   true,
+			entries: parseWithStatePath(`groups:
+- name: base
+  rules:
+  - record: foo:sum_extra
+    expr: sum(foo)
+`, discovery.Noop, "base.yaml", "base.yaml"),
+		},
+		{
+			description: "warns about extra_bar:sum cross-group dependency when foo:sum|bar:sum is in ignoreGroupMismatch",
+			content: `groups:
+- name: aggregations
+  rules:
+  - record: bar:rate
+    expr: rate(extra_bar:sum[5m])
+`,
+			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
+				return checks.NewRuleDependencyCheck()
+			},
+			ctx: func(ctx context.Context, _ string) context.Context {
+				s := checks.RuleDependencySettings{
+					IgnoreGroupMismatch: []string{"foo:sum|bar:sum"},
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.RuleDependencyCheckName), &s)
+			},
+			prometheus: newSimpleProm,
+			problems:   true,
+			entries: parseWithStatePath(`groups:
+- name: base
+  rules:
+  - record: extra_bar:sum
+    expr: sum(bar)
 `, discovery.Noop, "base.yaml", "base.yaml"),
 		},
 	}

@@ -35,8 +35,8 @@ label "$pattern" {
   By default the whole label value is validated against `value` regexp or
   the `values` list. If you want to break the value into sub-strings and
   validate each of them independently you can do this by setting `token`
-  to a regexp that captures a single sub-string.
-- `value` - optional value regexp to enforce, if not set only pint will only
+  to an unanchored regexp matching each token.
+- `value` - optional value regexp to enforce, if not set pint will only
   check if the label exists.
 - `values` - optional list of allowed values - this is alternative to using
   `value` regexp. Set this to the list of all possible valid label values.
@@ -51,7 +51,7 @@ To enable it add one or more `rule {...}` blocks and specify all required
 labels there.
 
 Example that will require `severity` label to be set on alert rules with two
-all possible values:
+possible values:
 
 ```js
 rule {
@@ -145,7 +145,7 @@ you can add a more specific comment.
 If `value` is set:
 
 ```yaml
-# pint disable rule/label($label:$required:$value)
+# pint disable rule/label($label=~$value:$required)
 ```
 
 If `value` is NOT set:
@@ -157,8 +157,8 @@ If `value` is NOT set:
 Where:
 
 - `$label` is the label name.
+- `$value` is the *anchored* value of the `value` option (if set).
 - `$required` is the configured value of the `required` option.
-- `$value` is the _anchored_ value of the `value` option (if set).
 
 Example pint rule:
 
@@ -172,7 +172,7 @@ label "severity" {
 Example comment disabling that rule:
 
 ```yaml
-# pint disable rule/label(severity:true:^(warning|critical)$)
+# pint disable rule/label(severity=~^(warning|critical)$:true)
 ```
 
 ## How to snooze it
@@ -185,5 +185,5 @@ You can disable this check until a given time by adding a comment to it. Example
 
 Where `$TIMESTAMP` is either [RFC3339](https://www.rfc-editor.org/rfc/rfc3339)
 formatted or `YYYY-MM-DD`.
-Adding this comment will disable `rule/label` _until_ `$TIMESTAMP`, after which
+Adding this comment will disable `rule/label` *until* `$TIMESTAMP`, after which
 the check will be re-enabled.

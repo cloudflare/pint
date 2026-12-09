@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -16,6 +15,7 @@ import (
 	"github.com/cloudflare/pint/internal/output"
 	"github.com/cloudflare/pint/internal/parser"
 	"github.com/cloudflare/pint/internal/parser/source"
+	"github.com/cloudflare/pint/internal/patterns"
 	"github.com/cloudflare/pint/internal/promapi"
 
 	"github.com/prometheus/common/model"
@@ -30,15 +30,16 @@ type PromqlSeriesSettings struct {
 	IgnoreMetrics           []string            `hcl:"ignoreMetrics,optional" json:"ignoreMetrics,omitempty"`
 	IgnoreMatchingElsewhere []string            `hcl:"ignoreMatchingElsewhere,optional" json:"ignoreMatchingElsewhere,omitempty"`
 	FallbackTimeout         string              `hcl:"fallbackTimeout,optional" json:"fallbackTimeout,omitempty"`
-	ignoreMetricsRe         []*regexp.Regexp
+	ignoreMetricsRe         []patterns.AnchoredRegexp
 	lookbackRangeDuration   time.Duration
 	lookbackStepDuration    time.Duration
 	fallbackTimeout         time.Duration
 }
 
 func (c *PromqlSeriesSettings) Validate() error {
-	for _, re := range c.IgnoreMetrics {
-		re, err := regexp.Compile("^" + re + "$")
+	c.ignoreMetricsRe = nil
+	for _, raw := range c.IgnoreMetrics {
+		re, err := patterns.NewAnchored(raw)
 		if err != nil {
 			return err
 		}

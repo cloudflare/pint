@@ -3927,6 +3927,87 @@ func TestSeriesCheck(t *testing.T) {
 			checker:    newSeriesCheck,
 			prometheus: newSimpleProm,
 		},
+		{
+			description: "#2 series never present, ignoreMetrics alternation matches exact",
+			content:     "- record: foo\n  expr: sum(foo)\n",
+			checker:     newSeriesCheck,
+			ctx: func(ctx context.Context, _ string) context.Context {
+				s := checks.PromqlSeriesSettings{
+					IgnoreMetrics: []string{"foo|bar"},
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.SeriesCheckName), &s)
+			},
+			prometheus: newSimpleProm,
+			problems:   true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireQueryPath},
+					resp:  respondWithEmptyVector(),
+				},
+				{
+					conds: []requestCondition{requireRangeQueryPath},
+					resp:  respondWithEmptyMatrix(),
+				},
+			},
+		},
+		{
+			description: "#2 series never present, ignoreMetrics alternation does not match prefix",
+			content:     "- record: foo\n  expr: sum(foo_extra)\n",
+			checker:     newSeriesCheck,
+			ctx: func(ctx context.Context, _ string) context.Context {
+				s := checks.PromqlSeriesSettings{
+					IgnoreMetrics: []string{"foo|bar"},
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.SeriesCheckName), &s)
+			},
+			prometheus: newSimpleProm,
+			problems:   true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireQueryPath},
+					resp:  respondWithEmptyVector(),
+				},
+				{
+					conds: []requestCondition{requireRangeQueryPath},
+					resp:  respondWithEmptyMatrix(),
+				},
+			},
+		},
+		{
+			description: "#2 series never present, ignoreMetrics alternation does not match suffix",
+			content:     "- record: foo\n  expr: sum(extra_bar)\n",
+			checker:     newSeriesCheck,
+			ctx: func(ctx context.Context, _ string) context.Context {
+				s := checks.PromqlSeriesSettings{
+					IgnoreMetrics: []string{"foo|bar"},
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.SeriesCheckName), &s)
+			},
+			prometheus: newSimpleProm,
+			problems:   true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireQueryPath},
+					resp:  respondWithEmptyVector(),
+				},
+				{
+					conds: []requestCondition{requireRangeQueryPath},
+					resp:  respondWithEmptyMatrix(),
+				},
+			},
+		},
 	}
 	runTests(t, testCases)
 }

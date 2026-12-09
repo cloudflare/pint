@@ -54,13 +54,13 @@ rule {
     required = true
   }
 
-  # Each alert must have a 'dashboard' annotation that links to grafana.
+  # If a 'dashboard' annotation is present, it must link to grafana.
   annotation "dashboard" {
     severity = "bug"
     value    = "https://grafana.example.com/(.+)"
   }
 
-  # Each alert must have a 'severity' annotation that's either 'critical' or 'warning'.
+  # Each alert must have a 'severity' label that's either 'critical' or 'warning'.
   label "severity" {
     severity = "bug"
     value    = "(critical|warning)"

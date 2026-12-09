@@ -14,7 +14,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "no rules / alerting",
 			content:     "- record: foo\n  expr: sum(foo)\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, nil, nil, checks.Bug)
+				return checks.NewRejectCheck(true, true, nil, nil, "", checks.Bug)
 			},
 			prometheus: noProm,
 		},
@@ -22,7 +22,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "no rules / recording",
 			content:     "- alert: foo\n  expr: sum(foo)\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, nil, nil, checks.Bug)
+				return checks.NewRejectCheck(true, true, nil, nil, "", checks.Bug)
 			},
 			prometheus: noProm,
 		},
@@ -30,7 +30,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "allowed label / alerting",
 			content:     "- alert: foo\n  expr: sum(foo)\n  labels:\n    foo: bar\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, nil, nil, checks.Bug)
+				return checks.NewRejectCheck(true, true, nil, nil, "", checks.Bug)
 			},
 			prometheus: noProm,
 		},
@@ -38,7 +38,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "allowed label / recording",
 			content:     "- record: foo\n  expr: sum(foo)\n  labels:\n    foo: bar\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, nil, nil, checks.Bug)
+				return checks.NewRejectCheck(true, true, nil, nil, "", checks.Bug)
 			},
 			prometheus: noProm,
 		},
@@ -46,7 +46,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "allowed label / alerting",
 			content:     "- alert: foo\n  expr: sum(foo)\n  labels:\n    foo: bar\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 		},
@@ -54,7 +54,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "allowed label / alerting",
 			content:     "- record: foo\n  expr: sum(foo)\n  labels:\n    foo: bar\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 		},
@@ -62,7 +62,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "rejected key / don't check labels",
 			content:     "- alert: foo\n  expr: sum(foo)\n  labels:\n    bad: bar\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(false, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(false, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 		},
@@ -70,7 +70,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "rejected key / alerting",
 			content:     "- alert: foo\n  expr: sum(foo)\n  labels:\n    bad: bar\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 			problems:   true,
@@ -79,7 +79,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "rejected key / alerting / multiline",
 			content:     "- alert: foo\n  expr: sum(foo)\n  labels:\n    bad: |\n      bar\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 			problems:   true,
@@ -88,7 +88,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "rejected value / alerting",
 			content:     "- alert: foo\n  expr: sum(foo)\n  labels:\n    foo: bad\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Warning)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Warning)
 			},
 			prometheus: noProm,
 			problems:   true,
@@ -97,7 +97,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "rejected key / recording",
 			content:     "- record: foo\n  expr: sum(foo)\n  labels:\n    bad: bar\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 			problems:   true,
@@ -106,7 +106,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "rejected value / recording",
 			content:     "- record: foo\n  expr: sum(foo)\n  labels:\n    foo: bad\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 			problems:   true,
@@ -116,7 +116,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "allowed annotation",
 			content:     "- alert: foo\n  expr: sum(foo)\n  annotations:\n    foo: bar\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 		},
@@ -124,7 +124,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "rejected key / don't check annotations",
 			content:     "- alert: foo\n  expr: sum(foo)\n  annotations:\n    bad: bar\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(false, false, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(false, false, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 		},
@@ -132,7 +132,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "rejected annotation key",
 			content:     "- alert: foo\n  expr: sum(foo)\n  annotations:\n    bad: bar\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Information)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Information)
 			},
 			prometheus: noProm,
 			problems:   true,
@@ -141,7 +141,25 @@ func TestRejectCheck(t *testing.T) {
 			description: "rejected annotation value",
 			content:     "- alert: foo\n  expr: sum(foo)\n  annotations:\n    foo: bad\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
+			},
+			prometheus: noProm,
+			problems:   true,
+		},
+		{
+			description: "rejected key / comment",
+			content:     "- alert: foo\n  expr: sum(foo)\n  labels:\n    bad: bar\n",
+			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
+				return checks.NewRejectCheck(true, true, badRe, nil, "custom comment", checks.Bug)
+			},
+			prometheus: noProm,
+			problems:   true,
+		},
+		{
+			description: "rejected value / comment",
+			content:     "- alert: foo\n  expr: sum(foo)\n  labels:\n    foo: bad\n",
+			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
+				return checks.NewRejectCheck(true, true, nil, badRe, "custom comment", checks.Bug)
 			},
 			prometheus: noProm,
 			problems:   true,
@@ -150,7 +168,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "reject templated regexp / passing",
 			content:     "- alert: foo\n  expr: sum(foo)\n  annotations:\n    foo: alert\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, nil, checks.MustTemplatedRegexp("{{ $alert }}"), checks.Bug)
+				return checks.NewRejectCheck(true, true, nil, checks.MustTemplatedRegexp("{{ $alert }}"), "", checks.Bug)
 			},
 			prometheus: noProm,
 		},
@@ -158,7 +176,7 @@ func TestRejectCheck(t *testing.T) {
 			description: "reject templated regexp / not passing",
 			content:     "- alert: foo\n  expr: sum(foo)\n  annotations:\n    alert: foo\n",
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, nil, checks.MustTemplatedRegexp("{{ $alert }}"), checks.Bug)
+				return checks.NewRejectCheck(true, true, nil, checks.MustTemplatedRegexp("{{ $alert }}"), "", checks.Bug)
 			},
 			prometheus: noProm,
 			problems:   true,
@@ -175,7 +193,7 @@ groups:
     expr: rate(foo[1m])
 `,
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 			problems:   true,
@@ -192,7 +210,7 @@ groups:
     expr: rate(foo[1m])
 `,
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 			problems:   true,
@@ -211,7 +229,7 @@ groups:
       key: good
 `,
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 		},
@@ -229,7 +247,7 @@ groups:
       key: good
 `,
 			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
-				return checks.NewRejectCheck(true, true, badRe, badRe, checks.Bug)
+				return checks.NewRejectCheck(true, true, badRe, badRe, "", checks.Bug)
 			},
 			prometheus: noProm,
 		},

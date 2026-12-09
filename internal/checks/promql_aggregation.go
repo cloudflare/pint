@@ -85,9 +85,8 @@ func (c AggregationCheck) Check(_ context.Context, entry *discovery.Entry, _ []*
 
 	nameDesc := "all"
 	if c.nameRegex != nil {
-		nameDesc = "`" + c.nameRegex.anchored + "`"
-		if nameDesc == "`^.+$`" || nameDesc == "`^.*$`" {
-			nameDesc = "all"
+		if c.nameRegex.original != ".+" && c.nameRegex.original != ".*" {
+			nameDesc = "`" + c.nameRegex.original + "`"
 		}
 	}
 

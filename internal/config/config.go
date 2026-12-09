@@ -15,6 +15,7 @@ import (
 
 	"github.com/cloudflare/pint/internal/checks"
 	"github.com/cloudflare/pint/internal/discovery"
+	"github.com/cloudflare/pint/internal/patterns"
 
 	"github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/hclsimple"
@@ -42,23 +43,22 @@ type Config struct {
 
 func (cfg *Config) DisableOnlineChecks() {
 	for _, name := range checks.OnlineChecks {
-		var found bool
-		if slices.Contains(cfg.Checks.Disabled, name) {
-			found = true
-		}
-		if !found {
+		if !slices.Contains(cfg.Checks.Disabled, name) {
 			cfg.Checks.Disabled = append(cfg.Checks.Disabled, name)
 		}
 	}
 }
 
-func (cfg *Config) SetDisabledChecks(l []string) {
+func (cfg *Config) SetDisabledChecks(l []string) error {
 	disabled := map[string]struct{}{}
 	for _, s := range l {
 		// add raw string: promql/series(prom)
 		disabled[s] = struct{}{}
 		// find any check name that matches string as regexp
-		re := strictRegex(s)
+		re, err := patterns.CompileAnchored(s)
+		if err != nil {
+			return err
+		}
 		for _, name := range checks.CheckNames {
 			if re.MatchString(name) {
 				disabled[name] = struct{}{}
@@ -66,14 +66,11 @@ func (cfg *Config) SetDisabledChecks(l []string) {
 		}
 	}
 	for name := range disabled {
-		var found bool
-		if slices.Contains(cfg.Checks.Disabled, name) {
-			found = true
-		}
-		if !found {
+		if !slices.Contains(cfg.Checks.Disabled, name) {
 			cfg.Checks.Disabled = append(cfg.Checks.Disabled, name)
 		}
 	}
+	return nil
 }
 
 func (cfg Config) String() string {
@@ -152,7 +149,8 @@ func Load(path string, failOnMissing bool) (cfg Config, fromFile bool, err error
 		},
 		Rules: []Rule{},
 		Owners: &Owners{
-			Allowed: []string{},
+			Allowed:   []string{},
+			allowedRe: nil,
 		},
 	}
 
@@ -202,19 +200,19 @@ func Load(path string, failOnMissing bool) (cfg Config, fromFile bool, err error
 	}
 
 	promNames := make([]string, 0, len(cfg.Prometheus))
-	for i, prom := range cfg.Prometheus {
-		if err = prom.validate(); err != nil {
+	for i := range cfg.Prometheus {
+		if err = cfg.Prometheus[i].validate(); err != nil {
 			return cfg, fromFile, err
 		}
 
-		if slices.Contains(promNames, prom.Name) {
-			return cfg, fromFile, fmt.Errorf("prometheus server name must be unique, found two or more config blocks using %q name", prom.Name)
+		if slices.Contains(promNames, cfg.Prometheus[i].Name) {
+			return cfg, fromFile, fmt.Errorf("prometheus server name must be unique, found two or more config blocks using %q name", cfg.Prometheus[i].Name)
 		}
-		promNames = append(promNames, prom.Name)
+		promNames = append(promNames, cfg.Prometheus[i].Name)
 
 		cfg.Prometheus[i].applyDefaults()
 
-		if _, err = prom.TLS.toHTTPConfig(); err != nil {
+		if _, err = cfg.Prometheus[i].TLS.toHTTPConfig(); err != nil {
 			return cfg, fromFile, fmt.Errorf("invalid prometheus TLS configuration: %w", err)
 		}
 	}

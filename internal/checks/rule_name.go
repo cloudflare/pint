@@ -59,7 +59,7 @@ func (c RuleNameCheck) Check(_ context.Context, entry *discovery.Entry, _ []*dis
 			Details:  maybeComment(c.comment),
 			Diagnostics: []diags.Diagnostic{
 				{
-					Message:     fmt.Sprintf("alerting rule name must match `%s`.", c.re.anchored),
+					Message:     fmt.Sprintf("alerting rule name must match `%s`.", c.re.original),
 					Pos:         entry.Rule.AlertingRule.Alert.Pos,
 					Expr:        nil,
 					FirstColumn: 1,
@@ -79,7 +79,7 @@ func (c RuleNameCheck) Check(_ context.Context, entry *discovery.Entry, _ []*dis
 			Details:  maybeComment(c.comment),
 			Diagnostics: []diags.Diagnostic{
 				{
-					Message:     fmt.Sprintf("recording rule name must match `%s`.", c.re.anchored),
+					Message:     fmt.Sprintf("recording rule name must match `%s`.", c.re.original),
 					Pos:         entry.Rule.RecordingRule.Record.Pos,
 					Expr:        nil,
 					FirstColumn: 1,

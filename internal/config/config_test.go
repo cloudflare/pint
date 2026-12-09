@@ -171,10 +171,10 @@ prometheus "prom" {
 
 	require.Empty(t, cfg.Checks.Disabled)
 
-	cfg.SetDisabledChecks([]string{checks.SyntaxCheckName})
+	require.NoError(t, cfg.SetDisabledChecks([]string{checks.SyntaxCheckName}))
 	require.Contains(t, cfg.Checks.Disabled, checks.SyntaxCheckName)
 
-	cfg.SetDisabledChecks([]string{checks.RateCheckName})
+	require.NoError(t, cfg.SetDisabledChecks([]string{checks.RateCheckName}))
 	require.Contains(t, cfg.Checks.Disabled, checks.RateCheckName)
 
 	cfg.DisableOnlineChecks()
@@ -184,24 +184,72 @@ prometheus "prom" {
 }
 
 func TestSetDisabledChecks(t *testing.T) {
-	dir := t.TempDir()
-	path := path.Join(dir, "config.hcl")
-	err := os.WriteFile(path, []byte(``), 0o644)
-	require.NoError(t, err)
+	type testCaseT struct {
+		title    string
+		err      string
+		inputs   [][]string
+		expected []string
+	}
 
-	cfg, _, err := config.Load(path, true)
-	require.NoError(t, err)
+	testCases := []testCaseT{
+		{
+			title: "valid check names deduplicated",
+			inputs: [][]string{
+				{checks.SyntaxCheckName},
+				{checks.SyntaxCheckName},
+				{checks.RateCheckName},
+			},
+			expected: []string{checks.SyntaxCheckName, checks.RateCheckName},
+		},
+		{
+			title:    "alternation anchored to full check name",
+			inputs:   [][]string{{checks.RateCheckName + "|" + checks.NaNCheckName}},
+			expected: []string{checks.RateCheckName + "|" + checks.NaNCheckName, checks.NaNCheckName, checks.RateCheckName},
+		},
+		{
+			title:    "alternation partial pattern does not match",
+			inputs:   [][]string{{"promql/rat|promql/na"}},
+			expected: []string{"promql/rat|promql/na"},
+		},
+		{
+			title:  "invalid regexp",
+			inputs: [][]string{{"(.+++)"}},
+			err:    "error parsing regexp: invalid nested repetition operator: `++`",
+		},
+		{
+			title:  "unmatched closing paren",
+			inputs: [][]string{{"foo)(bar"}},
+			err:    "error parsing regexp: unexpected ): `foo)(bar`",
+		},
+	}
 
-	gen := config.NewPrometheusGenerator(cfg, prometheus.NewRegistry())
-	defer gen.Stop()
-	gen.GenerateStatic()
+	for _, tc := range testCases {
+		t.Run(tc.title, func(t *testing.T) {
+			dir := t.TempDir()
+			path := path.Join(dir, "config.hcl")
+			err := os.WriteFile(path, []byte(``), 0o644)
+			require.NoError(t, err)
 
-	require.Empty(t, cfg.Checks.Disabled)
+			cfg, _, err := config.Load(path, true)
+			require.NoError(t, err)
 
-	cfg.SetDisabledChecks([]string{checks.SyntaxCheckName})
-	cfg.SetDisabledChecks([]string{checks.SyntaxCheckName})
-	cfg.SetDisabledChecks([]string{checks.RateCheckName})
-	require.Equal(t, []string{checks.SyntaxCheckName, checks.RateCheckName}, cfg.Checks.Disabled)
+			gen := config.NewPrometheusGenerator(cfg, prometheus.NewRegistry())
+			defer gen.Stop()
+			gen.GenerateStatic()
+
+			require.Empty(t, cfg.Checks.Disabled)
+
+			for _, in := range tc.inputs {
+				err = cfg.SetDisabledChecks(in)
+				if tc.err != "" {
+					require.EqualError(t, err, tc.err)
+					return
+				}
+				require.NoError(t, err)
+			}
+			require.ElementsMatch(t, tc.expected, cfg.Checks.Disabled)
+		})
+	}
 }
 
 func newRule(t *testing.T, content string) parser.Rule {
@@ -1843,6 +1891,29 @@ rule {
 				Rule: newRule(t, "- record: foo\n  expr: sum(foo)\n"),
 			},
 		},
+		{
+			title: "for and keep_firing_for with same duration",
+			config: `
+rule {
+  for {
+    min = "5m"
+    max = "10m"
+  }
+  keep_firing_for {
+    min = "5m"
+    max = "10m"
+  }
+}
+`,
+			entry: &discovery.Entry{
+				State: discovery.Modified,
+				Path: discovery.Path{
+					Name:          "rules.yml",
+					SymlinkTarget: "rules.yml",
+				},
+				Rule: newRule(t, "- alert: foo\n  expr: sum(foo)\n"),
+			},
+		},
 	}
 
 	dir := t.TempDir()
@@ -2223,7 +2294,7 @@ func TestConfigErrors(t *testing.T) {
 	match = ""
   }
 }`,
-			err: "prometheusQuery discovery requires at least one template",
+			err: "filepath discovery requires at least one template",
 		},
 		{
 			config: `rule {

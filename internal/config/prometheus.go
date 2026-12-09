@@ -6,16 +6,16 @@ import (
 	"crypto/x509"
 	"errors"
 	"fmt"
-	"go/parser"
 	"log/slog"
 	"net/url"
 	"os"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 
+	"github.com/cloudflare/pint/internal/parser"
+	"github.com/cloudflare/pint/internal/patterns"
 	"github.com/cloudflare/pint/internal/promapi"
 )
 
@@ -79,24 +79,28 @@ func (t *TLSConfig) toHTTPConfig() (*tls.Config, error) {
 }
 
 type PrometheusConfig struct {
-	Headers         map[string]string `hcl:"headers,optional" json:"headers,omitempty"`
-	TLS             *TLSConfig        `hcl:"tls,block" json:"tls,omitzero"`
-	Name            string            `hcl:",label" json:"name"`
-	URI             string            `hcl:"uri" json:"uri"`
-	PublicURI       string            `hcl:"publicURI,optional" json:"publicURI,omitempty"`
-	Timeout         string            `hcl:"timeout,optional"  json:"timeout"`
-	Uptime          string            `hcl:"uptime,optional" json:"uptime"`
-	Failover        []string          `hcl:"failover,optional" json:"failover,omitempty"`
-	Include         []string          `hcl:"include,optional" json:"include,omitempty"`
-	Exclude         []string          `hcl:"exclude,optional" json:"exclude,omitempty"`
-	Tags            []string          `hcl:"tags,optional" json:"tags,omitempty"`
-	Concurrency     int               `hcl:"concurrency,optional" json:"concurrency"`
-	RateLimit       int               `hcl:"rateLimit,optional" json:"rateLimit"`
-	SampleRateLimit int               `hcl:"sampleRateLimit,optional" json:"sampleRateLimit,omitzero"`
-	Required        bool              `hcl:"required,optional" json:"required"`
+	Headers   map[string]string `hcl:"headers,optional" json:"headers,omitempty"`
+	TLS       *TLSConfig        `hcl:"tls,block" json:"tls,omitzero"`
+	Name      string            `hcl:",label" json:"name"`
+	URI       string            `hcl:"uri" json:"uri"`
+	PublicURI string            `hcl:"publicURI,optional" json:"publicURI,omitempty"`
+	Timeout   string            `hcl:"timeout,optional"  json:"timeout"`
+	Uptime    string            `hcl:"uptime,optional" json:"uptime"`
+	Failover  []string          `hcl:"failover,optional" json:"failover,omitempty"`
+	Include   []string          `hcl:"include,optional" json:"include,omitempty"`
+	Exclude   []string          `hcl:"exclude,optional" json:"exclude,omitempty"`
+	Tags      []string          `hcl:"tags,optional" json:"tags,omitempty"`
+
+	includeRe []patterns.AnchoredRegexp
+	excludeRe []patterns.AnchoredRegexp
+
+	Concurrency     int  `hcl:"concurrency,optional" json:"concurrency"`
+	RateLimit       int  `hcl:"rateLimit,optional" json:"rateLimit"`
+	SampleRateLimit int  `hcl:"sampleRateLimit,optional" json:"sampleRateLimit,omitzero"`
+	Required        bool `hcl:"required,optional" json:"required"`
 }
 
-func (pc PrometheusConfig) validate() error {
+func (pc *PrometheusConfig) validate() error {
 	if pc.SampleRateLimit < 0 {
 		return errors.New("sampleRateLimit cannot be negative")
 	}
@@ -115,21 +119,17 @@ func (pc PrometheusConfig) validate() error {
 	}
 
 	if pc.Uptime != "" {
-		if _, err := parser.ParseExpr(pc.Uptime); err != nil {
+		if _, err := parser.PromQLParser.ParseMetricSelector(pc.Uptime); err != nil {
 			return fmt.Errorf("invalid Prometheus uptime metric selector %q: %w", pc.Uptime, err)
 		}
 	}
 
-	for _, path := range pc.Include {
-		if _, err := regexp.Compile(path); err != nil {
-			return err
-		}
+	var err error
+	if pc.includeRe, err = compileAnchoredSlice(pc.Include); err != nil {
+		return err
 	}
-
-	for _, path := range pc.Exclude {
-		if _, err := regexp.Compile(path); err != nil {
-			return err
-		}
+	if pc.excludeRe, err = compileAnchoredSlice(pc.Exclude); err != nil {
+		return err
 	}
 
 	for _, tag := range pc.Tags {
@@ -183,17 +183,9 @@ func newFailoverGroup(prom PrometheusConfig) *promapi.FailoverGroup {
 			prom.Concurrency, prom.RateLimit, prom.SampleRateLimit, tlsConf,
 		))
 	}
-	include := make([]*regexp.Regexp, 0, len(prom.Include))
-	for _, path := range prom.Include {
-		include = append(include, strictRegex(path))
-	}
-	exclude := make([]*regexp.Regexp, 0, len(prom.Exclude))
-	for _, path := range prom.Exclude {
-		exclude = append(exclude, strictRegex(path))
-	}
 	tags := make([]string, 0, len(prom.Tags))
 	tags = append(tags, prom.Tags...)
-	return promapi.NewFailoverGroup(prom.Name, prom.PublicURI, upstreams, prom.Required, prom.Uptime, include, exclude, tags)
+	return promapi.NewFailoverGroup(prom.Name, prom.PublicURI, upstreams, prom.Required, prom.Uptime, prom.includeRe, prom.excludeRe, tags)
 }
 
 func NewPrometheusGenerator(cfg Config, metricsRegistry *prometheus.Registry) *PrometheusGenerator {

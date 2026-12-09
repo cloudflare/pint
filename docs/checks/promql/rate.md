@@ -6,7 +6,7 @@ grand_parent: Documentation
 
 # promql/rate
 
-This check inspects `rate()`, `irate()` and `increase()` function calls used in queries
+This check inspects `rate()`, `irate()`, `increase()` and `deriv()` function calls used in queries
 to verify that:
 
 - [Range queries](https://prometheus.io/docs/prometheus/latest/querying/basics/#range-vector-selectors)

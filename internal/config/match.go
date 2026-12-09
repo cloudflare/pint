@@ -10,6 +10,7 @@ import (
 
 	"github.com/cloudflare/pint/internal/discovery"
 	"github.com/cloudflare/pint/internal/parser"
+	"github.com/cloudflare/pint/internal/patterns"
 )
 
 const (
@@ -60,14 +61,14 @@ type Match struct {
 
 func (m *Match) Validate(allowEmpty bool) (err error) {
 	if m.Path != "" {
-		m.pathRe, err = regexp.Compile("^" + m.Path + "$")
+		m.pathRe, err = patterns.CompileAnchored(m.Path)
 		if err != nil {
 			return err
 		}
 	}
 
 	if m.Name != "" {
-		m.nameRe, err = regexp.Compile("^" + m.Name + "$")
+		m.nameRe, err = patterns.CompileAnchored(m.Name)
 		if err != nil {
 			return err
 		}
@@ -215,12 +216,12 @@ type MatchLabel struct {
 }
 
 func (ml *MatchLabel) Validate() (err error) {
-	ml.keyRe, err = regexp.Compile("^" + ml.Key + "$")
+	ml.keyRe, err = patterns.CompileAnchored(ml.Key)
 	if err != nil {
 		return err
 	}
 
-	ml.valRe, err = regexp.Compile("^" + ml.Value + "$")
+	ml.valRe, err = patterns.CompileAnchored(ml.Value)
 	if err != nil {
 		return err
 	}
@@ -246,12 +247,12 @@ type MatchAnnotation struct {
 }
 
 func (ma *MatchAnnotation) Validate() (err error) {
-	ma.keyRe, err = regexp.Compile("^" + ma.Key + "$")
+	ma.keyRe, err = patterns.CompileAnchored(ma.Key)
 	if err != nil {
 		return err
 	}
 
-	ma.valRe, err = regexp.Compile("^" + ma.Value + "$")
+	ma.valRe, err = patterns.CompileAnchored(ma.Value)
 	if err != nil {
 		return err
 	}

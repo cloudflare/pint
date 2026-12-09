@@ -12,6 +12,9 @@ Using `absent()` without `for` can cause false positive alerts when Prometheus i
 is evaluated before the metrics tested using `absent()` are scraped. Adding a `for` option with at least
 2x scrape interval is usually enough to prevent this from happening.
 
+It will also warn if the query passed to `absent()` will always return results (for example
+`absent(vector(1))`), since `absent()` will never return anything and the alert can never fire.
+
 ## Configuration
 
 This check doesn't have any configuration options.

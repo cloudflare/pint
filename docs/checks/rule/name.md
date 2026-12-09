@@ -26,14 +26,14 @@ name "$pattern" {
   to reference checked rule fields, see [Configuration](../../configuration.md)
   for details.
 - `comment` - set a custom comment that will be added to reported problems.
-- `severity` - set custom severity for reported issues, defaults to a information.
+- `severity` - set custom severity for reported issues, defaults to `info`.
 
 ## How to enable it
 
 This check is not enabled by default as it requires explicit configuration
 to work.
 To enable it add one or more `rule {...}` blocks and specify all required
-labels there.
+name patterns there.
 
 Example that will require all recording rules to have `rec:` prefix:
 
@@ -92,7 +92,7 @@ name "rec:.+" {
 Example comment disabling that rule:
 
 ```yaml
-# pint disable rule/name($rec:.+$)
+# pint disable rule/name(^rec:.+$)
 ```
 
 ## How to snooze it
@@ -105,5 +105,5 @@ You can disable this check until a given time by adding a comment to it. Example
 
 Where `$TIMESTAMP` is either [RFC3339](https://www.rfc-editor.org/rfc/rfc3339)
 formatted or `YYYY-MM-DD`.
-Adding this comment will disable `rule/name` _until_ `$TIMESTAMP`, after which
+Adding this comment will disable `rule/name` *until* `$TIMESTAMP`, after which
 the check will be re-enabled.

@@ -6,10 +6,14 @@ prometheus "prod" {
   uri = "https://prometheus-prod.example.com"
 }
 
-# Informational count for all alerting rules.
+# Informational count for existing alerting rules.
 rule {
   match {
     kind = "alerting"
+  }
+
+  ignore {
+    state = ["added"]
   }
 
   alerts {
@@ -22,7 +26,8 @@ rule {
 # Fail CI if a new alert rule would immediately fire 50+ alerts.
 rule {
   match {
-    kind = "alerting"
+    kind  = "alerting"
+    state = ["added"]
   }
 
   alerts {

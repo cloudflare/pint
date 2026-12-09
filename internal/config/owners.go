@@ -2,27 +2,31 @@ package config
 
 import (
 	"regexp"
+
+	"github.com/cloudflare/pint/internal/patterns"
 )
 
 type Owners struct {
 	Allowed []string `hcl:"allowed,optional" json:"allowed,omitempty"`
+
+	allowedRe []*regexp.Regexp
 }
 
-func (o Owners) validate() error {
+func (o *Owners) validate() error {
+	o.allowedRe = nil
 	for _, pattern := range o.Allowed {
-		_, err := regexp.Compile(pattern)
+		re, err := patterns.CompileAnchored(pattern)
 		if err != nil {
 			return err
 		}
+		o.allowedRe = append(o.allowedRe, re)
 	}
 	return nil
 }
 
-func (o Owners) CompileAllowed() (r []*regexp.Regexp) {
-	if len(o.Allowed) == 0 {
-		r = append(r, regexp.MustCompile(".*"))
-		return r
+func (o Owners) CompileAllowed() []*regexp.Regexp {
+	if len(o.allowedRe) == 0 {
+		return []*regexp.Regexp{regexp.MustCompile(".*")}
 	}
-	r = append(r, MustCompileRegexes(o.Allowed...)...)
-	return r
+	return o.allowedRe
 }

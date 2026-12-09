@@ -43,13 +43,13 @@
         alert: foo
   output: |
     4 |     alert: foo
-                   ^^^ value is not allowed to match `^{{ $alert }}$`.
+                   ^^^ value is not allowed to match `{{ $alert }}`.
   problem:
     reporter: rule/reject
     summary: value not allowed
     details: ''
     diagnostics:
-    - message: value is not allowed to match `^{{ $alert }}$`.
+    - message: value is not allowed to match `{{ $alert }}`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -75,13 +75,13 @@
         bad: bar
   output: |
     4 |     bad: bar
-            ^^^ key is not allowed to match `^bad$`.
+            ^^^ key is not allowed to match `bad`.
   problem:
     reporter: rule/reject
     summary: key not allowed
     details: ''
     diagnostics:
-    - message: key is not allowed to match `^bad$`.
+    - message: key is not allowed to match `bad`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -102,13 +102,13 @@
         foo: bad
   output: |
     4 |     foo: bad
-                 ^^^ value is not allowed to match `^bad$`.
+                 ^^^ value is not allowed to match `bad`.
   problem:
     reporter: rule/reject
     summary: value not allowed
     details: ''
     diagnostics:
-    - message: value is not allowed to match `^bad$`.
+    - message: value is not allowed to match `bad`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -129,13 +129,13 @@
         bad: bar
   output: |
     4 |     bad: bar
-            ^^^ key is not allowed to match `^bad$`.
+            ^^^ key is not allowed to match `bad`.
   problem:
     reporter: rule/reject
     summary: key not allowed
     details: ''
     diagnostics:
-    - message: key is not allowed to match `^bad$`.
+    - message: key is not allowed to match `bad`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -160,13 +160,13 @@
         expr: rate(foo[1m])
   output: |
     5 |     bad: bogus
-            ^^^ key is not allowed to match `^bad$`.
+            ^^^ key is not allowed to match `bad`.
   problem:
     reporter: rule/reject
     summary: key not allowed
     details: ''
     diagnostics:
-    - message: key is not allowed to match `^bad$`.
+    - message: key is not allowed to match `bad`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -188,13 +188,40 @@
           bar
   output: |
     4 |     bad: |
-            ^^^ key is not allowed to match `^bad$`.
+            ^^^ key is not allowed to match `bad`.
   problem:
     reporter: rule/reject
     summary: key not allowed
     details: ''
     diagnostics:
-    - message: key is not allowed to match `^bad$`.
+    - message: key is not allowed to match `bad`.
+      firstcolumn: 1
+      lastcolumn: 3
+      kind: 0
+    lines:
+      first: 4
+      last: 4
+    severity: 2
+    anchor: 0
+
+---
+
+[TestRejectCheck/rejected_key_/_comment - 1]
+- description: rejected key / comment
+  content: |
+    - alert: foo
+      expr: sum(foo)
+      labels:
+        bad: bar
+  output: |
+    4 |     bad: bar
+            ^^^ key is not allowed to match `bad`.
+  problem:
+    reporter: rule/reject
+    summary: key not allowed
+    details: 'Rule comment: custom comment'
+    diagnostics:
+    - message: key is not allowed to match `bad`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -225,13 +252,13 @@
         bad: bar
   output: |
     4 |     bad: bar
-            ^^^ key is not allowed to match `^bad$`.
+            ^^^ key is not allowed to match `bad`.
   problem:
     reporter: rule/reject
     summary: key not allowed
     details: ''
     diagnostics:
-    - message: key is not allowed to match `^bad$`.
+    - message: key is not allowed to match `bad`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -256,13 +283,13 @@
         expr: rate(foo[1m])
   output: |
     5 |     bad: bogus
-            ^^^ key is not allowed to match `^bad$`.
+            ^^^ key is not allowed to match `bad`.
   problem:
     reporter: rule/reject
     summary: key not allowed
     details: ''
     diagnostics:
-    - message: key is not allowed to match `^bad$`.
+    - message: key is not allowed to match `bad`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -293,13 +320,13 @@
         foo: bad
   output: |
     4 |     foo: bad
-                 ^^^ value is not allowed to match `^bad$`.
+                 ^^^ value is not allowed to match `bad`.
   problem:
     reporter: rule/reject
     summary: value not allowed
     details: ''
     diagnostics:
-    - message: value is not allowed to match `^bad$`.
+    - message: value is not allowed to match `bad`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -307,6 +334,33 @@
       first: 4
       last: 4
     severity: 1
+    anchor: 0
+
+---
+
+[TestRejectCheck/rejected_value_/_comment - 1]
+- description: rejected value / comment
+  content: |
+    - alert: foo
+      expr: sum(foo)
+      labels:
+        foo: bad
+  output: |
+    4 |     foo: bad
+                 ^^^ value is not allowed to match `bad`.
+  problem:
+    reporter: rule/reject
+    summary: value not allowed
+    details: 'Rule comment: custom comment'
+    diagnostics:
+    - message: value is not allowed to match `bad`.
+      firstcolumn: 1
+      lastcolumn: 3
+      kind: 0
+    lines:
+      first: 4
+      last: 4
+    severity: 2
     anchor: 0
 
 ---
@@ -320,13 +374,13 @@
         foo: bad
   output: |
     4 |     foo: bad
-                 ^^^ value is not allowed to match `^bad$`.
+                 ^^^ value is not allowed to match `bad`.
   problem:
     reporter: rule/reject
     summary: value not allowed
     details: ''
     diagnostics:
-    - message: value is not allowed to match `^bad$`.
+    - message: value is not allowed to match `bad`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0

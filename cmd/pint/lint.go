@@ -12,7 +12,6 @@ import (
 	"github.com/cloudflare/pint/internal/config"
 	"github.com/cloudflare/pint/internal/diags"
 	"github.com/cloudflare/pint/internal/discovery"
-	"github.com/cloudflare/pint/internal/git"
 	"github.com/cloudflare/pint/internal/reporter"
 
 	"github.com/urfave/cli/v3"
@@ -79,11 +78,7 @@ func actionLint(ctx context.Context, c *cli.Command) error {
 	allowedOwners := meta.cfg.Owners.CompileAllowed()
 	finder := discovery.NewGlobFinder(
 		paths,
-		git.NewPathFilter(
-			config.MustCompileRegexes(meta.cfg.Parser.Include...),
-			config.MustCompileRegexes(meta.cfg.Parser.Exclude...),
-			config.MustCompileRegexes(meta.cfg.Parser.Relaxed...),
-		),
+		meta.cfg.Parser.PathFilter(),
 		meta.cfg.Parser.Options(),
 		allowedOwners,
 	)

@@ -34,7 +34,7 @@ rule {
   }
 
   for {
-    comment  = "Critical alerts must have for >= 10m"
+    comment  = "Critical alerts must have for between 10m and 30m"
     severity = "bug"
     min      = "10m"
     max      = "30m"

@@ -37,7 +37,7 @@ prometheus "..." {
 
 All regexp patterns use [Go regexp](https://pkg.go.dev/regexp) module and are fully anchored.
 This means that when you pass `.*` regexp expression internally it will be represented as
-`^.*$`, where `^` indicates beginning of a string and `$` is the end of string.
+`^(?:.*)$`, where `^` indicates beginning of a string and `$` is the end of string.
 This follows [PromQL behaviour](https://prometheus.io/docs/prometheus/latest/querying/basics/)
 for consistency with Prometheus.
 If you have a string `alice bob john` and you want to match a sub-string `bob`, then be sure to use
@@ -128,7 +128,7 @@ parser {
 **NOTE**: remember that all options that accept regexp patterns (shown as `"(.*)"` in syntax docs) are **anchored**.
 If you do set any patterns in the `parser` section then they must match the way you run pint.
 For example, if you have a git repository with a `rules` directory containing Prometheus rules then
-you might set `include = ["rules/.*"]` in the config. Internally, it will be parsed as the regexp `^rules/.*$`.
+you might set `include = ["rules/.*"]` in the config. Internally, it will be parsed as the regexp `^(?:rules/.*)$`.
 This means that if you then pass absolute paths to pint commands (`pint lint /my/repo/rules`) it won't match that regexp.
 If you do want to use pint with both relative and absolute paths, make sure your regexp patterns allow for it, example:
 
@@ -290,7 +290,7 @@ repository {
   gitlab {
     uri         = "https://..."
     timeout     = "1m"
-    project     = "..."
+    project     = 12345
     maxComments = 50
   }
 }
@@ -299,8 +299,8 @@ repository {
 - `gitlab:uri` - optional base URI for GitLab API calls when using self hosted setup.
   You don't need to set it if you use repositories hosted on [gitlab.com](https://gitlab.com/).
 - `gitlab:timeout` - timeout to be used for API requests, defaults to 1 minute.
-- `gitlab:project` - ID of the GitLab repository.
-- `gitlab:maxComments` - the maximum number of comments pint can create on a single pull request. Default is 50.
+- `gitlab:project` - numeric ID of the GitLab repository.
+- `gitlab:maxComments` - the maximum number of comments pint can create on a single merge request. Default is 50.
 
 ## Prometheus servers
 
@@ -321,6 +321,7 @@ prometheus "$name" {
   concurrency     = 16
   rateLimit       = 100
   sampleRateLimit = 10000
+  uptime          = "up"
   required        = true|false
   include         = ["...", ...]
   exclude         = ["...", ...]
@@ -487,6 +488,7 @@ prometheusQuery {
     clientKey  = "..."
     skipVerify = true|false
   }
+  query = "..."
   template { ... }
   template { ... }
 }
@@ -517,6 +519,7 @@ Fields that are allowed to be templated are:
 
 - `name`
 - `uri`
+- `publicURI`
 - `failover`
 - `headers`
 - `tags`
@@ -527,6 +530,7 @@ Fields that are allowed to be templated are:
 template {
   name            = "..."
   uri             = "https://..."
+  publicURI       = "https://..."
   failover        = ["https://...", ...]
   tags            = ["...", ...]
   headers         = { "...": "..." }
@@ -534,6 +538,7 @@ template {
   concurrency     = 16
   rateLimit       = 100
   sampleRateLimit = 10000
+  uptime          = "up"
   required        = true|false
   include         = ["...", ...]
   exclude         = ["...", ...]
@@ -575,6 +580,31 @@ filepath {
 }
 ```
 
+## Checks
+
+Configure which checks are enabled or disabled globally.
+
+Syntax:
+
+```js
+checks {
+  enabled  = [ "...", ... ]
+  disabled = [ "...", ... ]
+}
+```
+
+- `enabled` - list of check names to enable. If omitted, all checks are enabled by default
+  (note that checks requiring configuration in a `rule` block still need that block to run).
+  If set, only listed checks will run.
+- `disabled` - list of check names to disable globally. Takes precedence over `enabled`.
+  Can be overridden per rule using `enable` inside a `rule` block.
+
+Some checks also accept global check-specific settings using `check "$name" { ... }` blocks:
+
+- `check "promql/series" { ... }` - see [promql/series](checks/promql/series.md#configuration)
+- `check "promql/regexp" { ... }` - see [promql/regexp](checks/promql/regexp.md#configuration)
+- `check "rule/dependency" { ... }` - see [rule/dependency](checks/rule/dependency.md#configuration)
+
 ## Matching rules to checks
 
 Most checks, except basic syntax verification, require some configuration to decide
@@ -586,34 +616,36 @@ Syntax:
 rule {
   locked    = true|false
   match {
-    path    = "(.+)"
-    state   = [ "any|added|modified|renamed|removed|unmodified", ... ]
-    name    = "(.+)"
-    kind    = "alerting|recording"
-    command = "ci|lint|watch"
+    path            = "(.+)"
+    state           = [ "any|added|modified|renamed|removed|unmodified", ... ]
+    name            = "(.+)"
+    kind            = "alerting|recording"
+    command         = "ci|lint|watch"
     annotation "(.*)" {
       value = "(.*)"
     }
     label "(.*)" {
       value = "(.*)"
     }
-    for = "..."
+    for             = "..."
+    keep_firing_for = "..."
   }
   match { ... }
   match { ... }
   ignore {
-    path    = "(.+)"
-    state   = [ "any|added|modified|renamed|removed|unmodified", ... ]
-    name    = "(.+)"
-    kind    = "alerting|recording"
-    command = "ci|lint|watch"
+    path            = "(.+)"
+    state           = [ "any|added|modified|renamed|removed|unmodified", ... ]
+    name            = "(.+)"
+    kind            = "alerting|recording"
+    command         = "ci|lint|watch"
     annotation "(.*)" {
       value = "(.*)"
     }
     label "(.*)" {
       value = "(.*)"
     }
-    for = "..."
+    for             = "..."
+    keep_firing_for = "..."
   }
   ignore { ... }
   ignore { ... }
@@ -631,35 +663,36 @@ rule {
   `# pint disable ...` or `# pint snooze ...` comments.
 - `match:path` - only files matching this regexp pattern will be checked by this rule.
 - `match:state` - only match rules based on their state. Default value for `state` depends on the
-  pint command that is being run, for `pint ci` the default value is `["added", "modified", "renamed"]`,
+  pint command that is being run, for `pint ci` the default value is `["added", "modified", "renamed", "removed"]`,
   for any other command the default value is `["any"]`.
   Possible values:
   - `any` - match rule in any state
   - `added` - a rule is being added in a git commit, a rule can only be in this state when running `pint ci` on a pull request.
   - `modified` - a rule is being modified in a git commit, a rule can only be in this state when running `pint ci` on a pull request.
-  - `renamed` - a rule is being modified in a git commit, a rule can only be in this state when running `pint ci` on a pull request.
+  - `renamed` - a rule file is being moved or renamed in a git commit, a rule can only be in this state when running `pint ci` on a pull request.
   - `removed` - a rule is being removed in a git commit, a rule can only be in this state when running `pint ci` on a pull request.
   - `unmodified` - a rule is not being modified in a git commit when running `pint ci` or other pint command was run that doesn't try to detect which rules were modified.
 - `match:name` - only rules with names (`record` for recording rules and `alert` for alerting
-  rules) matching this regexp pattern will be checked rule.
+  rules) matching this regexp pattern will be checked by this rule.
 - `match:kind` - optional rule type filter, only rules of this type will be checked.
 - `match:command` - optional command type filter, this allows to include or ignore rules
   based on the command pint is run with `pint ci`, `pint lint` or `pint watch`.
 - `match:annotation` - optional annotation filter, only alert rules with at least one
   annotation matching this regexp pattern will be checked by this rule.
-- `match:label` - optional annotation filter, only rules with at least one label
+- `match:label` - optional label filter, only rules with at least one label
   matching this regexp pattern will be checked by this rule. For recording rules only static
   labels set on the recording rule are considered.
 - `match:for` - optional alerting rule `for` filter. If set, only alerting rules with the `for`
   field present and matching the provided value will be checked by this rule. Recording rules
   will never match it as they don't have the `for` field.
   Syntax is `OP DURATION` where `OP` can be any of `=`, `!=`, `>`, `>=`, `<`, `<=`.
+  If `OP` is omitted it defaults to `=`.
 - `match:keep_firing_for` - optional alerting rule `keep_firing_for` filter. Works the same
   way as `for` match filter.
 - `ignore` - works exactly like `match` but does the opposite - any alerting or recording rule
   matching all conditions defined on `ignore` will not be checked by this `rule` block.
 - `enable` - list of check names to enable for any Prometheus rule matching this block.
-  Enabling checks here will overwrite `check { disable = [...] }` settings, but won't
+  Enabling checks here will overwrite `checks { disabled = [...] }` settings, but won't
   enable checks disabled specifically for some Prometheus rule via `# pint disable ...` comments.
 - `disable` - list of check names to disable for any Prometheus rule matching this block.
   This takes precedence over `enable` option above.
@@ -670,7 +703,7 @@ be matched / ignored.
 
 Examples:
 
-Check applied only to severity="critical" and severity="warning" alerts in "ci" or "lint" command is run:
+Check applied only to severity="critical" and severity="warning" alerts when "ci" or "lint" command is run:
 
 ```js
 rule {

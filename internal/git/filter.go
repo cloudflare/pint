@@ -3,10 +3,11 @@ package git
 import (
 	"context"
 	"log/slog"
-	"regexp"
+
+	"github.com/cloudflare/pint/internal/patterns"
 )
 
-func NewPathFilter(include, exclude, relaxed []*regexp.Regexp) PathFilter {
+func NewPathFilter(include, exclude, relaxed []patterns.AnchoredRegexp) PathFilter {
 	return PathFilter{
 		include: include,
 		exclude: exclude,
@@ -15,9 +16,9 @@ func NewPathFilter(include, exclude, relaxed []*regexp.Regexp) PathFilter {
 }
 
 type PathFilter struct {
-	include []*regexp.Regexp
-	exclude []*regexp.Regexp
-	relaxed []*regexp.Regexp
+	include []patterns.AnchoredRegexp
+	exclude []patterns.AnchoredRegexp
+	relaxed []patterns.AnchoredRegexp
 }
 
 func (pf PathFilter) IsPathAllowed(path string) (ok bool) {

@@ -19,7 +19,7 @@ discovery {
       failover = [ "https://prometheus-{{ $name }}-backup.example.com" ]
       headers  = {
         "X-Auth": "secret",
-        "X-User": "bob"
+        "X-User": "bob",
         "X-Cluster": "{{ $name }}"
       }
       timeout = "30s"

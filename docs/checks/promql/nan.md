@@ -89,6 +89,8 @@ other series:
 - `count_values()` — counts occurrences of each distinct value, including `NaN`
   and `Inf` as distinct values.
 - `group()` — returns `1` for each group, ignoring values entirely.
+- `min()` — selects the minimum value without summing/averaging across series.
+- `max()` — selects the maximum value without summing/averaging across series.
 - `quantile()` — `Inf` values are valid inputs.
 - `topk()` — selects top series; `NaN` in one series doesn't affect others.
 - `bottomk()` — selects bottom series; `NaN` in one series doesn't affect others.

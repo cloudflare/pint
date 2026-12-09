@@ -32,7 +32,7 @@ only to selectors used inside specific function, syntax:
 
 ```js
 call "$pattern" {
-  selector { ... }
+  selector "$pattern" { ... }
 }
 ```
 
@@ -73,7 +73,7 @@ but this one would pass:
 
 ```yaml
 - alert: TargetDown
-  expr: up{job="myjob"}
+  expr: up{job="myjob"} == 0
 ```
 
 We can also restrict this check only to some metrics, for example only to the `up` metric, by

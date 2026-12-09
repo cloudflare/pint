@@ -1,0 +1,9 @@
+! exec pint --no-color -d '(.+++)' lint rules
+! stdout .
+cmp stderr stderr.txt
+
+-- stderr.txt --
+level=ERROR msg="Execution completed with error(s)" err="invalid --disabled flag value: error parsing regexp: invalid nested repetition operator: `++`"
+-- rules/0001.yml --
+- record: ok
+  expr: up

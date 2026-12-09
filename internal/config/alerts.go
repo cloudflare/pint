@@ -7,9 +7,9 @@ import (
 )
 
 type AlertsSettings struct {
-	Range    string `hcl:"range" json:"range"`
-	Step     string `hcl:"step" json:"step"`
-	Resolve  string `hcl:"resolve" json:"resolve"`
+	Range    string `hcl:"range,optional" json:"range,omitempty"`
+	Step     string `hcl:"step,optional" json:"step,omitempty"`
+	Resolve  string `hcl:"resolve,optional" json:"resolve,omitempty"`
 	Comment  string `hcl:"comment,optional" json:"comment,omitempty"`
 	Severity string `hcl:"severity,optional" json:"severity,omitempty"`
 	MinCount int    `hcl:"minCount,optional" json:"minCount,omitzero"`

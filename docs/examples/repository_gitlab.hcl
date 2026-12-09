@@ -9,7 +9,7 @@ repository {
     uri = "https://gitlab.example.com"
 
     # GitLab project ID.
-    project = "12345"
+    project = 12345
 
     # Limit the number of comments pint creates on a single MR.
     maxComments = 50

@@ -97,11 +97,7 @@ func actionCI(ctx context.Context, c *cli.Command) error {
 
 	slog.LogAttrs(ctx, slog.LevelInfo, "Finding all rules to check on current git branch", slog.String("base", targetBranch))
 
-	filter := git.NewPathFilter(
-		config.MustCompileRegexes(meta.cfg.Parser.Include...),
-		config.MustCompileRegexes(meta.cfg.Parser.Exclude...),
-		config.MustCompileRegexes(meta.cfg.Parser.Relaxed...),
-	)
+	filter := meta.cfg.Parser.PathFilter()
 
 	allowedOwners := meta.cfg.Owners.CompileAllowed()
 	var entries []*discovery.Entry

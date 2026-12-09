@@ -102,10 +102,10 @@ cost {
 ```
 
 - `comment` - set a custom comment that will be added to reported problems.
-- `severity` - set custom severity for reported issues, defaults to a warning.
-  This is only used when query result series exceed `maxSeries` value (if set).
-  If `maxSeries` is not set or when results count is below it pint will still
-  report it as information.
+- `severity` - set custom severity for reported issues, defaults to `bug`.
+  This is used when any configured limit (`maxSeries`, `maxPeakSamples`,
+  `maxTotalSamples`, or `maxEvaluationDuration`) is exceeded.
+  If none of these limits are set pint will report the series count as information.
 - `maxSeries` - if set and number of results for given query exceeds this value
   it will be reported as a bug (or custom severity if `severity` is set).
 - `maxPeakSamples` - setting this to a non-zero value will tell pint to report

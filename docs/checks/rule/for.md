@@ -13,12 +13,8 @@ set on alerts via `for` and/or `keep_firing_for` fields.
 
 ## Configuration
 
-This check doesn't have any configuration options.
-
-## How to enable it
-
 This check uses either `for` or `keep_firing_for` configuration
-blocks, depending on which alerting rule field you want to enforce.
+blocks inside a `rule` block, depending on which alerting rule field you want to enforce.
 
 Syntax:
 
@@ -39,44 +35,71 @@ keep_firing_for {
 
 - `comment` - set a custom comment that will be added to reported problems.
 - `severity` - set custom severity for reported issues, defaults to a bug.
-- `min` - minimum required `for` value for matching alerting rules.
-  If not set minimum `for` duration won't be enforced.
-- `max` - maximum allowed `for` value for matching alerting rules.
-- If not set maximum `for` duration won't be enforced.
+- `min` - minimum required `for` or `keep_firing_for` value for matching alerting rules.
+  If not set minimum duration won't be enforced.
+- `max` - maximum allowed `for` or `keep_firing_for` value for matching alerting rules.
+  If not set maximum duration won't be enforced.
 
-Example:
+At least one of `min` or `max` must be set.
+
+## How to enable it
+
+This check is not enabled by default as it requires explicit configuration
+to work.
+To enable it add one or more `rule {...}` blocks with `for` and/or `keep_firing_for`
+blocks.
+
+Examples:
 
 Enforce that all alerts have `for` fields of `5m` or more:
 
 ```js
-for {
-  comment  = "All alert rules must have for:5m (or more) to avoid flaky alerts"
-  severity = "bug"
-  min      = "5m"
+rule {
+  match {
+    kind = "alerting"
+  }
+
+  for {
+    comment  = "All alert rules must have for:5m (or more) to avoid flaky alerts"
+    severity = "bug"
+    min      = "5m"
+  }
 }
 ```
 
 Enforce that all alerts have `keep_firing_for` fields with no more than `1h`:
 
 ```js
-keep_firing_for {
-  severity = "bug"
-  max      = "1h"
+rule {
+  match {
+    kind = "alerting"
+  }
+
+  keep_firing_for {
+    severity = "bug"
+    max      = "1h"
+  }
 }
 ```
 
 To enforce both at the same time:
 
 ```js
-for {
-  severity = "bug"
-  min      = "5m"
-  max      = "10m"
-}
+rule {
+  match {
+    kind = "alerting"
+  }
 
-keep_firing_for {
-  severity = "bug"
-  max      = "1h"
+  for {
+    severity = "bug"
+    min      = "5m"
+    max      = "10m"
+  }
+
+  keep_firing_for {
+    severity = "bug"
+    max      = "1h"
+  }
 }
 ```
 
@@ -101,6 +124,23 @@ Or you can disable it per rule by adding a comment to it. Example:
 
 ```yaml
 # pint disable rule/for
+```
+
+If you want to disable only individual instances of this check
+you can add a more specific comment.
+
+```yaml
+# pint disable rule/for($key:$min:$max)
+```
+
+Where `$key` is `for` or `keep_firing_for`, and `$min` and `$max` are the humanized
+values of the configured `min` and `max` durations (`0` if unset; for example `24h`
+becomes `1d`, and `90m` becomes `1h30m`).
+
+Example:
+
+```yaml
+# pint disable rule/for(for:5m:0)
 ```
 
 ## How to snooze it

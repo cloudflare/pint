@@ -157,18 +157,14 @@ func defaultRuleMatch(match []Match, defaultStates []string) []Match {
 
 func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultStates []string) (rules []*parsedRule) {
 	if len(rule.Aggregate) > 0 {
-		var nameRegex *checks.TemplatedRegexp
 		for _, aggr := range rule.Aggregate {
-			if aggr.Name != "" {
-				nameRegex = checks.MustTemplatedRegexp(aggr.Name)
-			}
 			severity := aggr.getSeverity(checks.Warning)
 			for _, label := range aggr.Keep {
 				rules = append(rules, newParsedRule(
 					rule,
 					defaultStates,
 					checks.AggregationCheckName,
-					checks.NewAggregationCheck(nameRegex, label, true, aggr.Comment, severity),
+					checks.NewAggregationCheck(aggr.nameRe, label, true, aggr.Comment, severity),
 					nil,
 				))
 			}
@@ -177,7 +173,7 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 					rule,
 					defaultStates,
 					checks.AggregationCheckName,
-					checks.NewAggregationCheck(nameRegex, label, false, aggr.Comment, severity),
+					checks.NewAggregationCheck(aggr.nameRe, label, false, aggr.Comment, severity),
 					nil,
 				))
 			}
@@ -200,19 +196,12 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 
 	if len(rule.Annotation) > 0 {
 		for _, ann := range rule.Annotation {
-			var tokenRegex, valueRegex *checks.TemplatedRegexp
-			if ann.Token != "" {
-				tokenRegex = checks.MustRawTemplatedRegexp(ann.Token)
-			}
-			if ann.Value != "" {
-				valueRegex = checks.MustTemplatedRegexp(ann.Value)
-			}
 			severity := ann.getSeverity(checks.Warning)
 			rules = append(rules, newParsedRule(
 				rule,
 				defaultStates,
 				checks.AnnotationCheckName,
-				checks.NewAnnotationCheck(checks.MustTemplatedRegexp(ann.Key), tokenRegex, valueRegex, ann.Values, ann.Required, ann.Comment, severity),
+				checks.NewAnnotationCheck(ann.keyRe, ann.tokenRe, ann.valueRe, ann.Values, ann.Required, ann.Comment, severity),
 				nil,
 			))
 		}
@@ -220,19 +209,12 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 
 	if len(rule.Label) > 0 {
 		for _, lab := range rule.Label {
-			var tokenRegex, valueRegex *checks.TemplatedRegexp
-			if lab.Token != "" {
-				tokenRegex = checks.MustRawTemplatedRegexp(lab.Token)
-			}
-			if lab.Value != "" {
-				valueRegex = checks.MustTemplatedRegexp(lab.Value)
-			}
 			severity := lab.getSeverity(checks.Warning)
 			rules = append(rules, newParsedRule(
 				rule,
 				defaultStates,
 				checks.LabelCheckName,
-				checks.NewLabelCheck(checks.MustTemplatedRegexp(lab.Key), tokenRegex, valueRegex, lab.Values, lab.Required, lab.Comment, severity),
+				checks.NewLabelCheck(lab.keyRe, lab.tokenRe, lab.valueRe, lab.Values, lab.Required, lab.Comment, severity),
 				nil,
 			))
 		}
@@ -266,13 +248,12 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 	if len(rule.Reject) > 0 {
 		for _, reject := range rule.Reject {
 			severity := reject.getSeverity(checks.Bug)
-			re := checks.MustTemplatedRegexp(reject.Regex)
 			if reject.LabelKeys {
 				rules = append(rules, newParsedRule(
 					rule,
 					defaultStates,
 					checks.RejectCheckName,
-					checks.NewRejectCheck(true, false, re, nil, severity),
+					checks.NewRejectCheck(true, false, reject.re, nil, reject.Comment, severity),
 					nil,
 				))
 			}
@@ -281,7 +262,7 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 					rule,
 					defaultStates,
 					checks.RejectCheckName,
-					checks.NewRejectCheck(true, false, nil, re, severity),
+					checks.NewRejectCheck(true, false, nil, reject.re, reject.Comment, severity),
 					nil,
 				))
 			}
@@ -290,7 +271,7 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 					rule,
 					defaultStates,
 					checks.RejectCheckName,
-					checks.NewRejectCheck(false, true, re, nil, severity),
+					checks.NewRejectCheck(false, true, reject.re, nil, reject.Comment, severity),
 					nil,
 				))
 			}
@@ -299,7 +280,7 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 					rule,
 					defaultStates,
 					checks.RejectCheckName,
-					checks.NewRejectCheck(false, true, nil, re, severity),
+					checks.NewRejectCheck(false, true, nil, reject.re, reject.Comment, severity),
 					nil,
 				))
 			}
@@ -308,7 +289,6 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 
 	for _, link := range rule.RuleLink {
 		severity := link.getSeverity(checks.Bug)
-		re := checks.MustTemplatedRegexp(link.Regex)
 		var timeout time.Duration
 		if link.Timeout != "" {
 			timeout, _ = parseDuration(link.Timeout)
@@ -319,7 +299,7 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 			rule,
 			defaultStates,
 			checks.RuleLinkCheckName,
-			checks.NewRuleLinkCheck(re, link.URI, timeout, link.Headers, link.Comment, severity),
+			checks.NewRuleLinkCheck(link.re, link.URI, timeout, link.Headers, link.Comment, severity),
 			nil,
 		))
 	}
@@ -347,13 +327,12 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 	}
 
 	for _, name := range rule.RuleName {
-		re := checks.MustTemplatedRegexp(name.Regex)
 		severity := name.getSeverity(checks.Information)
 		rules = append(rules, newParsedRule(
 			rule,
 			defaultStates,
 			checks.RuleNameCheckName,
-			checks.NewRuleNameCheck(re, name.Comment, severity),
+			checks.NewRuleNameCheck(name.re, name.Comment, severity),
 			nil,
 		))
 	}
@@ -387,7 +366,7 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 				defaultStates,
 				checks.SelectorCheckName,
 				checks.NewSelectorCheck(
-					checks.MustTemplatedRegexp(selector.Key),
+					selector.KeyRegexp(),
 					nil,
 					name,
 					selector.Comment,
@@ -406,8 +385,8 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 					defaultStates,
 					checks.SelectorCheckName,
 					checks.NewSelectorCheck(
-						checks.MustTemplatedRegexp(selector.Key),
-						checks.MustRawTemplatedRegexp(call.Key),
+						selector.KeyRegexp(),
+						call.KeyRegexp(),
 						name,
 						selector.Comment,
 						selector.GetSeverity(checks.Warning),

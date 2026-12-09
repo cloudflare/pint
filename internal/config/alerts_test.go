@@ -16,6 +16,9 @@ func TestAlertsSettings(t *testing.T) {
 
 	testCases := []testCaseT{
 		{
+			conf: AlertsSettings{},
+		},
+		{
 			conf: AlertsSettings{
 				Range: "7d",
 			},

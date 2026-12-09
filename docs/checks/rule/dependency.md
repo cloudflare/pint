@@ -10,10 +10,10 @@ This check validates rule dependencies in two scenarios:
 
 ## Removed dependencies
 
-When running `pint ci`, this check validates that any removed recording rule
-isn't still being used by other rules.
+When running `pint ci`, this check validates that any removed recording or
+alerting rule isn't still being used by other rules.
 
-Removing any recording rule that is a dependency of other rules is likely
+Removing any rule that is a dependency of other rules is likely
 to make them stop working, unless there's some other source of the metric
 that was produced by the removed rule.
 

@@ -41,7 +41,7 @@ Similarly this check will warn about joins using labels that are already removed
 sum(foo) / on(cluster) count(bar)
 ```
 
-Since both `sum(...)` calls remove all labels there won't be any `cluster` label to join on.
+Since both `sum(...)` and `count(...)` calls remove all labels there won't be any `cluster` label to join on.
 
 Another problem detected by this check is binary aggregations that block labels from propagating to the results.
 Consider this query:

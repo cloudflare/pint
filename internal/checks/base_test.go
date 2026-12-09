@@ -12,7 +12,6 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -33,6 +32,7 @@ import (
 	"github.com/cloudflare/pint/internal/discovery"
 	"github.com/cloudflare/pint/internal/output"
 	"github.com/cloudflare/pint/internal/parser"
+	"github.com/cloudflare/pint/internal/patterns"
 	"github.com/cloudflare/pint/internal/promapi"
 )
 
@@ -109,14 +109,21 @@ func simpleProm(name, uri string, timeout time.Duration, required bool) *promapi
 		},
 		required,
 		"up",
-		[]*regexp.Regexp{},
-		[]*regexp.Regexp{},
+		[]patterns.AnchoredRegexp{},
+		[]patterns.AnchoredRegexp{},
 		[]string{"mytag"},
 	)
 }
 
 func newSimpleProm(uri string) *promapi.FailoverGroup {
 	return simpleProm("prom", uri, time.Second*5, true)
+}
+
+func mustAnchored(t *testing.T, s string) patterns.AnchoredRegexp {
+	t.Helper()
+	re, err := patterns.NewAnchored(s)
+	require.NoError(t, err)
+	return re
 }
 
 func noProm(_ string) *promapi.FailoverGroup {

@@ -120,7 +120,7 @@ you can add a more specific comment.
 ### If `label_keys` or `annotation_keys` is set
 
 ```yaml
-# pint disable rule/reject(key=~'$pattern`)
+# pint disable rule/reject(key=~'$pattern')
 ```
 
 Example:
@@ -132,7 +132,7 @@ Example:
 ### If `label_values` or `annotation_values` is set
 
 ```yaml
-# pint disable promql/reject(val=~'$pattern')
+# pint disable rule/reject(val=~'$pattern')
 ```
 
 Example:
