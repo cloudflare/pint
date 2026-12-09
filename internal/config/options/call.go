@@ -7,16 +7,17 @@ import (
 )
 
 type CallSettings struct {
+	keyRe     *checks.TemplatedRegexp
 	Key       string             `hcl:",label" json:"key"`
 	Selectors []SelectorSettings `hcl:"selector,block" json:"selector,omitempty"`
 }
 
-func (cs CallSettings) Validate() error {
+func (cs *CallSettings) Validate() (err error) {
 	if cs.Key == "" {
 		return errors.New("call key cannot be empty")
 	}
 
-	if _, err := checks.NewTemplatedRegexp(cs.Key); err != nil {
+	if cs.keyRe, err = checks.NewTemplatedRegexp(cs.Key); err != nil {
 		return err
 	}
 
@@ -24,11 +25,15 @@ func (cs CallSettings) Validate() error {
 		return errors.New("you must specific at least one `selector` block")
 	}
 
-	for _, s := range cs.Selectors {
-		if err := s.Validate(); err != nil {
+	for i := range cs.Selectors {
+		if err = cs.Selectors[i].Validate(); err != nil {
 			return err
 		}
 	}
 
 	return nil
+}
+
+func (cs CallSettings) KeyRegexp() *checks.TemplatedRegexp {
+	return cs.keyRe
 }

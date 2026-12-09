@@ -7,6 +7,7 @@ import (
 )
 
 type AggregateSettings struct {
+	nameRe   *checks.TemplatedRegexp
 	Name     string   `hcl:",label" json:"name"`
 	Comment  string   `hcl:"comment,optional" json:"comment,omitempty"`
 	Severity string   `hcl:"severity,optional" json:"severity,omitempty"`
@@ -14,18 +15,18 @@ type AggregateSettings struct {
 	Strip    []string `hcl:"strip,optional" json:"strip,omitempty"`
 }
 
-func (ag AggregateSettings) validate() error {
+func (ag *AggregateSettings) validate() (err error) {
 	if ag.Name == "" {
 		return errors.New("empty name regex")
 	}
 
 	if ag.Severity != "" {
-		if _, err := checks.ParseSeverity(ag.Severity); err != nil {
+		if _, err = checks.ParseSeverity(ag.Severity); err != nil {
 			return err
 		}
 	}
 
-	if _, err := checks.NewTemplatedRegexp(ag.Name); err != nil {
+	if ag.nameRe, err = checks.NewTemplatedRegexp(ag.Name); err != nil {
 		return err
 	}
 

@@ -7,23 +7,24 @@ import (
 )
 
 type SelectorSettings struct {
+	keyRe          *checks.TemplatedRegexp
 	Key            string   `hcl:",label" json:"key"`
 	Comment        string   `hcl:"comment,optional" json:"comment,omitempty"`
 	Severity       string   `hcl:"severity,optional" json:"severity,omitempty"`
 	RequiredLabels []string `hcl:"requiredLabels" json:"requiredLabels"`
 }
 
-func (ss SelectorSettings) Validate() error {
+func (ss *SelectorSettings) Validate() (err error) {
 	if ss.Key == "" {
 		return errors.New("selector key cannot be empty")
 	}
 
-	if _, err := checks.NewTemplatedRegexp(ss.Key); err != nil {
+	if ss.keyRe, err = checks.NewTemplatedRegexp(ss.Key); err != nil {
 		return err
 	}
 
 	if ss.Severity != "" {
-		if _, err := checks.ParseSeverity(ss.Severity); err != nil {
+		if _, err = checks.ParseSeverity(ss.Severity); err != nil {
 			return err
 		}
 	}
@@ -33,6 +34,10 @@ func (ss SelectorSettings) Validate() error {
 	}
 
 	return nil
+}
+
+func (ss SelectorSettings) KeyRegexp() *checks.TemplatedRegexp {
+	return ss.keyRe
 }
 
 func (ss SelectorSettings) GetSeverity(fallback checks.Severity) checks.Severity {

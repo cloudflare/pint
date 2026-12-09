@@ -60,20 +60,20 @@ func (rule *Rule) validate() (err error) {
 		}
 	}
 
-	for _, aggr := range rule.Aggregate {
-		if err = aggr.validate(); err != nil {
+	for i := range rule.Aggregate {
+		if err = rule.Aggregate[i].validate(); err != nil {
 			return err
 		}
 	}
 
-	for _, ann := range rule.Annotation {
-		if err = ann.validate(); err != nil {
+	for i := range rule.Annotation {
+		if err = rule.Annotation[i].validate(); err != nil {
 			return err
 		}
 	}
 
-	for _, lab := range rule.Label {
-		if err = lab.validate(); err != nil {
+	for i := range rule.Label {
+		if err = rule.Label[i].validate(); err != nil {
 			return err
 		}
 	}
@@ -90,14 +90,14 @@ func (rule *Rule) validate() (err error) {
 		}
 	}
 
-	for _, reject := range rule.Reject {
-		if err = reject.validate(); err != nil {
+	for i := range rule.Reject {
+		if err = rule.Reject[i].validate(); err != nil {
 			return err
 		}
 	}
 
-	for _, link := range rule.RuleLink {
-		if err = link.validate(); err != nil {
+	for i := range rule.RuleLink {
+		if err = rule.RuleLink[i].validate(); err != nil {
 			return err
 		}
 	}
@@ -114,8 +114,8 @@ func (rule *Rule) validate() (err error) {
 		}
 	}
 
-	for _, name := range rule.RuleName {
-		if err = name.validate(); err != nil {
+	for i := range rule.RuleName {
+		if err = rule.RuleName[i].validate(); err != nil {
 			return err
 		}
 	}
@@ -132,14 +132,14 @@ func (rule *Rule) validate() (err error) {
 		}
 	}
 
-	for _, selector := range rule.Selector {
-		if err = selector.Validate(); err != nil {
+	for i := range rule.Selector {
+		if err = rule.Selector[i].Validate(); err != nil {
 			return err
 		}
 	}
 
-	for _, call := range rule.Call {
-		if err = call.Validate(); err != nil {
+	for i := range rule.Call {
+		if err = rule.Call[i].Validate(); err != nil {
 			return err
 		}
 	}
