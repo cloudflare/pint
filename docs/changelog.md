@@ -23,6 +23,11 @@
 - `prometheus.uptime` is now validated as a PromQL metric selector, so selectors with
   label matchers such as `up{job="prometheus"}` are accepted.
 - Fixed `filepath` discovery error message when no `template` block is configured.
+- Fixed anchored regexps with alternation (`foo|bar`) matching partial values
+  instead of the full string across config and check patterns.
+- Reported problems and logs now show configured regexp patterns as written,
+  without extra `^...$` wrappers.
+- Invalid regexps passed to `--disabled` (`-d`) now return an error instead of panicking.
 
 ## v0.90.0
 

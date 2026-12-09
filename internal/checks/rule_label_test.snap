@@ -93,13 +93,13 @@
         severity: warning
   output: |
     4 |     severity: warning
-                      ^^^^^^^ `severity` label value must match `^critical|info$`.
+                      ^^^^^^^ `severity` label value must match `critical|info`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`severity` label value must match `^critical|info$`.'
+    - message: '`severity` label value must match `critical|info`.'
       firstcolumn: 1
       lastcolumn: 7
       kind: 0
@@ -124,13 +124,13 @@
         expr: rate(foo[1m])
   output: |
     5 |     severity: bogus
-                      ^^^^^ `severity` label value must match `^critical|info$`.
+                      ^^^^^ `severity` label value must match `critical|info`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`severity` label value must match `^critical|info$`.'
+    - message: '`severity` label value must match `critical|info`.'
       firstcolumn: 1
       lastcolumn: 5
       kind: 0
@@ -151,13 +151,13 @@
         severity: warning
   output: |
     4 |     severity: warning
-                      ^^^^^^^ `severity` label value must match `^critical|info$`.
+                      ^^^^^^^ `severity` label value must match `critical|info`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`severity` label value must match `^critical|info$`.'
+    - message: '`severity` label value must match `critical|info`.'
       firstcolumn: 1
       lastcolumn: 7
       kind: 0
@@ -182,13 +182,13 @@
         expr: rate(foo[1m])
   output: |
     5 |     severity: bogus
-                      ^^^^^ `severity` label value must match `^critical|info$`.
+                      ^^^^^ `severity` label value must match `critical|info`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`severity` label value must match `^critical|info$`.'
+    - message: '`severity` label value must match `critical|info`.'
       firstcolumn: 1
       lastcolumn: 5
       kind: 0
@@ -209,13 +209,13 @@
         components: api db
   output: |
     4 |     components: api db
-                        ^^^^^^ `components` label value must match `^api|memcached$`.
+                        ^^^^^^ `components` label value must match `api|memcached`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`components` label value must match `^api|memcached$`.'
+    - message: '`components` label value must match `api|memcached`.'
       firstcolumn: 1
       lastcolumn: 6
       kind: 0
@@ -273,13 +273,13 @@
         severity: warning
   output: |
     4 |     severity: warning
-                      ^^^^^^^ `severity` label value must match `^critical$`.
+                      ^^^^^^^ `severity` label value must match `critical`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`severity` label value must match `^critical$`.'
+    - message: '`severity` label value must match `critical`.'
       firstcolumn: 1
       lastcolumn: 7
       kind: 0
@@ -304,13 +304,13 @@
         expr: rate(foo[1m])
   output: |
     5 |     severity: bogus
-                      ^^^^^ `severity` label value must match `^critical|info$`.
+                      ^^^^^ `severity` label value must match `critical|info`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`severity` label value must match `^critical|info$`.'
+    - message: '`severity` label value must match `critical|info`.'
       firstcolumn: 1
       lastcolumn: 5
       kind: 0
@@ -331,13 +331,13 @@
         severity: warning
   output: |
     4 |     severity: warning
-                      ^^^^^^^ `severity` label value must match `^critical$`.
+                      ^^^^^^^ `severity` label value must match `critical`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`severity` label value must match `^critical$`.'
+    - message: '`severity` label value must match `critical`.'
       firstcolumn: 1
       lastcolumn: 7
       kind: 0
@@ -362,13 +362,13 @@
         expr: rate(foo[1m])
   output: |
     5 |     severity: bogus
-                      ^^^^^ `severity` label value must match `^critical|info$`.
+                      ^^^^^ `severity` label value must match `critical|info`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`severity` label value must match `^critical|info$`.'
+    - message: '`severity` label value must match `critical|info`.'
       firstcolumn: 1
       lastcolumn: 5
       kind: 0
@@ -389,13 +389,13 @@
         components: api db
   output: |
     4 |     components: api db
-                        ^^^^^^ `components` label value must match `^api|memcached$`.
+                        ^^^^^^ `components` label value must match `api|memcached`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`components` label value must match `^api|memcached$`.'
+    - message: '`components` label value must match `api|memcached`.'
       firstcolumn: 1
       lastcolumn: 6
       kind: 0
@@ -606,13 +606,13 @@
         for: 'must wait 5m to fire'
   output: |
     5 |     for: 'must wait 5m to fire'
-                  ^^^^^^^^^^^^^^^^^^^^ `for` label value must match `^must wait {{$for}} to fire$`.
+                  ^^^^^^^^^^^^^^^^^^^^ `for` label value must match `must wait {{$for}} to fire`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`for` label value must match `^must wait {{$for}} to fire$`.'
+    - message: '`for` label value must match `must wait {{$for}} to fire`.'
       firstcolumn: 1
       lastcolumn: 20
       kind: 0
@@ -638,13 +638,13 @@
         priority: 2a
   output: |
     4 |     priority: 2a
-                      ^^ `priority` label value must match `^(1|2|3)$`.
+                      ^^ `priority` label value must match `(1|2|3)`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: ''
     diagnostics:
-    - message: '`priority` label value must match `^(1|2|3)$`.'
+    - message: '`priority` label value must match `(1|2|3)`.'
       firstcolumn: 1
       lastcolumn: 2
       kind: 0
@@ -665,13 +665,13 @@
         priority: 2a
   output: |
     4 |     priority: 2a
-                      ^^ `priority` label value must match `^(1|2|3)$`.
+                      ^^ `priority` label value must match `(1|2|3)`.
   problem:
     reporter: rule/label
     summary: invalid label value
     details: 'Rule comment: some text'
     diagnostics:
-    - message: '`priority` label value must match `^(1|2|3)$`.'
+    - message: '`priority` label value must match `(1|2|3)`.'
       firstcolumn: 1
       lastcolumn: 2
       kind: 0

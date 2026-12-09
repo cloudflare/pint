@@ -21,7 +21,6 @@ import (
 	"github.com/cloudflare/pint/internal/config"
 	"github.com/cloudflare/pint/internal/diags"
 	"github.com/cloudflare/pint/internal/discovery"
-	"github.com/cloudflare/pint/internal/git"
 	"github.com/cloudflare/pint/internal/parser"
 	"github.com/cloudflare/pint/internal/promapi"
 	"github.com/cloudflare/pint/internal/reporter"
@@ -318,11 +317,7 @@ func (c *problemCollector) scan(ctx context.Context, workers int, isOffline bool
 	slog.LogAttrs(ctx, slog.LevelInfo, "Finding all rules to check", slog.Any("paths", paths))
 	entries, err := discovery.NewGlobFinder(
 		paths,
-		git.NewPathFilter(
-			config.MustCompileRegexes(c.cfg.Parser.Include...),
-			config.MustCompileRegexes(c.cfg.Parser.Exclude...),
-			config.MustCompileRegexes(c.cfg.Parser.Relaxed...),
-		),
+		c.cfg.Parser.PathFilter(),
 		parserOpts,
 		allowedOwners,
 	).Find()

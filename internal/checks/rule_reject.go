@@ -91,7 +91,7 @@ func (c Reject) reject(rule parser.Rule, label *parser.YamlKeyValue) (problems [
 			Details:  maybeComment(c.comment),
 			Diagnostics: []diags.Diagnostic{
 				{
-					Message:     fmt.Sprintf("key is not allowed to match `%s`.", c.keyRe.anchored),
+					Message:     fmt.Sprintf("key is not allowed to match `%s`.", c.keyRe.original),
 					Pos:         label.Key.Pos,
 					Expr:        nil,
 					FirstColumn: 1,
@@ -114,7 +114,7 @@ func (c Reject) reject(rule parser.Rule, label *parser.YamlKeyValue) (problems [
 			Details:  maybeComment(c.comment),
 			Diagnostics: []diags.Diagnostic{
 				{
-					Message:     fmt.Sprintf("value is not allowed to match `%s`.", c.valueRe.anchored),
+					Message:     fmt.Sprintf("value is not allowed to match `%s`.", c.valueRe.original),
 					Pos:         label.Value.Pos,
 					Expr:        nil,
 					FirstColumn: 1,

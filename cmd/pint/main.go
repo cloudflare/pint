@@ -114,10 +114,12 @@ func actionSetup(c *cli.Command) (meta actionMeta, err error) {
 	}
 	if fromFile {
 		slog.LogAttrs(context.Background(), slog.LevelDebug, "Adding pint config to the parser exclude list", slog.String("path", c.String(configFlag)))
-		meta.cfg.Parser.Exclude = append(meta.cfg.Parser.Exclude, c.String(configFlag))
+		meta.cfg.Parser.ExcludePath(c.String(configFlag))
 	}
 
-	meta.cfg.SetDisabledChecks(c.StringSlice(disabledFlag))
+	if err = meta.cfg.SetDisabledChecks(c.StringSlice(disabledFlag)); err != nil {
+		return meta, fmt.Errorf("invalid --%s flag value: %w", disabledFlag, err)
+	}
 	enabled := c.StringSlice(enabledFlag)
 	if len(enabled) > 0 {
 		meta.cfg.Checks.Enabled = enabled

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
-	"regexp"
 	"strings"
 	"testing"
 
@@ -14,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/cloudflare/pint/internal/git"
+	"github.com/cloudflare/pint/internal/patterns"
 )
 
 func debugGitRun(t *testing.T) git.CommandRunner {
@@ -1088,8 +1088,9 @@ func TestChangesPathFilterExclusion(t *testing.T) {
 		return nil, nil
 	}
 
-	exclude := []*regexp.Regexp{regexp.MustCompile(`^excluded\.txt$`)}
-	filter := git.NewPathFilter(nil, exclude, nil)
+	excludeRe, err := patterns.NewAnchored(`excluded\.txt`)
+	require.NoError(t, err)
+	filter := git.NewPathFilter(nil, []patterns.AnchoredRegexp{excludeRe}, nil)
 	changes, err := git.Changes(t.Context(), mock, "main", "HEAD", filter)
 	require.NoError(t, err)
 	require.Len(t, changes, 1)

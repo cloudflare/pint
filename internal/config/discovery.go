@@ -8,13 +8,13 @@ import (
 	"io/fs"
 	"log/slog"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"text/template"
 	"time"
 
 	"github.com/cloudflare/pint/internal/parser"
+	"github.com/cloudflare/pint/internal/patterns"
 	"github.com/cloudflare/pint/internal/promapi"
 )
 
@@ -64,9 +64,9 @@ type Discovery struct {
 	PrometheusQuery []PrometheusQuery `hcl:"prometheusQuery,block" json:"prometheusQuery,omitempty"`
 }
 
-func (d Discovery) validate() (err error) {
-	for _, fp := range d.FilePath {
-		if err = fp.validate(); err != nil {
+func (d *Discovery) validate() (err error) {
+	for i := range d.FilePath {
+		if err = d.FilePath[i].validate(); err != nil {
 			return err
 		}
 	}
@@ -251,6 +251,8 @@ func (pt PrometheusTemplate) Render(data map[string]string) (*promapi.FailoverGr
 		Tags:            tags,
 		Required:        pt.Required,
 		TLS:             pt.TLS,
+		includeRe:       nil,
+		excludeRe:       nil,
 	}
 	prom.applyDefaults()
 	if err = prom.validate(); err != nil {
@@ -279,16 +281,17 @@ type FilePath struct {
 	Match     string               `hcl:"match" json:"match"`
 	Ignore    []string             `hcl:"ignore,optional" json:"ignore,omitempty"`
 	Template  []PrometheusTemplate `hcl:"template,block" json:"template"`
+
+	matchRe  patterns.AnchoredRegexp
+	ignoreRe []patterns.AnchoredRegexp
 }
 
-func (fp FilePath) validate() (err error) {
-	if _, err = regexp.Compile(fp.Match); err != nil {
+func (fp *FilePath) validate() (err error) {
+	if fp.matchRe, err = patterns.NewAnchored(fp.Match); err != nil {
 		return err
 	}
-	for _, pattern := range fp.Ignore {
-		if _, err = regexp.Compile(pattern); err != nil {
-			return err
-		}
+	if fp.ignoreRe, err = compileAnchoredSlice(fp.Ignore); err != nil {
+		return err
 	}
 	if len(fp.Template) == 0 {
 		return errors.New("filepath discovery requires at least one template")
@@ -302,8 +305,8 @@ func (fp FilePath) validate() (err error) {
 }
 
 func (fp FilePath) isIgnored(path string) bool {
-	for _, pattern := range fp.Ignore {
-		if strictRegex(pattern).MatchString(path) {
+	for _, re := range fp.ignoreRe {
+		if re.MatchString(path) {
 			return true
 		}
 	}
@@ -314,7 +317,7 @@ func (fp FilePath) isIgnored(path string) bool {
 // that satisfy configured regex match/ignore filters, and renders
 // Prometheus server configs from matching paths.
 func (fp FilePath) Discover(ctx context.Context) ([]*promapi.FailoverGroup, error) {
-	re := strictRegex(fp.Match)
+	re := fp.matchRe
 	servers := []*promapi.FailoverGroup{}
 	slog.LogAttrs(
 		ctx, slog.LevelInfo,
@@ -462,7 +465,7 @@ func renderTemplate(t string, data map[string]string) (string, error) {
 	return buf.String(), nil
 }
 
-func findNamedMatches(re *regexp.Regexp, str string) map[string]string {
+func findNamedMatches(re patterns.AnchoredRegexp, str string) map[string]string {
 	names := re.SubexpNames()
 	match := re.FindStringSubmatch(str)
 	results := map[string]string{}

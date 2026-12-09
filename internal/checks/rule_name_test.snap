@@ -6,13 +6,13 @@
       expr: sum(foo) without(
   output: |
     1 | - alert: foo
-                 ^^^ alerting rule name must match `^total:.+$`.
+                 ^^^ alerting rule name must match `total:.+`.
   problem:
     reporter: rule/name
     summary: name not allowed
     details: 'Rule comment: some text'
     diagnostics:
-    - message: alerting rule name must match `^total:.+$`.
+    - message: alerting rule name must match `total:.+`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -31,13 +31,13 @@
       expr: sum(foo) without()
   output: |
     1 | - alert: CockroachDB_High_CPU_Usage
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^ alerting rule name must match `^[a-z_]+$`.
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^ alerting rule name must match `[a-z_]+`.
   problem:
     reporter: rule/name
     summary: name not allowed
     details: 'Rule comment: Alert names must use snake_case'
     diagnostics:
-    - message: alerting rule name must match `^[a-z_]+$`.
+    - message: alerting rule name must match `[a-z_]+`.
       firstcolumn: 1
       lastcolumn: 26
       kind: 0
@@ -61,13 +61,13 @@
       expr: sum(foo) without(
   output: |
     1 | - record: foo
-                  ^^^ recording rule name must match `^total:.+$`.
+                  ^^^ recording rule name must match `total:.+`.
   problem:
     reporter: rule/name
     summary: name not allowed
     details: 'Rule comment: some text'
     diagnostics:
-    - message: recording rule name must match `^total:.+$`.
+    - message: recording rule name must match `total:.+`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -86,13 +86,13 @@
       expr: sum(foo)
   output: |
     1 | - record: foo
-                  ^^^ recording rule name must match `^total:.+$`.
+                  ^^^ recording rule name must match `total:.+`.
   problem:
     reporter: rule/name
     summary: name not allowed
     details: ''
     diagnostics:
-    - message: recording rule name must match `^total:.+$`.
+    - message: recording rule name must match `total:.+`.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0

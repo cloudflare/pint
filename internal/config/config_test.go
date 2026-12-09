@@ -171,10 +171,10 @@ prometheus "prom" {
 
 	require.Empty(t, cfg.Checks.Disabled)
 
-	cfg.SetDisabledChecks([]string{checks.SyntaxCheckName})
+	require.NoError(t, cfg.SetDisabledChecks([]string{checks.SyntaxCheckName}))
 	require.Contains(t, cfg.Checks.Disabled, checks.SyntaxCheckName)
 
-	cfg.SetDisabledChecks([]string{checks.RateCheckName})
+	require.NoError(t, cfg.SetDisabledChecks([]string{checks.RateCheckName}))
 	require.Contains(t, cfg.Checks.Disabled, checks.RateCheckName)
 
 	cfg.DisableOnlineChecks()
@@ -184,24 +184,57 @@ prometheus "prom" {
 }
 
 func TestSetDisabledChecks(t *testing.T) {
-	dir := t.TempDir()
-	path := path.Join(dir, "config.hcl")
-	err := os.WriteFile(path, []byte(``), 0o644)
-	require.NoError(t, err)
+	type testCaseT struct {
+		title    string
+		err      string
+		inputs   [][]string
+		expected []string
+	}
 
-	cfg, _, err := config.Load(path, true)
-	require.NoError(t, err)
+	testCases := []testCaseT{
+		{
+			title: "valid check names deduplicated",
+			inputs: [][]string{
+				{checks.SyntaxCheckName},
+				{checks.SyntaxCheckName},
+				{checks.RateCheckName},
+			},
+			expected: []string{checks.SyntaxCheckName, checks.RateCheckName},
+		},
+		{
+			title:  "invalid regexp",
+			inputs: [][]string{{"(.+++)"}},
+			err:    "error parsing regexp: invalid nested repetition operator: `++`",
+		},
+	}
 
-	gen := config.NewPrometheusGenerator(cfg, prometheus.NewRegistry())
-	defer gen.Stop()
-	gen.GenerateStatic()
+	for _, tc := range testCases {
+		t.Run(tc.title, func(t *testing.T) {
+			dir := t.TempDir()
+			path := path.Join(dir, "config.hcl")
+			err := os.WriteFile(path, []byte(``), 0o644)
+			require.NoError(t, err)
 
-	require.Empty(t, cfg.Checks.Disabled)
+			cfg, _, err := config.Load(path, true)
+			require.NoError(t, err)
 
-	cfg.SetDisabledChecks([]string{checks.SyntaxCheckName})
-	cfg.SetDisabledChecks([]string{checks.SyntaxCheckName})
-	cfg.SetDisabledChecks([]string{checks.RateCheckName})
-	require.Equal(t, []string{checks.SyntaxCheckName, checks.RateCheckName}, cfg.Checks.Disabled)
+			gen := config.NewPrometheusGenerator(cfg, prometheus.NewRegistry())
+			defer gen.Stop()
+			gen.GenerateStatic()
+
+			require.Empty(t, cfg.Checks.Disabled)
+
+			for _, in := range tc.inputs {
+				err = cfg.SetDisabledChecks(in)
+				if tc.err != "" {
+					require.EqualError(t, err, tc.err)
+					return
+				}
+				require.NoError(t, err)
+			}
+			require.Equal(t, tc.expected, cfg.Checks.Disabled)
+		})
+	}
 }
 
 func newRule(t *testing.T, content string) parser.Rule {

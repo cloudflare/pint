@@ -68,13 +68,13 @@
         components: api db
   output: |
     4 |     components: api db
-                        ^^^^^^ `components` annotation value must match `^api|memcached$`.
+                        ^^^^^^ `components` annotation value must match `api|memcached`.
   problem:
     reporter: alerts/annotation
     summary: invalid annotation value
     details: 'Rule comment: rule comment'
     diagnostics:
-    - message: '`components` annotation value must match `^api|memcached$`.'
+    - message: '`components` annotation value must match `api|memcached`.'
       firstcolumn: 1
       lastcolumn: 6
       kind: 0
@@ -201,13 +201,13 @@
         for: 4m
   output: |
     5 |     for: 4m
-                 ^^ `for` annotation value must match `^{{ $for }}$`.
+                 ^^ `for` annotation value must match `{{ $for }}`.
   problem:
     reporter: alerts/annotation
     summary: invalid annotation value
     details: ''
     diagnostics:
-    - message: '`for` annotation value must match `^{{ $for }}$`.'
+    - message: '`for` annotation value must match `{{ $for }}`.'
       firstcolumn: 1
       lastcolumn: 2
       kind: 0
@@ -248,13 +248,13 @@
         annotation_1: bar
   output: |
     4 |     annotation_1: bar
-                          ^^^ `annotation_.*` annotation value must match `^critical$`.
+                          ^^^ `annotation_.*` annotation value must match `critical`.
   problem:
     reporter: alerts/annotation
     summary: invalid annotation value
     details: ''
     diagnostics:
-    - message: '`annotation_.*` annotation value must match `^critical$`.'
+    - message: '`annotation_.*` annotation value must match `critical`.'
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -275,13 +275,13 @@
         annotation_1: bar
   output: |
     4 |     annotation_1: bar
-                          ^^^ `annotation_.*` annotation value must match `^critical$`.
+                          ^^^ `annotation_.*` annotation value must match `critical`.
   problem:
     reporter: alerts/annotation
     summary: invalid annotation value
     details: ''
     diagnostics:
-    - message: '`annotation_.*` annotation value must match `^critical$`.'
+    - message: '`annotation_.*` annotation value must match `critical`.'
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -302,13 +302,13 @@
         severity: bar
   output: |
     4 |     severity: bar
-                      ^^^ `severity` annotation value must match `^critical$`.
+                      ^^^ `severity` annotation value must match `critical`.
   problem:
     reporter: alerts/annotation
     summary: invalid annotation value
     details: ''
     diagnostics:
-    - message: '`severity` annotation value must match `^critical$`.'
+    - message: '`severity` annotation value must match `critical`.'
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -329,13 +329,13 @@
         severity: bar
   output: |
     4 |     severity: bar
-                      ^^^ `severity` annotation value must match `^critical$`.
+                      ^^^ `severity` annotation value must match `critical`.
   problem:
     reporter: alerts/annotation
     summary: invalid annotation value
     details: ''
     diagnostics:
-    - message: '`severity` annotation value must match `^critical$`.'
+    - message: '`severity` annotation value must match `critical`.'
       firstcolumn: 1
       lastcolumn: 3
       kind: 0

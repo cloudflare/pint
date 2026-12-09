@@ -133,7 +133,9 @@ you can add a more specific comment.
 # pint disable rule/for($key:$min:$max)
 ```
 
-Where `$key` is `for` or `keep_firing_for`, and `$min` and `$max` are the configured `min` and `max` durations (`0` if unset).
+Where `$key` is `for` or `keep_firing_for`, and `$min` and `$max` are the humanized
+values of the configured `min` and `max` durations (`0` if unset; for example `24h`
+becomes `1d`, and `90m` becomes `1h30m`).
 
 Example:
 

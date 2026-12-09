@@ -2,11 +2,12 @@ package config
 
 import (
 	"fmt"
-	"regexp"
 
 	"github.com/prometheus/common/model"
 
+	"github.com/cloudflare/pint/internal/git"
 	"github.com/cloudflare/pint/internal/parser"
+	"github.com/cloudflare/pint/internal/patterns"
 )
 
 const (
@@ -24,11 +25,23 @@ type Parser struct {
 	Include []string `hcl:"include,optional" json:"include,omitempty"`
 	Exclude []string `hcl:"exclude,optional" json:"exclude,omitempty"`
 
-	opts parser.Options
+	relaxedRe []patterns.AnchoredRegexp
+	includeRe []patterns.AnchoredRegexp
+	excludeRe []patterns.AnchoredRegexp
+	opts      parser.Options
 }
 
 func (p Parser) Options() parser.Options {
 	return p.opts
+}
+
+func (p Parser) PathFilter() git.PathFilter {
+	return git.NewPathFilter(p.includeRe, p.excludeRe, p.relaxedRe)
+}
+
+func (p *Parser) ExcludePath(path string) {
+	p.Exclude = append(p.Exclude, path)
+	p.excludeRe = append(p.excludeRe, patterns.NewLiteral(path))
 }
 
 func (p Parser) getSchema() string {
@@ -45,7 +58,7 @@ func (p Parser) getNames() string {
 	return p.Names
 }
 
-func (p Parser) validate() error {
+func (p *Parser) validate() (err error) {
 	switch s := p.getSchema(); s {
 	case SchemaPrometheus:
 	case SchemaThanos:
@@ -60,25 +73,29 @@ func (p Parser) validate() error {
 		return fmt.Errorf("unsupported parser names: %s", n)
 	}
 
-	for _, pattern := range p.Relaxed {
-		_, err := regexp.Compile(pattern)
-		if err != nil {
-			return err
-		}
+	if p.relaxedRe, err = compileAnchoredSlice(p.Relaxed); err != nil {
+		return err
 	}
-	for _, path := range p.Include {
-		if _, err := regexp.Compile(path); err != nil {
-			return err
-		}
+	if p.includeRe, err = compileAnchoredSlice(p.Include); err != nil {
+		return err
 	}
-
-	for _, path := range p.Exclude {
-		if _, err := regexp.Compile(path); err != nil {
-			return err
-		}
+	if p.excludeRe, err = compileAnchoredSlice(p.Exclude); err != nil {
+		return err
 	}
 
 	return nil
+}
+
+func compileAnchoredSlice(raw []string) ([]patterns.AnchoredRegexp, error) {
+	var compiled []patterns.AnchoredRegexp
+	for _, s := range raw {
+		re, err := patterns.NewAnchored(s)
+		if err != nil {
+			return nil, err
+		}
+		compiled = append(compiled, re)
+	}
+	return compiled, nil
 }
 
 func (p *Parser) initOptions() {

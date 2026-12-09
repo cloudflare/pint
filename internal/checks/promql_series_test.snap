@@ -118,6 +118,97 @@
 
 ---
 
+[TestSeriesCheck/#2_series_never_present,_ignoreMetrics_alternation_does_not_match_prefix - 1]
+- description: '#2 series never present, ignoreMetrics alternation does not match
+    prefix'
+  content: |
+    - record: foo
+      expr: sum(foo_extra)
+  output: |
+    2 |   expr: sum(foo_extra)
+                    ^^^^^^^^^
+                    `prom` Prometheus server at https://simple.example.com didn't have any series for the
+                    `foo_extra` metric in the last 1w.
+  problem:
+    reporter: promql/series
+    summary: query on nonexistent series
+    details: '[Click here](https://cloudflare.github.io/pint/checks/promql/series.html#common-problems)
+      to see a list of common problems that might cause this.'
+    diagnostics:
+    - message: '`prom` Prometheus server at https://simple.example.com didn''t have
+        any series for the `foo_extra` metric in the last 1w.'
+      firstcolumn: 5
+      lastcolumn: 13
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+
+---
+
+[TestSeriesCheck/#2_series_never_present,_ignoreMetrics_alternation_does_not_match_suffix - 1]
+- description: '#2 series never present, ignoreMetrics alternation does not match
+    suffix'
+  content: |
+    - record: foo
+      expr: sum(extra_bar)
+  output: |
+    2 |   expr: sum(extra_bar)
+                    ^^^^^^^^^
+                    `prom` Prometheus server at https://simple.example.com didn't have any series for the
+                    `extra_bar` metric in the last 1w.
+  problem:
+    reporter: promql/series
+    summary: query on nonexistent series
+    details: '[Click here](https://cloudflare.github.io/pint/checks/promql/series.html#common-problems)
+      to see a list of common problems that might cause this.'
+    diagnostics:
+    - message: '`prom` Prometheus server at https://simple.example.com didn''t have
+        any series for the `extra_bar` metric in the last 1w.'
+      firstcolumn: 5
+      lastcolumn: 13
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+
+---
+
+[TestSeriesCheck/#2_series_never_present,_ignoreMetrics_alternation_matches_exact - 1]
+- description: '#2 series never present, ignoreMetrics alternation matches exact'
+  content: |
+    - record: foo
+      expr: sum(foo)
+  output: |
+    2 |   expr: sum(foo)
+                    ^^^
+                    `prom` Prometheus server at https://simple.example.com didn't have any series for the
+                    `foo` metric in the last 1w. Metric name `foo` matches `promql/series` check ignore
+                    regexp `foo|bar`.
+  problem:
+    reporter: promql/series
+    summary: query on nonexistent series
+    details: '[Click here](https://cloudflare.github.io/pint/checks/promql/series.html#common-problems)
+      to see a list of common problems that might cause this.'
+    diagnostics:
+    - message: '`prom` Prometheus server at https://simple.example.com didn''t have
+        any series for the `foo` metric in the last 1w. Metric name `foo` matches
+        `promql/series` check ignore regexp `foo|bar`.'
+      firstcolumn: 5
+      lastcolumn: 7
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
 [TestSeriesCheck/#2_series_never_present_but_metric_ignored - 1]
 - description: '#2 series never present but metric ignored'
   content: |
@@ -128,7 +219,7 @@
                     ^^^^^^^^
                     `prom` Prometheus server at https://simple.example.com didn't have any series for the
                     `notfound` metric in the last 1w. Metric name `notfound` matches `promql/series` check
-                    ignore regexp `^not.+$`.
+                    ignore regexp `not.+`.
   problem:
     reporter: promql/series
     summary: query on nonexistent series
@@ -137,7 +228,7 @@
     diagnostics:
     - message: '`prom` Prometheus server at https://simple.example.com didn''t have
         any series for the `notfound` metric in the last 1w. Metric name `notfound`
-        matches `promql/series` check ignore regexp `^not.+$`.'
+        matches `promql/series` check ignore regexp `not.+`.'
       firstcolumn: 5
       lastcolumn: 12
       kind: 0
@@ -668,7 +759,7 @@
                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                     `prom` Prometheus server at https://simple.example.com doesn't currently have the
                     `found` metric, it was last present 4d ago. Metric name `found` matches `promql/series`
-                    check ignore regexp `^found$`.
+                    check ignore regexp `found`.
   problem:
     reporter: promql/series
     summary: query on nonexistent series
@@ -677,7 +768,7 @@
     diagnostics:
     - message: '`prom` Prometheus server at https://simple.example.com doesn''t currently
         have the `found` metric, it was last present 4d ago. Metric name `found` matches
-        `promql/series` check ignore regexp `^found$`.'
+        `promql/series` check ignore regexp `found`.'
       firstcolumn: 5
       lastcolumn: 36
       kind: 0
@@ -870,7 +961,7 @@
                           `prom` Prometheus server at https://simple.example.com has the `found` metric with
                           the `notfound` label but there are no series matching `{notfound="notfound"}` in
                           the last 1w. Metric name `found` matches `promql/series` check ignore regexp
-                          `^found$`.
+                          `found`.
   problem:
     reporter: promql/series
     summary: query on nonexistent series
@@ -880,7 +971,7 @@
     - message: '`prom` Prometheus server at https://simple.example.com has the `found`
         metric with the `notfound` label but there are no series matching `{notfound="notfound"}`
         in the last 1w. Metric name `found` matches `promql/series` check ignore regexp
-        `^found$`.'
+        `found`.'
       firstcolumn: 11
       lastcolumn: 29
       kind: 0

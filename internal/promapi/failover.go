@@ -4,12 +4,13 @@ import (
 	"context"
 	"errors"
 	"log/slog"
-	"regexp"
 	"slices"
 	"sync"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+
+	"github.com/cloudflare/pint/internal/patterns"
 )
 
 type FailoverGroupError struct {
@@ -65,14 +66,14 @@ type FailoverGroup struct {
 	servers        []*Prometheus
 	uptimeMetric   string
 	cacheCollector *cacheCollector
-	pathsInclude   []*regexp.Regexp
-	pathsExclude   []*regexp.Regexp
+	pathsInclude   []patterns.AnchoredRegexp
+	pathsExclude   []patterns.AnchoredRegexp
 	tags           []string
 	started        bool
 	strictErrors   bool
 }
 
-func NewFailoverGroup(name, uri string, servers []*Prometheus, strictErrors bool, uptimeMetric string, include, exclude []*regexp.Regexp, tags []string) *FailoverGroup {
+func NewFailoverGroup(name, uri string, servers []*Prometheus, strictErrors bool, uptimeMetric string, include, exclude []patterns.AnchoredRegexp, tags []string) *FailoverGroup {
 	return &FailoverGroup{ // nolint: exhaustruct_v5
 		name:           name,
 		uri:            uri,

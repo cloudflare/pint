@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"regexp"
 	"strings"
 	"syscall"
 	"testing"
@@ -19,6 +18,7 @@ import (
 	"github.com/cloudflare/pint/internal/discovery"
 	"github.com/cloudflare/pint/internal/git"
 	"github.com/cloudflare/pint/internal/parser"
+	"github.com/cloudflare/pint/internal/patterns"
 )
 
 // Errors are compared by message. Entry.File and Group.Rules are not
@@ -55,7 +55,12 @@ func commitFile(t *testing.T, path, content, message string) {
 }
 
 func TestGitBranchFinder(t *testing.T) {
-	includeAll := []*regexp.Regexp{regexp.MustCompile(".*")}
+	mustAnchored := func(s string) patterns.AnchoredRegexp {
+		re, err := patterns.NewAnchored(s)
+		require.NoError(t, err)
+		return re
+	}
+	includeAll := []patterns.AnchoredRegexp{mustAnchored(".*")}
 
 	mustParse := func(offset int, s string) parser.Rule {
 		p := parser.NewParser(parser.DefaultOptions)
@@ -446,7 +451,7 @@ groups:
 			},
 			finder: discovery.NewGitBranchFinder(
 				git.RunGit,
-				git.NewPathFilter([]*regexp.Regexp{regexp.MustCompile("^foo#")}, nil, nil),
+				git.NewPathFilter([]patterns.AnchoredRegexp{mustAnchored("foo#.*")}, nil, nil),
 				"HEAD",
 				"main",
 				4,
@@ -1993,7 +1998,7 @@ groups:
 			finder: discovery.NewGitBranchFinder(
 				git.RunGit,
 				git.NewPathFilter(
-					[]*regexp.Regexp{regexp.MustCompile(`^rules\.yml$`)},
+					[]patterns.AnchoredRegexp{mustAnchored(`rules\.yml`)},
 					nil,
 					includeAll,
 				),
@@ -2038,8 +2043,8 @@ groups:
 				git.NewPathFilter(
 					includeAll,
 					nil,
-					[]*regexp.Regexp{
-						regexp.MustCompile("^relaxed/.*"),
+					[]patterns.AnchoredRegexp{
+						mustAnchored("relaxed/.*"),
 					},
 				),
 				"HEAD",
@@ -2087,8 +2092,8 @@ groups:
 				git.NewPathFilter(
 					includeAll,
 					nil,
-					[]*regexp.Regexp{
-						regexp.MustCompile("^relaxed/.*"),
+					[]patterns.AnchoredRegexp{
+						mustAnchored("relaxed/.*"),
 					},
 				),
 				"HEAD",
@@ -2153,8 +2158,8 @@ groups:
 				git.NewPathFilter(
 					includeAll,
 					nil,
-					[]*regexp.Regexp{
-						regexp.MustCompile("^relaxed/.*"),
+					[]patterns.AnchoredRegexp{
+						mustAnchored("relaxed/.*"),
 					},
 				),
 				"HEAD",

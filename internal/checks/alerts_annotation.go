@@ -150,7 +150,7 @@ func (c AnnotationCheck) checkValue(rule parser.Rule, value string, ann *parser.
 			Severity: c.severity,
 			Diagnostics: []diags.Diagnostic{
 				{
-					Message:     fmt.Sprintf("`%s` annotation value must match `%s`.", c.keyRe.original, c.valueRe.anchored),
+					Message:     fmt.Sprintf("`%s` annotation value must match `%s`.", c.keyRe.original, c.valueRe.original),
 					Pos:         ann.Pos,
 					Expr:        nil,
 					FirstColumn: 1,

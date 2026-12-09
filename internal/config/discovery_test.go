@@ -610,6 +610,7 @@ func TestFilePathDiscover(t *testing.T) {
 		t.Run(tc.description, func(t *testing.T) {
 			slog.SetDefault(slogt.New(t))
 			fp, expectedErr := tc.setup(t)
+			require.NoError(t, fp.validate())
 			servers, err := fp.Discover(context.Background())
 			if expectedErr != "" {
 				require.EqualError(t, err, expectedErr)
