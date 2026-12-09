@@ -30,7 +30,7 @@ func TestCompileAnchored(t *testing.T) {
 		{
 			pattern:    "foo",
 			shouldHit:  []string{"foo"},
-			shouldMiss: []string{"", "fo", "foobar", "barfoo", "barfoobaz"},
+			shouldMiss: []string{"", "oo", "foobar", "barfoo", "barfoobaz"},
 		},
 		{
 			pattern:    "^foo$",
@@ -40,7 +40,7 @@ func TestCompileAnchored(t *testing.T) {
 		{
 			pattern:    "foo|bar",
 			shouldHit:  []string{"foo", "bar"},
-			shouldMiss: []string{"", "fo", "foobaz", "bazfoo", "barbaz", "bazbar", "foobar"},
+			shouldMiss: []string{"", "oo", "foobaz", "bazfoo", "barbaz", "bazbar", "foobar"},
 		},
 		{
 			pattern:    "(foo|bar)",
