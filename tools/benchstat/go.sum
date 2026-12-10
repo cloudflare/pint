@@ -1,4 +1,4 @@
 github.com/aclements/go-moremath v0.0.0-20210112150236-f10218a38794 h1:xlwdaKcTNVW4PtpQb8aKA4Pjy0CdJHEqvFbAnvR5m2g=
 github.com/aclements/go-moremath v0.0.0-20210112150236-f10218a38794/go.mod h1:7e+I0LQFUI9AXWxOfsQROs9xPhoJtbsyWcjJqDd4KPY=
-golang.org/x/perf v0.0.0-20261009192801-be2c69fb417e h1:IB9P+pA897fozv0n9ldn+jTDNWtEMfbomaXXa4dKr74=
-golang.org/x/perf v0.0.0-20261009192801-be2c69fb417e/go.mod h1:xYyp99KTTskT614A1S1+yZiv1SUHKA71nswXA2C32pU=
+golang.org/x/perf v0.0.0-20261209194708-331cfee220ce h1:WCRDskn1Uy2sNej9U0DdnVYaIumV9I4AvqoVUgz+/AA=
+golang.org/x/perf v0.0.0-20261209194708-331cfee220ce/go.mod h1:k8NgyMHJc2hREchRCBnAvA5KjQ2eWA3Id+OWc8XgTbk=
