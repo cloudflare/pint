@@ -39,6 +39,7 @@ Features that became stable and no longer require a feature flag:
 - `first_over_time()` - stable since Prometheus v3.14.0.
 - Arithmetic expressions in range selectors (e.g. `[5m+1m]`, `[step() * 4]`) - stable since Prometheus v3.14.0.
 - `anchored` and `smoothed` range selector modifiers - stable since Prometheus v3.16.0.
+- Unquoted UTF-8 metric and label names - stable since Prometheus v3.17.0.
 
 See [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
 for details on each feature.

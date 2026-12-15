@@ -21239,6 +21239,942 @@ output:
 
 ---
 
+[TestLabelsSource/274 - 1]
+expr: 5 bitand 3
+output:
+- labels:
+    '':
+      reason: This query returns a number value with no labels.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 1
+  returns: scalar
+  indirect:
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 9
+            end: 10
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 9
+          end: 10
+        returnednumber: 3
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 9
+        end: 10
+      type: number
+      fixedLabels: true
+    op: 57404
+    side: 1
+  returnInfo:
+    logicalexpr: 5 bitand 3
+    valueposition:
+      start: 0
+      end: 1
+    returnednumber: 1
+    alwaysreturns: true
+    knownreturn: true
+    isreturnbool: false
+  position:
+    start: 0
+    end: 1
+  type: number
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/275 - 1]
+expr: 5 bitor 3
+output:
+- labels:
+    '':
+      reason: This query returns a number value with no labels.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 1
+  returns: scalar
+  indirect:
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 8
+            end: 9
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 8
+          end: 9
+        returnednumber: 3
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 8
+        end: 9
+      type: number
+      fixedLabels: true
+    op: 57405
+    side: 1
+  returnInfo:
+    logicalexpr: 5 bitor 3
+    valueposition:
+      start: 0
+      end: 1
+    returnednumber: 7
+    alwaysreturns: true
+    knownreturn: true
+    isreturnbool: false
+  position:
+    start: 0
+    end: 1
+  type: number
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/276 - 1]
+expr: 5 bitxor 3
+output:
+- labels:
+    '':
+      reason: This query returns a number value with no labels.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 1
+  returns: scalar
+  indirect:
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 9
+            end: 10
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 9
+          end: 10
+        returnednumber: 3
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 9
+        end: 10
+      type: number
+      fixedLabels: true
+    op: 57406
+    side: 1
+  returnInfo:
+    logicalexpr: 5 bitxor 3
+    valueposition:
+      start: 0
+      end: 1
+    returnednumber: 6
+    alwaysreturns: true
+    knownreturn: true
+    isreturnbool: false
+  position:
+    start: 0
+    end: 1
+  type: number
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/277 - 1]
+expr: 1 + 6 bitand 3 * 2
+output:
+- labels:
+    '':
+      reason: This query returns a number value with no labels.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 1
+  returns: scalar
+  indirect:
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 4
+            end: 5
+      returns: scalar
+      indirect:
+      - src:
+          labels:
+            '':
+              reason: This query returns a number value with no labels.
+              kind: excluded
+              fragment:
+                start: 13
+                end: 14
+          returns: scalar
+          returnInfo:
+            logicalexpr: ''
+            valueposition:
+              start: 13
+              end: 14
+            returnednumber: 3
+            alwaysreturns: true
+            knownreturn: true
+            isreturnbool: false
+          position:
+            start: 13
+            end: 14
+          type: number
+          fixedLabels: true
+        op: 57404
+        side: 1
+      - src:
+          labels:
+            '':
+              reason: This query returns a number value with no labels.
+              kind: excluded
+              fragment:
+                start: 17
+                end: 18
+          returns: scalar
+          returnInfo:
+            logicalexpr: ''
+            valueposition:
+              start: 17
+              end: 18
+            returnednumber: 2
+            alwaysreturns: true
+            knownreturn: true
+            isreturnbool: false
+          position:
+            start: 17
+            end: 18
+          type: number
+          fixedLabels: true
+        op: 57397
+        side: 1
+      returnInfo:
+        logicalexpr: 6 bitand 3 * 2
+        valueposition:
+          start: 4
+          end: 5
+        returnednumber: 4
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 4
+        end: 5
+      type: number
+      fixedLabels: true
+    op: 57383
+    side: 1
+  returnInfo:
+    logicalexpr: 1 + 6 bitand 3 * 2
+    valueposition:
+      start: 0
+      end: 1
+    returnednumber: 5
+    alwaysreturns: true
+    knownreturn: true
+    isreturnbool: false
+  position:
+    start: 0
+    end: 1
+  type: number
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/278 - 1]
+expr: 5 bitand 3 == bool 2
+output:
+- labels:
+    '':
+      reason: This query returns a number value with no labels.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 1
+  deadInfo:
+    reason: '`5 bitand 3 == 2` always evaluates to `1 == 2` and uses the `bool` modifier
+      which means it will always return 0'
+    fragment:
+      start: 0
+      end: 1
+  returns: scalar
+  indirect:
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 9
+            end: 10
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 9
+          end: 10
+        returnednumber: 3
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 9
+        end: 10
+      type: number
+      fixedLabels: true
+    op: 57404
+    side: 1
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 19
+            end: 20
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 19
+          end: 20
+        returnednumber: 2
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 19
+        end: 20
+      type: number
+      fixedLabels: true
+    op: 57385
+    side: 1
+  returnInfo:
+    logicalexpr: 5 bitand 3
+    valueposition:
+      start: 0
+      end: 1
+    returnednumber: 1
+    alwaysreturns: true
+    knownreturn: true
+    isreturnbool: false
+  condition:
+    op: 57385
+    value: 2
+    present: true
+    knownValue: true
+  position:
+    start: 0
+    end: 1
+  type: number
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/279 - 1]
+expr: 5 bitor 2 == bool 7
+output:
+- labels:
+    '':
+      reason: This query returns a number value with no labels.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 1
+  returns: scalar
+  indirect:
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 8
+            end: 9
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 8
+          end: 9
+        returnednumber: 2
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 8
+        end: 9
+      type: number
+      fixedLabels: true
+    op: 57405
+    side: 1
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 18
+            end: 19
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 18
+          end: 19
+        returnednumber: 7
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 18
+        end: 19
+      type: number
+      fixedLabels: true
+    op: 57385
+    side: 1
+  returnInfo:
+    logicalexpr: 5 bitor 2
+    valueposition:
+      start: 0
+      end: 1
+    returnednumber: 7
+    alwaysreturns: true
+    knownreturn: true
+    isreturnbool: false
+  condition:
+    op: 57385
+    value: 7
+    present: true
+    knownValue: true
+  position:
+    start: 0
+    end: 1
+  type: number
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/280 - 1]
+expr: 1 bitand -1 == bool 0
+output:
+- labels:
+    '':
+      reason: This query returns a number value with no labels.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 1
+  deadInfo:
+    reason: '`1 bitand -1 == 0` always evaluates to `NaN == 0` and uses the `bool`
+      modifier which means it will always return 0'
+    fragment:
+      start: 0
+      end: 1
+  returns: scalar
+  indirect:
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 9
+            end: 11
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 9
+          end: 11
+        returnednumber: -1
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 9
+        end: 11
+      type: number
+      fixedLabels: true
+    op: 57404
+    side: 1
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 20
+            end: 21
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 20
+          end: 21
+        returnednumber: 0
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 20
+        end: 21
+      type: number
+      fixedLabels: true
+    op: 57385
+    side: 1
+  returnInfo:
+    logicalexpr: 1 bitand -1
+    valueposition:
+      start: 0
+      end: 1
+    returnednumber: .nan
+    alwaysreturns: true
+    knownreturn: true
+    isreturnbool: false
+  condition:
+    op: 57385
+    present: true
+    knownValue: true
+  position:
+    start: 0
+    end: 1
+  type: number
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/281 - 1]
+expr: 1.5 bitor 2
+output:
+- labels:
+    '':
+      reason: This query returns a number value with no labels.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 3
+  returns: scalar
+  indirect:
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 10
+            end: 11
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 10
+          end: 11
+        returnednumber: 2
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 10
+        end: 11
+      type: number
+      fixedLabels: true
+    op: 57405
+    side: 1
+  returnInfo:
+    logicalexpr: 1.5 bitor 2
+    valueposition:
+      start: 0
+      end: 3
+    returnednumber: .nan
+    alwaysreturns: true
+    knownreturn: true
+    isreturnbool: false
+  position:
+    start: 0
+    end: 3
+  type: number
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/282 - 1]
+expr: 9007199254740992 bitxor 1
+output:
+- labels:
+    '':
+      reason: This query returns a number value with no labels.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 16
+  returns: scalar
+  indirect:
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 24
+            end: 25
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 24
+          end: 25
+        returnednumber: 1
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 24
+        end: 25
+      type: number
+      fixedLabels: true
+    op: 57406
+    side: 1
+  returnInfo:
+    logicalexpr: 9007199254740992 bitxor 1
+    valueposition:
+      start: 0
+      end: 16
+    returnednumber: .nan
+    alwaysreturns: true
+    knownreturn: true
+    isreturnbool: false
+  position:
+    start: 0
+    end: 16
+  type: number
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/283 - 1]
+expr: Inf bitand 1
+output:
+- labels:
+    '':
+      reason: This query returns a number value with no labels.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 3
+  returns: scalar
+  indirect:
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 11
+            end: 12
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 11
+          end: 12
+        returnednumber: 1
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 11
+        end: 12
+      type: number
+      fixedLabels: true
+    op: 57404
+    side: 1
+  returnInfo:
+    logicalexpr: Inf bitand 1
+    valueposition:
+      start: 0
+      end: 3
+    returnednumber: .nan
+    alwaysreturns: true
+    knownreturn: true
+    isreturnbool: false
+  position:
+    start: 0
+    end: 3
+  type: number
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/284 - 1]
+expr: NaN bitor 2
+output:
+- labels:
+    '':
+      reason: This query returns a number value with no labels.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 3
+  returns: scalar
+  indirect:
+  - src:
+      labels:
+        '':
+          reason: This query returns a number value with no labels.
+          kind: excluded
+          fragment:
+            start: 10
+            end: 11
+      returns: scalar
+      returnInfo:
+        logicalexpr: ''
+        valueposition:
+          start: 10
+          end: 11
+        returnednumber: 2
+        alwaysreturns: true
+        knownreturn: true
+        isreturnbool: false
+      position:
+        start: 10
+        end: 11
+      type: number
+      fixedLabels: true
+    op: 57405
+    side: 1
+  returnInfo:
+    logicalexpr: NaN bitor 2
+    valueposition:
+      start: 0
+      end: 3
+    returnednumber: .nan
+    alwaysreturns: true
+    knownreturn: true
+    isreturnbool: false
+  position:
+    start: 0
+    end: 3
+  type: number
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/285 - 1]
+expr: bitand
+output:
+- returns: vector
+  operations:
+  - node: '[*parser.VectorSelector] bitand'
+    op: ''
+  position:
+    start: 0
+    end: 6
+  type: selector
+
+---
+
+[TestLabelsSource/286 - 1]
+expr: bitand{bitor="x"}
+output:
+- labels:
+    bitor:
+      reason: Query will only return series where these labels are present.
+      kind: guaranteed
+      fragment:
+        start: 0
+        end: 17
+  returns: vector
+  operations:
+  - node: '[*parser.VectorSelector] bitand{bitor="x"}'
+    op: ''
+  position:
+    start: 0
+    end: 17
+  type: selector
+
+---
+
+[TestLabelsSource/287 - 1]
+expr: sum(bitor) by (bitxor)
+output:
+- labels:
+    '':
+      reason: Query is using aggregation with `by(bitxor)`, only labels included inside
+        `by(...)` will be present on the results.
+      kind: excluded
+      fragment:
+        start: 11
+        end: 13
+    __name__:
+      reason: Aggregation removes metric name.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 22
+    bitxor:
+      reason: Query is using aggregation with `by(bitxor)`, only labels included inside
+        `by(...)` will be present on the results.
+      kind: included
+      fragment:
+        start: 15
+        end: 21
+  returns: vector
+  operations:
+  - node: '[*parser.VectorSelector] bitor'
+    op: ''
+  - node: '[*parser.AggregateExpr] sum by (bitxor) (bitor)'
+    op: sum
+  usedLabels:
+  - bitxor
+  position:
+    start: 4
+    end: 9
+  type: aggregation
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/288 - 1]
+expr: sum(foo) by (a:b)
+output:
+- labels:
+    '':
+      reason: Query is using aggregation with `by(a:b)`, only labels included inside
+        `by(...)` will be present on the results.
+      kind: excluded
+      fragment:
+        start: 9
+        end: 11
+    __name__:
+      reason: Aggregation removes metric name.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 17
+    a:b:
+      reason: Query is using aggregation with `by(a:b)`, only labels included inside
+        `by(...)` will be present on the results.
+      kind: included
+      fragment:
+        start: 13
+        end: 16
+  returns: vector
+  operations:
+  - node: '[*parser.VectorSelector] foo'
+    op: ''
+  - node: '[*parser.AggregateExpr] sum by ("a:b") (foo)'
+    op: sum
+  usedLabels:
+  - a:b
+  position:
+    start: 4
+    end: 7
+  type: aggregation
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/289 - 1]
+expr: foo * on(a:b) bar
+output:
+- labels:
+    '':
+      reason: Query is using one-to-one vector matching with `on(a:b)`, only labels
+        included inside `on(...)` will be present on the results.
+      kind: excluded
+      fragment:
+        start: 6
+        end: 13
+    __name__:
+      reason: Binary operation between two vectors removes metric names.
+      kind: excluded
+      fragment:
+        start: 0
+        end: 17
+    a:b:
+      reason: Query is using one-to-one vector matching with `on(a:b)`, only labels
+        included inside `on(...)` will be present on the results.
+      kind: included
+      fragment:
+        start: 9
+        end: 12
+  returns: vector
+  operations:
+  - node: '[*parser.VectorSelector] foo'
+    op: ''
+  joins:
+  - addedlabels: []
+    depth: 0
+    ison: true
+    matchinglabels:
+    - a:b
+    op: '*'
+    src:
+      returns: vector
+      operations:
+      - node: '[*parser.VectorSelector] bar'
+        op: ''
+      position:
+        start: 14
+        end: 17
+      type: selector
+  usedLabels:
+  - a:b
+  position:
+    start: 0
+    end: 3
+  type: selector
+  fixedLabels: true
+
+---
+
+[TestLabelsSource/290 - 1]
+expr: foo{"a:b"="c"}
+output:
+- labels:
+    a:b:
+      reason: Query will only return series where these labels are present.
+      kind: guaranteed
+      fragment:
+        start: 0
+        end: 14
+  returns: vector
+  operations:
+  - node: '[*parser.VectorSelector] foo{"a:b"="c"}'
+    op: ''
+  position:
+    start: 0
+    end: 14
+  type: selector
+
+---
+
 [TestLabelsSourceWithFeatures/all_four_features_combined - 1]
 expr: mad_over_time(foo[5m+1m] smoothed) + on(job) fill(0) bar
 output:

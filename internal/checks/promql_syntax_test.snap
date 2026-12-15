@@ -1,4 +1,35 @@
 
+[TestSyntaxCheck/info_with_empty_data_label_selector - 1]
+- description: info with empty data label selector
+  content: |
+    - record: foo
+      expr: info(foo, {})
+  output: |
+    2 |   expr: info(foo, {})
+                          ^^ data label selector must contain at least one label matcher
+  problem:
+    reporter: promql/syntax
+    summary: PromQL syntax error
+    details: '[Click here](https://prometheus.io/docs/prometheus/latest/querying/basics/)
+      for PromQL documentation.'
+    diagnostics:
+    - message: data label selector must contain at least one label matcher
+      firstcolumn: 11
+      lastcolumn: 12
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 3
+    anchor: 0
+
+---
+
+[TestSyntaxCheck/info_with_non-empty_data_label_selector - 1]
+[]
+
+---
+
 [TestSyntaxCheck/no_arguments_for_aggregate_expression_provided - 1]
 - description: no arguments for aggregate expression provided
   content: |

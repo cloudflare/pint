@@ -315,13 +315,22 @@ func (s *Source) requireFeature(name string, pos posrange.PositionRange) {
 // clause that within selects.
 func (s *Source) requireUnquotedNames(expr string, within posrange.PositionRange, names ...string) {
 	for _, name := range names {
-		if model.LegacyValidation.IsValidLabelName(name) {
+		if isLegacyGroupingLabelName(name) {
 			continue
 		}
 		if pos, ok := findUnquotedArgumentPosition(expr, within, name); ok {
 			s.requireFeature(unquotedUTF8Names, pos)
 		}
 	}
+}
+
+func isLegacyGroupingLabelName(name string) bool {
+	for part := range strings.SplitSeq(name, ":") {
+		if !model.LegacyValidation.IsValidLabelName(part) {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *Source) clone() *Source {
@@ -1817,8 +1826,41 @@ func calculateStaticReturn(expr string, ls, rs *Source, op *promParser.BinaryExp
 	case promParser.POW:
 		ret.ReturnedNumber = math.Pow(ls.ReturnInfo.ReturnedNumber, rs.ReturnInfo.ReturnedNumber)
 		ret.LogicalExpr = formatDesc(expr, ls, rs, "^")
+	case promParser.BITAND:
+		l, r, ok := bitwiseOperands(ls.ReturnInfo.ReturnedNumber, rs.ReturnInfo.ReturnedNumber)
+		if ok {
+			ret.ReturnedNumber = float64(l & r)
+		} else {
+			ret.ReturnedNumber = math.NaN()
+		}
+		ret.LogicalExpr = formatDesc(expr, ls, rs, promParser.ItemTypeStr[op.Op])
+	case promParser.BITOR:
+		l, r, ok := bitwiseOperands(ls.ReturnInfo.ReturnedNumber, rs.ReturnInfo.ReturnedNumber)
+		if ok {
+			ret.ReturnedNumber = float64(l | r)
+		} else {
+			ret.ReturnedNumber = math.NaN()
+		}
+		ret.LogicalExpr = formatDesc(expr, ls, rs, promParser.ItemTypeStr[op.Op])
+	case promParser.BITXOR:
+		l, r, ok := bitwiseOperands(ls.ReturnInfo.ReturnedNumber, rs.ReturnInfo.ReturnedNumber)
+		if ok {
+			ret.ReturnedNumber = float64(l ^ r)
+		} else {
+			ret.ReturnedNumber = math.NaN()
+		}
+		ret.LogicalExpr = formatDesc(expr, ls, rs, promParser.ItemTypeStr[op.Op])
 	}
 	return ret, deadinfo
+}
+
+func bitwiseOperands(lhs, rhs float64) (uint64, uint64, bool) {
+	const maxSafeInteger = 1<<53 - 1
+	if lhs < 0 || rhs < 0 || lhs > maxSafeInteger || rhs > maxSafeInteger ||
+		math.IsNaN(lhs) || math.IsNaN(rhs) || math.Trunc(lhs) != lhs || math.Trunc(rhs) != rhs {
+		return 0, 0, false
+	}
+	return uint64(lhs), uint64(rhs), true
 }
 
 func formatDesc(expr string, ls, rs *Source, op string) string {

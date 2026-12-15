@@ -138,6 +138,16 @@
 
 ---
 
+[TestFeaturesCheck/colon_grouping_label_needs_no_feature_flag_on_3.16.0 - 1]
+[]
+
+---
+
+[TestFeaturesCheck/colon_matching_label_needs_no_feature_flag_on_3.17.0 - 1]
+[]
+
+---
+
 [TestFeaturesCheck/duplicate_feature_fragments_merged - 1]
 - description: duplicate feature fragments merged
   content: |
@@ -1792,6 +1802,50 @@
       last: 2
     severity: 2
     anchor: 0
+
+---
+
+[TestFeaturesCheck/unquoted_utf8_names_need_flag_on_3.16.0 - 1]
+- description: unquoted utf8 names need flag on 3.16.0
+  content: |
+    - record: foo
+      expr: http.server.request.duration{service.name="api"}
+  output: |
+    2 |   expr: http.server.request.duration{service.name="api"}
+                                             ^^^^^^^^^^^^
+                                             `unquoted_utf8_names` requires
+                                             `--enable-feature=promql-unquoted-utf8-names` to be set on
+                                             `prom` Prometheus server at https://simple.example.com.
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                `unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names` to be set on
+                `prom` Prometheus server at https://simple.example.com.
+  problem:
+    reporter: promql/features
+    summary: required feature flag not enabled
+    details: |-
+      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
+      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    diagnostics:
+    - message: '`unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names`
+        to be set on `prom` Prometheus server at https://simple.example.com.'
+      firstcolumn: 1
+      lastcolumn: 28
+      kind: 0
+    - message: '`unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names`
+        to be set on `prom` Prometheus server at https://simple.example.com.'
+      firstcolumn: 30
+      lastcolumn: 41
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+
+---
+
+[TestFeaturesCheck/unquoted_utf8_names_stable_on_3.17.0 - 1]
+[]
 
 ---
 

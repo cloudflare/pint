@@ -482,6 +482,23 @@ group by (cluster, namespace, workload, workload_type, pod) (
 	`ln(sum(foo{job="bar"}))`,
 	`histogram_quantile(0.9, sum(foo{job="bar"}))`,
 	`timestamp(sum(foo{job="bar"}))`,
+	`5 bitand 3`,
+	`5 bitor 3`,
+	`5 bitxor 3`,
+	`1 + 6 bitand 3 * 2`,
+	`5 bitand 3 == bool 2`,
+	`5 bitor 2 == bool 7`,
+	`1 bitand -1 == bool 0`,
+	`1.5 bitor 2`,
+	`9007199254740992 bitxor 1`,
+	`Inf bitand 1`,
+	`NaN bitor 2`,
+	`bitand`,
+	`bitand{bitor="x"}`,
+	`sum(bitor) by (bitxor)`,
+	`sum(foo) by (a:b)`,
+	`foo * on(a:b) bar`,
+	`foo{"a:b"="c"}`,
 }
 
 func TestLabelsSource(t *testing.T) {

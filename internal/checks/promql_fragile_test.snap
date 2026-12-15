@@ -257,6 +257,108 @@
 
 ---
 
+[TestFragileCheck/fragile_offset_bitand - 1]
+- description: fragile offset bitand
+  content: |
+
+    - alert: foo
+      expr: sum(selector{job="foo"}) bitand sum(selector{job="foo"} offset 30m) > 5
+  output: |
+    3 |   expr: sum(selector{job="foo"}) bitand sum(selector{job="foo"} offset 30m) > 5
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          This query can cause false positives when Prometheus restarts, add `for`
+          option to avoid that.
+  problem:
+    reporter: promql/fragile
+    summary: fragile query
+    details: |-
+      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
+      When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
+      Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
+      If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
+      The easiest way to avoid such issues is to add `for: 2m` to your alerting rule.
+    diagnostics:
+    - message: This query can cause false positives when Prometheus restarts, add
+        `for` option to avoid that.
+      firstcolumn: 37
+      lastcolumn: 66
+      kind: 0
+    lines:
+      first: 3
+      last: 3
+    severity: 1
+    anchor: 0
+
+---
+
+[TestFragileCheck/fragile_offset_bitor - 1]
+- description: fragile offset bitor
+  content: |
+
+    - alert: foo
+      expr: sum(selector{job="foo"}) bitor sum(selector{job="foo"} offset 30m) > 5
+  output: |
+    3 |   expr: sum(selector{job="foo"}) bitor sum(selector{job="foo"} offset 30m) > 5
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         This query can cause false positives when Prometheus restarts, add `for`
+         option to avoid that.
+  problem:
+    reporter: promql/fragile
+    summary: fragile query
+    details: |-
+      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
+      When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
+      Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
+      If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
+      The easiest way to avoid such issues is to add `for: 2m` to your alerting rule.
+    diagnostics:
+    - message: This query can cause false positives when Prometheus restarts, add
+        `for` option to avoid that.
+      firstcolumn: 36
+      lastcolumn: 65
+      kind: 0
+    lines:
+      first: 3
+      last: 3
+    severity: 1
+    anchor: 0
+
+---
+
+[TestFragileCheck/fragile_offset_bitxor - 1]
+- description: fragile offset bitxor
+  content: |
+
+    - alert: foo
+      expr: sum(selector{job="foo"}) bitxor sum(selector{job="foo"} offset 30m) > 5
+  output: |
+    3 |   expr: sum(selector{job="foo"}) bitxor sum(selector{job="foo"} offset 30m) > 5
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          This query can cause false positives when Prometheus restarts, add `for`
+          option to avoid that.
+  problem:
+    reporter: promql/fragile
+    summary: fragile query
+    details: |-
+      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
+      When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
+      Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
+      If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
+      The easiest way to avoid such issues is to add `for: 2m` to your alerting rule.
+    diagnostics:
+    - message: This query can cause false positives when Prometheus restarts, add
+        `for` option to avoid that.
+      firstcolumn: 37
+      lastcolumn: 66
+      kind: 0
+    lines:
+      first: 3
+      last: 3
+    severity: 1
+    anchor: 0
+
+---
+
 [TestFragileCheck/fragile_offset_but_mismatched_labels - 1]
 - description: fragile offset but mismatched labels
   content: |

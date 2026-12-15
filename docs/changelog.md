@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.92.0
+
+### Added
+
+- Added support for Prometheus v3.17.0
+
 ## v0.91.0
 
 ### Changed

@@ -256,7 +256,7 @@ func newDefaultFeatures() *Features {
 	f.Register(unquotedUTF8Names, FeatureVersion{
 		Flag:          FeatureUnquotedUTF8Names,
 		MinVersion:    ver(3, 16, 0),
-		StableVersion: ver(0, 0, 0),
+		StableVersion: ver(3, 17, 0),
 	})
 
 	return f

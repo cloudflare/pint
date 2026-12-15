@@ -135,6 +135,36 @@ func TestFragileCheck(t *testing.T) {
 			prometheus: noProm,
 		},
 		{
+			description: "fragile offset bitand",
+			content: `
+- alert: foo
+  expr: sum(selector{job="foo"}) bitand sum(selector{job="foo"} offset 30m) > 5
+`,
+			checker:    newFragileCheck,
+			prometheus: noProm,
+			problems:   true,
+		},
+		{
+			description: "fragile offset bitor",
+			content: `
+- alert: foo
+  expr: sum(selector{job="foo"}) bitor sum(selector{job="foo"} offset 30m) > 5
+`,
+			checker:    newFragileCheck,
+			prometheus: noProm,
+			problems:   true,
+		},
+		{
+			description: "fragile offset bitxor",
+			content: `
+- alert: foo
+  expr: sum(selector{job="foo"}) bitxor sum(selector{job="foo"} offset 30m) > 5
+`,
+			checker:    newFragileCheck,
+			prometheus: noProm,
+			problems:   true,
+		},
+		{
 			description: "fragile offset without condition",
 			content: `
 - alert: foo

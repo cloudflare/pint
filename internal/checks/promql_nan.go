@@ -2,7 +2,9 @@ package checks
 
 import (
 	"context"
+	"fmt"
 	"maps"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -30,6 +32,12 @@ becomes ` + "`NaN`" + ` or ` + "`Inf`" + `, making all other valid series irrele
 To avoid this, filter out zero-valued divisor series before division, for example:
 ` + "`sum(foo / (bar > 0))`" + `
 See [promql/nan](https://cloudflare.github.io/pint/checks/promql/nan.html) for more details.`
+
+	NaNCheckBitwiseDetails = "Bitwise operators require both operands to be whole numbers greater than or equal to zero.\n" +
+		"If an operand is `Inf`, `NaN`, negative, fractional, or too large, the result is always `NaN`.\n" +
+		"See [promql/nan](https://cloudflare.github.io/pint/checks/promql/nan.html) for more details."
+
+	maxBitwiseOperand = 1<<53 - 1
 )
 
 func NewNaNCheck() NaNCheck {
@@ -86,14 +94,98 @@ func (c NaNCheck) Check(_ context.Context, entry *discovery.Entry, entries []*di
 			if divisorPos, ok := c.findUnsafeDivisor(s, true); ok {
 				divisor := source.GetQueryFragment(expr.Value.Value, divisorPos)
 				msg := "This aggregation can return NaN or Inf if any series for `" + divisor + "` evaluates to zero."
-				problems = append(problems, c.reportFor(expr, msg, divisorPos))
+				problems = append(problems, c.reportProblem(expr, "unsafe division in aggregation", NaNCheckDetails, msg, divisorPos))
 				return
 			}
 			problems = append(problems, c.checkRecordingRules(expr, s, recordingRulesByName)...)
 		})
 	}
 
+	problems = append(problems, c.checkBitwiseOperands(expr)...)
+
 	return problems
+}
+
+func (c NaNCheck) checkBitwiseOperands(expr *parser.PromQLExpr) (problems []Problem) {
+	for _, node := range parser.WalkDownExpr[*promParser.BinaryExpr](expr.Query()) {
+		be := node.Expr.(*promParser.BinaryExpr)
+		switch be.Op {
+		case promParser.BITAND, promParser.BITOR, promParser.BITXOR:
+		default:
+			continue
+		}
+		problems = append(problems, c.checkBitwiseOperand(expr, be, "left", be.LHS)...)
+		problems = append(problems, c.checkBitwiseOperand(expr, be, "right", be.RHS)...)
+	}
+	return problems
+}
+
+func (c NaNCheck) checkBitwiseOperand(expr *parser.PromQLExpr, be *promParser.BinaryExpr, side string, operand promParser.Expr) (problems []Problem) {
+	val, ok := literalBitwiseOperand(operand)
+	if !ok || validBitwiseOperand(val) {
+		return problems
+	}
+	msg := fmt.Sprintf(
+		"The %s operand of `%s` is %s, so the result is always NaN.",
+		side, be.Op.String(), invalidBitwiseOperandText(operand.String(), val),
+	)
+	return append(problems, c.reportProblem(
+		expr,
+		"invalid bitwise operand",
+		NaNCheckBitwiseDetails,
+		msg,
+		operand.PositionRange(),
+	))
+}
+
+func literalBitwiseOperand(expr promParser.Expr) (float64, bool) {
+	switch n := expr.(type) {
+	case *promParser.NumberLiteral:
+		if n.Duration {
+			return 0, false
+		}
+		return n.Val, true
+	case *promParser.UnaryExpr:
+		v, ok := literalBitwiseOperand(n.Expr)
+		if !ok {
+			return 0, false
+		}
+		if n.Op == promParser.SUB {
+			return -v, true
+		}
+		return v, true
+	case *promParser.ParenExpr:
+		return literalBitwiseOperand(n.Expr)
+	}
+	return 0, false
+}
+
+func validBitwiseOperand(v float64) bool {
+	return !math.IsNaN(v) && !math.IsInf(v, 0) &&
+		v >= 0 && v <= maxBitwiseOperand && math.Trunc(v) == v
+}
+
+func invalidBitwiseOperandText(operand string, v float64) string {
+	reason := invalidBitwiseReason(v)
+	if reason == "NaN" || reason == "Inf" {
+		return reason
+	}
+	return fmt.Sprintf("`%s`, which is %s", operand, reason)
+}
+
+func invalidBitwiseReason(v float64) string {
+	switch {
+	case math.IsNaN(v):
+		return "NaN"
+	case math.IsInf(v, 0):
+		return "Inf"
+	case v < 0:
+		return "negative"
+	case v > maxBitwiseOperand:
+		return "too large"
+	default:
+		return "fractional"
+	}
 }
 
 // Look through recording rules that feed into this aggregation.
@@ -114,7 +206,7 @@ func (c NaNCheck) checkRecordingRules(
 		}
 		namePos := c.findNamePosition(expr.Value.Value, s.Position, name)
 		msg := "This aggregation can return NaN or Inf because recording rule `" + name + "` can produce it."
-		problems = append(problems, c.reportFor(expr, msg, namePos))
+		problems = append(problems, c.reportProblem(expr, "unsafe division in aggregation", NaNCheckDetails, msg, namePos))
 	}
 
 	return problems
@@ -265,15 +357,15 @@ func (c NaNCheck) findNamePosition(expr string, within posrange.PositionRange, n
 	}
 }
 
-func (c NaNCheck) reportFor(expr *parser.PromQLExpr, message string, highlight posrange.PositionRange) Problem {
+func (c NaNCheck) reportProblem(expr *parser.PromQLExpr, summary, details, message string, highlight posrange.PositionRange) Problem {
 	firstCol := int(highlight.Start) + 1
 	lastCol := int(highlight.End)
 	return Problem{
 		Anchor:   AnchorAfter,
 		Lines:    expr.Value.Pos.Lines(),
 		Reporter: c.Reporter(),
-		Summary:  "unsafe division in aggregation",
-		Details:  NaNCheckDetails,
+		Summary:  summary,
+		Details:  details,
 		Diagnostics: []diags.Diagnostic{
 			{
 				Message:     message,

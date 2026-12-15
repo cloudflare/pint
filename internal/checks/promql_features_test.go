@@ -1237,6 +1237,55 @@ func TestFeaturesCheck(t *testing.T) {
 			checker:     newFeaturesCheck,
 			prometheus:  newSimpleProm,
 		},
+		// Verifies that unquoted UTF-8 names are stable on 3.17.0 without the flag.
+		{
+			description: "unquoted utf8 names stable on 3.17.0",
+			content:     "- record: foo\n  expr: http.server.request.duration{service.name=\"api\"}\n",
+			checker:     newFeaturesCheck,
+			prometheus:  newSimpleProm,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireFlagsPath},
+					resp:  flagsResponse{flags: map[string]string{}},
+				},
+				{
+					conds: []requestCondition{requireBuildInfoPath},
+					resp:  buildInfoResponse{version: "3.17.0"},
+				},
+			},
+		},
+		// Verifies that unquoted UTF-8 names still need the flag on 3.16.0.
+		{
+			description: "unquoted utf8 names need flag on 3.16.0",
+			content:     "- record: foo\n  expr: http.server.request.duration{service.name=\"api\"}\n",
+			checker:     newFeaturesCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireFlagsPath},
+					resp:  flagsResponse{flags: map[string]string{}},
+				},
+				{
+					conds: []requestCondition{requireBuildInfoPath},
+					resp:  buildInfoResponse{version: "3.16.0"},
+				},
+			},
+		},
+		// Verifies that colon grouping labels need no feature flag on 3.16.0.
+		{
+			description: "colon grouping label needs no feature flag on 3.16.0",
+			content:     "- record: foo\n  expr: sum(bar) by (a:b)\n",
+			checker:     newFeaturesCheck,
+			prometheus:  newSimpleProm,
+		},
+		// Verifies that colon matching labels need no feature flag on 3.17.0.
+		{
+			description: "colon matching label needs no feature flag on 3.17.0",
+			content:     "- record: foo\n  expr: bar * on(a:b) baz\n",
+			checker:     newFeaturesCheck,
+			prometheus:  newSimpleProm,
+		},
 	}
 	runTests(t, testCases)
 }

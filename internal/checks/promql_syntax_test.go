@@ -39,6 +39,19 @@ func TestSyntaxCheck(t *testing.T) {
 			prometheus:  noProm,
 			problems:    true,
 		},
+		{
+			description: "info with empty data label selector",
+			content:     "- record: foo\n  expr: info(foo, {})\n",
+			checker:     newSyntaxCheck,
+			prometheus:  noProm,
+			problems:    true,
+		},
+		{
+			description: "info with non-empty data label selector",
+			content:     "- record: foo\n  expr: info(foo, {job=\"bar\"})\n",
+			checker:     newSyntaxCheck,
+			prometheus:  noProm,
+		},
 	}
 	runTests(t, testCases)
 }
