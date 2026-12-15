@@ -194,6 +194,10 @@ func (p Parser) parseGroup(node *yaml.Node, offsetLine, offsetColumn int, conten
 				return group
 			}
 			group.Labels = newYamlMap(entry.key, entry.val, offsetLine, offsetColumn, contentLines)
+			if perr, ok := p.validateLabelNames(group.Labels); !ok {
+				group.Error = perr
+				return group
+			}
 		case "rules":
 			resolved := resolveNode(entry.val)
 			if !isTag(resolved.ShortTag(), seqTag) {
@@ -285,6 +289,7 @@ func (p Parser) parseRuleStrict(rule *yaml.Node, contentLines []string) Rule {
 		case keepFiringForKey:
 		case labelsKey:
 		case annotationsKey:
+		case metadataKey:
 		default:
 			return Rule{
 				Error: ParseError{

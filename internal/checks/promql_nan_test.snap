@@ -1,4 +1,60 @@
 
+[TestNaNCheck/Inf_bitwise_operand_is_reported - 1]
+- description: Inf bitwise operand is reported
+  content: |
+    - record: foo
+      expr: Inf bitand 1
+  output: |
+    2 |   expr: Inf bitand 1
+                ^^^ The left operand of `bitand` is Inf, so the result is always NaN.
+  problem:
+    reporter: promql/nan
+    summary: invalid bitwise operand
+    details: |-
+      Bitwise operators require both operands to be whole numbers greater than or equal to zero.
+      If an operand is `Inf`, `NaN`, negative, fractional, or too large, the result is always `NaN`.
+      See [promql/nan](https://cloudflare.github.io/pint/checks/promql/nan.html) for more details.
+    diagnostics:
+    - message: The left operand of `bitand` is Inf, so the result is always NaN.
+      firstcolumn: 1
+      lastcolumn: 3
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
+[TestNaNCheck/NaN_bitwise_operand_is_reported - 1]
+- description: NaN bitwise operand is reported
+  content: |
+    - record: foo
+      expr: NaN bitor 1
+  output: |
+    2 |   expr: NaN bitor 1
+                ^^^ The left operand of `bitor` is NaN, so the result is always NaN.
+  problem:
+    reporter: promql/nan
+    summary: invalid bitwise operand
+    details: |-
+      Bitwise operators require both operands to be whole numbers greater than or equal to zero.
+      If an operand is `Inf`, `NaN`, negative, fractional, or too large, the result is always `NaN`.
+      See [promql/nan](https://cloudflare.github.io/pint/checks/promql/nan.html) for more details.
+    diagnostics:
+    - message: The left operand of `bitor` is NaN, so the result is always NaN.
+      firstcolumn: 1
+      lastcolumn: 3
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
 [TestNaNCheck/addition_inside_aggregation_is_allowed - 1]
 []
 
@@ -33,6 +89,42 @@
         to zero.
       firstcolumn: 11
       lastcolumn: 13
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
+[TestNaNCheck/bitwise_keyword_metric_name_is_allowed - 1]
+[]
+
+---
+
+[TestNaNCheck/bitwise_operand_above_maximum_safe_integer_is_reported - 1]
+- description: bitwise operand above maximum safe integer is reported
+  content: |
+    - record: foo
+      expr: 9007199254740992 bitxor 1
+  output: |
+    2 |   expr: 9007199254740992 bitxor 1
+                ^^^^^^^^^^^^^^^^
+                The left operand of `bitxor` is `9007199254740992`, which is too large, so the result is
+                always NaN.
+  problem:
+    reporter: promql/nan
+    summary: invalid bitwise operand
+    details: |-
+      Bitwise operators require both operands to be whole numbers greater than or equal to zero.
+      If an operand is `Inf`, `NaN`, negative, fractional, or too large, the result is always `NaN`.
+      See [promql/nan](https://cloudflare.github.io/pint/checks/promql/nan.html) for more details.
+    diagnostics:
+    - message: The left operand of `bitxor` is `9007199254740992`, which is too large,
+        so the result is always NaN.
+      firstcolumn: 1
+      lastcolumn: 16
       kind: 0
     lines:
       first: 2
@@ -1107,6 +1199,42 @@
 
 ---
 
+[TestNaNCheck/duration_literal_bitwise_operand_is_not_checked - 1]
+[]
+
+---
+
+[TestNaNCheck/fractional_bitwise_operand_is_reported - 1]
+- description: fractional bitwise operand is reported
+  content: |
+    - record: foo
+      expr: 5 bitor 1.5
+  output: |
+    2 |   expr: 5 bitor 1.5
+                        ^^^
+                        The right operand of `bitor` is `1.5`, which is fractional, so the result is always
+                        NaN.
+  problem:
+    reporter: promql/nan
+    summary: invalid bitwise operand
+    details: |-
+      Bitwise operators require both operands to be whole numbers greater than or equal to zero.
+      If an operand is `Inf`, `NaN`, negative, fractional, or too large, the result is always `NaN`.
+      See [promql/nan](https://cloudflare.github.io/pint/checks/promql/nan.html) for more details.
+    diagnostics:
+    - message: The right operand of `bitor` is `1.5`, which is fractional, so the
+        result is always NaN.
+      firstcolumn: 9
+      lastcolumn: 11
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
 [TestNaNCheck/guard_on_numerator_does_not_protect_divisor - 1]
 - description: guard on numerator does not protect divisor
   content: |
@@ -1187,6 +1315,11 @@
 ---
 
 [TestNaNCheck/guarded_recording_rule_inside_aggregation_is_allowed - 1]
+[]
+
+---
+
+[TestNaNCheck/maximum_safe_bitwise_operand_is_allowed - 1]
 []
 
 ---
@@ -1373,6 +1506,37 @@
 
 ---
 
+[TestNaNCheck/negative_bitwise_operand_is_reported - 1]
+- description: negative bitwise operand is reported
+  content: |
+    - record: foo
+      expr: 5 bitand -1
+  output: |
+    2 |   expr: 5 bitand -1
+                         ^^
+                         The right operand of `bitand` is `-1`, which is negative, so the result is always
+                         NaN.
+  problem:
+    reporter: promql/nan
+    summary: invalid bitwise operand
+    details: |-
+      Bitwise operators require both operands to be whole numbers greater than or equal to zero.
+      If an operand is `Inf`, `NaN`, negative, fractional, or too large, the result is always `NaN`.
+      See [promql/nan](https://cloudflare.github.io/pint/checks/promql/nan.html) for more details.
+    diagnostics:
+    - message: The right operand of `bitand` is `-1`, which is negative, so the result
+        is always NaN.
+      firstcolumn: 10
+      lastcolumn: 11
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
 [TestNaNCheck/nested_sum_wrapping_division_is_reported - 1]
 - description: nested sum wrapping division is reported
   content: |
@@ -1408,6 +1572,52 @@
       last: 2
     severity: 1
     anchor: 0
+
+---
+
+[TestNaNCheck/non-literal_bitwise_operands_are_allowed - 1]
+[]
+
+---
+
+[TestNaNCheck/parenthesized_negative_bitwise_operand_is_reported - 1]
+- description: parenthesized negative bitwise operand is reported
+  content: |
+    - record: foo
+      expr: 5 bitand -(1)
+  output: |
+    2 |   expr: 5 bitand -(1)
+                         ^^^^
+                         The right operand of `bitand` is `-(1)`, which is negative, so the result is always
+                         NaN.
+  problem:
+    reporter: promql/nan
+    summary: invalid bitwise operand
+    details: |-
+      Bitwise operators require both operands to be whole numbers greater than or equal to zero.
+      If an operand is `Inf`, `NaN`, negative, fractional, or too large, the result is always `NaN`.
+      See [promql/nan](https://cloudflare.github.io/pint/checks/promql/nan.html) for more details.
+    diagnostics:
+    - message: The right operand of `bitand` is `-(1)`, which is negative, so the
+        result is always NaN.
+      firstcolumn: 10
+      lastcolumn: 13
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
+[TestNaNCheck/parenthesized_non-literal_bitwise_operand_is_not_checked - 1]
+[]
+
+---
+
+[TestNaNCheck/parenthesized_valid_bitwise_operand_is_allowed - 1]
+[]
 
 ---
 
@@ -1837,6 +2047,16 @@
 
 ---
 
+[TestNaNCheck/unary_operand_with_non-literal_is_not_checked - 1]
+[]
+
+---
+
+[TestNaNCheck/unary_plus_bitwise_operand_is_valid - 1]
+[]
+
+---
+
 [TestNaNCheck/unsafe_LHS_recording_rule_added_to_safe_RHS_recording_rule_inside_aggregation_is_reported - 1]
 - description: unsafe LHS recording rule added to safe RHS recording rule inside aggregation
     is reported
@@ -1874,5 +2094,10 @@
       last: 2
     severity: 1
     anchor: 0
+
+---
+
+[TestNaNCheck/valid_bitwise_operands_are_allowed - 1]
+[]
 
 ---

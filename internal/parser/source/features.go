@@ -8,7 +8,11 @@ import (
 	promParser "github.com/prometheus/prometheus/promql/parser"
 )
 
-const unquotedUTF8Names = "unquoted_utf8_names"
+const (
+	unquotedUTF8Names       = "unquoted_utf8_names"
+	RuleMetadataFeature     = "recording_rule_metadata"
+	RuleMetadataHelpFeature = "recording_rule_metadata_help"
+)
 
 type PrometheusVersion struct {
 	Major int
@@ -72,9 +76,10 @@ func ParseVersion(s string) (PrometheusVersion, error) {
 }
 
 type FeatureVersion struct {
-	Flag          string
+	Flags         []string
 	MinVersion    PrometheusVersion
 	StableVersion PrometheusVersion
+	IsFatal       bool
 }
 
 func ver(major, minor, patch int) PrometheusVersion {
@@ -117,146 +122,186 @@ func newDefaultFeatures() *Features {
 
 	// Experimental functions behind promql-experimental-functions.
 	f.Register("mad_over_time", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(2, 49, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("sort_by_label", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(2, 49, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("sort_by_label_desc", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(2, 49, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("info", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(2, 55, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("double_exponential_smoothing", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 0, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("ts_of_max_over_time", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 5, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("ts_of_min_over_time", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 5, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("ts_of_last_over_time", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 5, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("first_over_time", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 7, 0),
 		StableVersion: ver(3, 14, 0),
+		IsFatal:       true,
 	})
 	f.Register("ts_of_first_over_time", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 7, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("start_timestamp", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 14, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("histogram_quantiles", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 11, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("start", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 12, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("end", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 12, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("range", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 12, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("step", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 12, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 
 	f.Register("min_of", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 13, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("max_of", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 13, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register("integral", FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(3, 16, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 
 	// Experimental aggregation operators behind promql-experimental-functions.
 	f.Register(promParser.ItemTypeStr[promParser.LIMITK], FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(2, 54, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 	f.Register(promParser.ItemTypeStr[promParser.LIMIT_RATIO], FeatureVersion{
-		Flag:          FeatureExperimentalFunctions,
+		Flags:         []string{FeatureExperimentalFunctions},
 		MinVersion:    ver(2, 54, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 
 	// Duration expressions behind promql-duration-expr.
 	f.Register("duration_expr", FeatureVersion{
-		Flag:          FeatureDurationExpr,
+		Flags:         []string{FeatureDurationExpr},
 		MinVersion:    ver(3, 4, 0),
 		StableVersion: ver(3, 14, 0),
+		IsFatal:       true,
 	})
 
 	// Extended range selectors behind promql-extended-range-selectors.
 	// Stable and always-on since Prometheus 3.16.0.
 	f.Register(promParser.ItemTypeStr[promParser.ANCHORED], FeatureVersion{
-		Flag:          FeatureExtendedRangeSelectors,
+		Flags:         []string{FeatureExtendedRangeSelectors},
 		MinVersion:    ver(3, 7, 0),
 		StableVersion: ver(3, 16, 0),
+		IsFatal:       true,
 	})
 	f.Register(promParser.ItemTypeStr[promParser.SMOOTHED], FeatureVersion{
-		Flag:          FeatureExtendedRangeSelectors,
+		Flags:         []string{FeatureExtendedRangeSelectors},
 		MinVersion:    ver(3, 7, 0),
 		StableVersion: ver(3, 16, 0),
+		IsFatal:       true,
 	})
 
 	// Fill modifiers behind promql-binop-fill-modifiers.
 	f.Register(promParser.ItemTypeStr[promParser.FILL], FeatureVersion{
-		Flag:          FeatureBinopFillModifiers,
+		Flags:         []string{FeatureBinopFillModifiers},
 		MinVersion:    ver(3, 10, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       true,
 	})
 
 	// Unquoted UTF-8 names behind promql-unquoted-utf8-names.
 	f.Register(unquotedUTF8Names, FeatureVersion{
-		Flag:          FeatureUnquotedUTF8Names,
+		Flags:         []string{FeatureUnquotedUTF8Names},
 		MinVersion:    ver(3, 16, 0),
+		StableVersion: ver(3, 17, 0),
+		IsFatal:       true,
+	})
+
+	// Recording rule metadata behind metadata-wal-records / type-and-unit-labels.
+	f.Register(RuleMetadataFeature, FeatureVersion{
+		Flags:         []string{FeatureMetadataWALRecords, FeatureTypeAndUnitLabels},
+		MinVersion:    ver(3, 17, 0),
 		StableVersion: ver(0, 0, 0),
+		IsFatal:       false,
+	})
+	f.Register(RuleMetadataHelpFeature, FeatureVersion{
+		Flags:         []string{FeatureMetadataWALRecords},
+		MinVersion:    ver(3, 17, 0),
+		StableVersion: ver(0, 0, 0),
+		IsFatal:       false,
 	})
 
 	return f

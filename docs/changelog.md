@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.92.0
+
+### Added
+
+- Added support for Prometheus v3.17.0, including `bitand`, `bitor`, and `bitxor`
+  operators, recording rule `metadata` blocks, and unquoted UTF-8 names no longer
+  requiring `--enable-feature=promql-unquoted-utf8-names`.
+- Added [labels/reserved](checks/labels/reserved.md) check to detect reserved
+  `__`-prefixed labels in rule and group `labels`.
+- `promql/nan` now reports invalid literal operands for `bitand`, `bitor`, and
+  `bitxor` operators.
+- `promql/features` now checks recording rule `metadata` version and feature flag
+  requirements (`metadata-wal-records` and `type-and-unit-labels`).
+
+### Changed
+
+- `rule/duplicate` now ignores `__type__` and `__unit__` when comparing rule labels.
+
+### Fixed
+
+- Group `labels` now validate label names and reject `__name__`, matching rule
+  `labels`.
+- `promql/features` no longer reports colon-separated grouping and matching label
+  names as requiring `--enable-feature=promql-unquoted-utf8-names`.
+
 ## v0.91.0
 
 ### Changed

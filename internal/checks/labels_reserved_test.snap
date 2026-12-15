@@ -1,0 +1,270 @@
+
+[TestLabelsReservedCheck/alerting_rule_with___type___and___unit___labels - 1]
+- description: alerting rule with __type__ and __unit__ labels
+  content: |
+    - alert: foo
+      expr: up == 0
+      labels:
+        __type__: counter
+        __unit__: seconds
+  output: |
+    4 |     __type__: counter
+            ^^^^^^^^
+            `__type__` is a reserved label. Prometheus sets it from metric metadata and removes it from
+            alerts.
+  problem:
+    reporter: labels/reserved
+    summary: reserved label
+    details: |-
+      Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
+      Recording rules overwrite them with metric metadata.
+    diagnostics:
+    - message: '`__type__` is a reserved label. Prometheus sets it from metric metadata
+        and removes it from alerts.'
+      firstcolumn: 1
+      lastcolumn: 8
+      kind: 0
+    lines:
+      first: 4
+      last: 4
+    severity: 1
+    anchor: 0
+- description: alerting rule with __type__ and __unit__ labels
+  content: |
+    - alert: foo
+      expr: up == 0
+      labels:
+        __type__: counter
+        __unit__: seconds
+  output: |
+    5 |     __unit__: seconds
+            ^^^^^^^^
+            `__unit__` is a reserved label. Prometheus sets it from metric metadata and removes it from
+            alerts.
+  problem:
+    reporter: labels/reserved
+    summary: reserved label
+    details: |-
+      Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
+      Recording rules overwrite them with metric metadata.
+    diagnostics:
+    - message: '`__unit__` is a reserved label. Prometheus sets it from metric metadata
+        and removes it from alerts.'
+      firstcolumn: 1
+      lastcolumn: 8
+      kind: 0
+    lines:
+      first: 5
+      last: 5
+    severity: 1
+    anchor: 0
+
+---
+
+[TestLabelsReservedCheck/checks_labels_when_expr_has_a_syntax_error - 1]
+- description: checks labels when expr has a syntax error
+  content: |
+    - record: foo
+      expr: sum(foo) without(
+      labels:
+        __type__: counter
+  output: |
+    4 |     __type__: counter
+            ^^^^^^^^
+            `__type__` is a reserved label. Prometheus sets it from metric metadata and removes it from
+            alerts.
+  problem:
+    reporter: labels/reserved
+    summary: reserved label
+    details: |-
+      Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
+      Recording rules overwrite them with metric metadata.
+    diagnostics:
+    - message: '`__type__` is a reserved label. Prometheus sets it from metric metadata
+        and removes it from alerts.'
+      firstcolumn: 1
+      lastcolumn: 8
+      kind: 0
+    lines:
+      first: 4
+      last: 4
+    severity: 1
+    anchor: 0
+
+---
+
+[TestLabelsReservedCheck/group_labels_with_regular_labels - 1]
+[]
+
+---
+
+[TestLabelsReservedCheck/group_labels_with_reserved_labels - 1]
+- description: group labels with reserved labels
+  content: |
+    groups:
+    - name: mygroup
+      labels:
+        __type__: counter
+        __unit__: seconds
+      rules:
+      - record: foo
+        expr: up
+  output: |
+    4 |     __type__: counter
+            ^^^^^^^^
+            `__type__` is a reserved label. Prometheus sets it from metric metadata and removes it from
+            alerts.
+  problem:
+    reporter: labels/reserved
+    summary: reserved label
+    details: |-
+      Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
+      Recording rules overwrite them with metric metadata.
+    diagnostics:
+    - message: '`__type__` is a reserved label. Prometheus sets it from metric metadata
+        and removes it from alerts.'
+      firstcolumn: 1
+      lastcolumn: 8
+      kind: 0
+    lines:
+      first: 4
+      last: 4
+    severity: 1
+    anchor: 0
+- description: group labels with reserved labels
+  content: |
+    groups:
+    - name: mygroup
+      labels:
+        __type__: counter
+        __unit__: seconds
+      rules:
+      - record: foo
+        expr: up
+  output: |
+    5 |     __unit__: seconds
+            ^^^^^^^^
+            `__unit__` is a reserved label. Prometheus sets it from metric metadata and removes it from
+            alerts.
+  problem:
+    reporter: labels/reserved
+    summary: reserved label
+    details: |-
+      Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
+      Recording rules overwrite them with metric metadata.
+    diagnostics:
+    - message: '`__unit__` is a reserved label. Prometheus sets it from metric metadata
+        and removes it from alerts.'
+      firstcolumn: 1
+      lastcolumn: 8
+      kind: 0
+    lines:
+      first: 5
+      last: 5
+    severity: 1
+    anchor: 0
+
+---
+
+[TestLabelsReservedCheck/no_labels - 1]
+[]
+
+---
+
+[TestLabelsReservedCheck/recording_rule_with___type___and___unit___labels - 1]
+- description: recording rule with __type__ and __unit__ labels
+  content: |
+    - record: foo
+      expr: up
+      labels:
+        __type__: counter
+        __unit__: seconds
+  output: |
+    4 |     __type__: counter
+            ^^^^^^^^
+            `__type__` is a reserved label. Prometheus sets it from metric metadata and removes it from
+            alerts.
+  problem:
+    reporter: labels/reserved
+    summary: reserved label
+    details: |-
+      Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
+      Recording rules overwrite them with metric metadata.
+    diagnostics:
+    - message: '`__type__` is a reserved label. Prometheus sets it from metric metadata
+        and removes it from alerts.'
+      firstcolumn: 1
+      lastcolumn: 8
+      kind: 0
+    lines:
+      first: 4
+      last: 4
+    severity: 1
+    anchor: 0
+- description: recording rule with __type__ and __unit__ labels
+  content: |
+    - record: foo
+      expr: up
+      labels:
+        __type__: counter
+        __unit__: seconds
+  output: |
+    5 |     __unit__: seconds
+            ^^^^^^^^
+            `__unit__` is a reserved label. Prometheus sets it from metric metadata and removes it from
+            alerts.
+  problem:
+    reporter: labels/reserved
+    summary: reserved label
+    details: |-
+      Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
+      Recording rules overwrite them with metric metadata.
+    diagnostics:
+    - message: '`__unit__` is a reserved label. Prometheus sets it from metric metadata
+        and removes it from alerts.'
+      firstcolumn: 1
+      lastcolumn: 8
+      kind: 0
+    lines:
+      first: 5
+      last: 5
+    severity: 1
+    anchor: 0
+
+---
+
+[TestLabelsReservedCheck/regular_rule_labels - 1]
+[]
+
+---
+
+[TestLabelsReservedCheck/rule_with_custom_double_underscore_label - 1]
+- description: rule with custom double underscore label
+  content: |
+    - alert: foo
+      expr: up == 0
+      labels:
+        __custom__: value
+  output: |
+    4 |     __custom__: value
+            ^^^^^^^^^^
+            `__custom__` is a reserved label. Label names starting with `__` are reserved for internal use.
+  problem:
+    reporter: labels/reserved
+    summary: reserved label
+    details: |-
+      Prometheus reserves label names starting with `__` for internal use.
+      Using them in rules can conflict with labels managed by Prometheus.
+    diagnostics:
+    - message: '`__custom__` is a reserved label. Label names starting with `__` are
+        reserved for internal use.'
+      firstcolumn: 1
+      lastcolumn: 10
+      kind: 0
+    lines:
+      first: 4
+      last: 4
+    severity: 1
+    anchor: 0
+
+---

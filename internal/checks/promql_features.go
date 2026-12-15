@@ -60,7 +60,7 @@ func (c FeaturesCheck) Check(ctx context.Context, entry *discovery.Entry, _ []*d
 		return problems
 	}
 
-	needed := requiredFeatures(expr)
+	needed := requiredFeatures(entry.Rule)
 	if len(needed) == 0 {
 		return problems
 	}
@@ -91,101 +91,131 @@ func (c FeaturesCheck) Check(ctx context.Context, entry *discovery.Entry, _ []*d
 
 	enabled := enabledFeatures(flags.Flags)
 	for _, req := range needed {
-		fv, known := source.LookupFeatureVersion(req.Name)
+		fv, _ := source.LookupFeatureVersion(req.name)
 
-		versionTooOld := false
-		graduated := false
-		if known && !serverVersion.IsZero() {
-			versionTooOld = serverVersion.IsLessThan(fv.MinVersion)
-			graduated = !fv.StableVersion.IsZero() && !serverVersion.IsLessThan(fv.StableVersion)
-		}
+		versionTooOld := !serverVersion.IsZero() && serverVersion.IsLessThan(fv.MinVersion)
+		graduated := !serverVersion.IsZero() && !fv.StableVersion.IsZero() && !serverVersion.IsLessThan(fv.StableVersion)
 
 		if graduated {
 			continue
 		}
 
-		if !versionTooOld && enabled[req.Feature] {
+		if !versionTooOld && slices.ContainsFunc(fv.Flags, func(f string) bool { return enabled[f] }) {
 			continue
 		}
 
-		msg := featureMessage(req, c.prom.Name(), flags.URI, serverVersion)
-		d := make([]diags.Diagnostic, 0, len(req.Fragments))
-		for _, frag := range req.Fragments {
-			d = append(d, diags.Diagnostic{
-				Message:     msg,
-				Pos:         expr.Value.Pos,
-				Expr:        expr.Query().Expr,
-				FirstColumn: int(frag.Start) + 1,
-				LastColumn:  int(frag.End),
-				Kind:        diags.Issue,
-			})
+		severity := Bug
+		if !versionTooOld && !fv.IsFatal {
+			severity = Warning
+		}
+
+		msg := featureMessage(req.name, fv, c.prom.Name(), flags.URI, serverVersion)
+		for i := range req.diags {
+			req.diags[i].Message = msg
 		}
 		problems = append(problems, Problem{
 			Anchor:      AnchorAfter,
-			Lines:       expr.Value.Pos.Lines(),
+			Lines:       req.lines,
 			Reporter:    c.Reporter(),
 			Summary:     "required feature flag not enabled",
 			Details:     FeaturesCheckDetails,
-			Severity:    Bug,
-			Diagnostics: d,
+			Severity:    severity,
+			Diagnostics: req.diags,
 		})
 	}
 
 	return problems
 }
 
-type featureKey struct {
-	feature string
-	name    string
+type requiredFeature struct {
+	name  string
+	diags []diags.Diagnostic
+	lines diags.LineRange
 }
 
-func requiredFeatures(expr *parser.PromQLExpr) []source.FeatureRequirement {
-	seen := map[featureKey]*source.FeatureRequirement{}
+func requiredFeatures(rule parser.Rule) []requiredFeature {
+	expr := rule.Expr()
+	seen := map[string]*requiredFeature{}
+	add := func(name string, lines diags.LineRange, d diags.Diagnostic) {
+		if existing, ok := seen[name]; ok {
+			existing.diags = append(existing.diags, d)
+			existing.lines.First = min(existing.lines.First, lines.First)
+			existing.lines.Last = max(existing.lines.Last, lines.Last)
+			return
+		}
+		seen[name] = &requiredFeature{
+			name:  name,
+			lines: lines,
+			diags: []diags.Diagnostic{d},
+		}
+	}
+
 	for _, src := range expr.Source() {
 		src.WalkSources(func(s *source.Source, _ *source.Join, _ *source.Unless) {
 			for _, req := range s.NeedsFeatures {
-				key := featureKey{feature: req.Feature, name: req.Name}
-				if existing, ok := seen[key]; ok {
-					existing.Fragments = append(existing.Fragments, req.Fragments...)
-				} else {
-					cp := req
-					seen[key] = &cp
+				for _, frag := range req.Fragments {
+					add(req.Name, expr.Value.Pos.Lines(), diags.Diagnostic{
+						Message:     "",
+						Pos:         expr.Value.Pos,
+						Expr:        expr.Query().Expr,
+						FirstColumn: int(frag.Start) + 1,
+						LastColumn:  int(frag.End),
+						Kind:        diags.Issue,
+					})
 				}
 			}
 		})
 	}
-	features := make([]source.FeatureRequirement, 0, len(seen))
+
+	for _, rf := range rule.NeedsFeatures {
+		add(rf.Name, rf.Pos.Lines(), diags.Diagnostic{
+			Message:     "",
+			Pos:         rf.Pos,
+			Expr:        nil,
+			FirstColumn: 1,
+			LastColumn:  rf.Pos.Len(),
+			Kind:        diags.Issue,
+		})
+	}
+
+	features := make([]requiredFeature, 0, len(seen))
 	for _, req := range seen {
 		features = append(features, *req)
 	}
-	slices.SortFunc(features, func(a, b source.FeatureRequirement) int {
-		if c := cmp.Compare(a.Feature, b.Feature); c != 0 {
+	slices.SortFunc(features, func(a, b requiredFeature) int {
+		afv, _ := source.LookupFeatureVersion(a.name)
+		bfv, _ := source.LookupFeatureVersion(b.name)
+		if c := cmp.Compare(afv.Flags[0], bfv.Flags[0]); c != 0 {
 			return c
 		}
-		return cmp.Compare(a.Name, b.Name)
+		return cmp.Compare(a.name, b.name)
 	})
 	return features
 }
 
-func featureMessage(req source.FeatureRequirement, name, uri string, sv source.PrometheusVersion) string {
-	fv, _ := source.LookupFeatureVersion(req.Name)
+func featureMessage(featureName string, fv source.FeatureVersion, name, uri string, sv source.PrometheusVersion) string {
 	if !sv.IsZero() && sv.IsLessThan(fv.MinVersion) {
 		return fmt.Sprintf(
 			"`%s` requires Prometheus %s or later but %s is running %s.",
-			req.Name, fv.MinVersion, promText(name, uri), sv,
+			featureName, fv.MinVersion, promText(name, uri), sv,
 		)
 	}
+	flags := make([]string, len(fv.Flags))
+	for i, f := range fv.Flags {
+		flags[i] = fmt.Sprintf("`--enable-feature=%s`", f)
+	}
+	flagList := strings.Join(flags, " or ")
 	if sv.IsZero() {
 		return fmt.Sprintf(
-			"`%s` was added in Prometheus %s and requires `--enable-feature=%s` to be set on %s.",
-			req.Name, fv.MinVersion,
-			req.Feature, promText(name, uri),
+			"`%s` was added in Prometheus %s and requires %s to be set on %s.",
+			featureName, fv.MinVersion,
+			flagList, promText(name, uri),
 		)
 	}
 	return fmt.Sprintf(
-		"`%s` requires `--enable-feature=%s` to be set on %s.",
-		req.Name,
-		req.Feature, promText(name, uri),
+		"`%s` requires %s to be set on %s.",
+		featureName,
+		flagList, promText(name, uri),
 	)
 }
 

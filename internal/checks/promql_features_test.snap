@@ -79,6 +79,11 @@
 
 ---
 
+[TestFeaturesCheck/bitwise_operators_need_no_feature_flag - 1]
+[]
+
+---
+
 [TestFeaturesCheck/buildinfo_bad_version - 1]
 - description: buildinfo bad version
   content: |
@@ -135,6 +140,16 @@
       last: 2
     severity: 2
     anchor: 0
+
+---
+
+[TestFeaturesCheck/colon_grouping_label_needs_no_feature_flag_on_3.16.0 - 1]
+[]
+
+---
+
+[TestFeaturesCheck/colon_matching_label_needs_no_feature_flag_on_3.17.0 - 1]
+[]
 
 ---
 
@@ -953,6 +968,232 @@
       last: 2
     severity: 2
     anchor: 0
+
+---
+
+[TestFeaturesCheck/recording_rule_empty_metadata_missing_feature_flags - 1]
+- description: recording rule empty metadata missing feature flags
+  content: |
+    - record: foo
+      expr: up
+      metadata: {}
+  output: |
+    3 |   metadata: {}
+          ^^^^^^^^
+          `recording_rule_metadata` requires `--enable-feature=metadata-wal-records` or
+          `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus server at
+          https://simple.example.com.
+  problem:
+    reporter: promql/features
+    summary: required feature flag not enabled
+    details: |-
+      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
+      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    diagnostics:
+    - message: '`recording_rule_metadata` requires `--enable-feature=metadata-wal-records`
+        or `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus
+        server at https://simple.example.com.'
+      firstcolumn: 1
+      lastcolumn: 8
+      kind: 0
+    lines:
+      first: 3
+      last: 3
+    severity: 1
+    anchor: 0
+
+---
+
+[TestFeaturesCheck/recording_rule_metadata_help_with_only_type-and-unit-labels_enabled - 1]
+- description: recording rule metadata help with only type-and-unit-labels enabled
+  content: |
+    - record: foo
+      expr: up
+      metadata:
+        type: gauge
+        help: Up status
+  output: |
+    5 |     help: Up status
+            ^^^^
+            `recording_rule_metadata_help` requires `--enable-feature=metadata-wal-records` to be set on
+            `prom` Prometheus server at https://simple.example.com.
+  problem:
+    reporter: promql/features
+    summary: required feature flag not enabled
+    details: |-
+      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
+      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    diagnostics:
+    - message: '`recording_rule_metadata_help` requires `--enable-feature=metadata-wal-records`
+        to be set on `prom` Prometheus server at https://simple.example.com.'
+      firstcolumn: 1
+      lastcolumn: 4
+      kind: 0
+    lines:
+      first: 5
+      last: 5
+    severity: 1
+    anchor: 0
+
+---
+
+[TestFeaturesCheck/recording_rule_metadata_missing_feature_flags - 1]
+- description: recording rule metadata missing feature flags
+  content: |
+    - record: foo
+      expr: up
+      metadata:
+        type: gauge
+        unit: seconds
+        help: Up status
+  output: |
+    4 |     type: gauge
+            ^^^^
+            `recording_rule_metadata` requires `--enable-feature=metadata-wal-records` or
+            `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus server at
+            https://simple.example.com.
+    5 |     unit: seconds
+            ^^^^
+            `recording_rule_metadata` requires `--enable-feature=metadata-wal-records` or
+            `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus server at
+            https://simple.example.com.
+  problem:
+    reporter: promql/features
+    summary: required feature flag not enabled
+    details: |-
+      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
+      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    diagnostics:
+    - message: '`recording_rule_metadata` requires `--enable-feature=metadata-wal-records`
+        or `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus
+        server at https://simple.example.com.'
+      firstcolumn: 1
+      lastcolumn: 4
+      kind: 0
+    - message: '`recording_rule_metadata` requires `--enable-feature=metadata-wal-records`
+        or `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus
+        server at https://simple.example.com.'
+      firstcolumn: 1
+      lastcolumn: 4
+      kind: 0
+    lines:
+      first: 4
+      last: 5
+    severity: 1
+    anchor: 0
+- description: recording rule metadata missing feature flags
+  content: |
+    - record: foo
+      expr: up
+      metadata:
+        type: gauge
+        unit: seconds
+        help: Up status
+  output: |
+    6 |     help: Up status
+            ^^^^
+            `recording_rule_metadata_help` requires `--enable-feature=metadata-wal-records` to be set on
+            `prom` Prometheus server at https://simple.example.com.
+  problem:
+    reporter: promql/features
+    summary: required feature flag not enabled
+    details: |-
+      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
+      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    diagnostics:
+    - message: '`recording_rule_metadata_help` requires `--enable-feature=metadata-wal-records`
+        to be set on `prom` Prometheus server at https://simple.example.com.'
+      firstcolumn: 1
+      lastcolumn: 4
+      kind: 0
+    lines:
+      first: 6
+      last: 6
+    severity: 1
+    anchor: 0
+
+---
+
+[TestFeaturesCheck/recording_rule_metadata_version_too_old - 1]
+- description: recording rule metadata version too old
+  content: |
+    - record: foo
+      expr: up
+      metadata:
+        type: gauge
+        unit: seconds
+        help: Up status
+  output: |
+    4 |     type: gauge
+            ^^^^
+            `recording_rule_metadata` requires Prometheus 3.17.0 or later but `prom` Prometheus server at
+            https://simple.example.com is running 3.16.0.
+    5 |     unit: seconds
+            ^^^^
+            `recording_rule_metadata` requires Prometheus 3.17.0 or later but `prom` Prometheus server at
+            https://simple.example.com is running 3.16.0.
+  problem:
+    reporter: promql/features
+    summary: required feature flag not enabled
+    details: |-
+      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
+      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    diagnostics:
+    - message: '`recording_rule_metadata` requires Prometheus 3.17.0 or later but
+        `prom` Prometheus server at https://simple.example.com is running 3.16.0.'
+      firstcolumn: 1
+      lastcolumn: 4
+      kind: 0
+    - message: '`recording_rule_metadata` requires Prometheus 3.17.0 or later but
+        `prom` Prometheus server at https://simple.example.com is running 3.16.0.'
+      firstcolumn: 1
+      lastcolumn: 4
+      kind: 0
+    lines:
+      first: 4
+      last: 5
+    severity: 2
+    anchor: 0
+- description: recording rule metadata version too old
+  content: |
+    - record: foo
+      expr: up
+      metadata:
+        type: gauge
+        unit: seconds
+        help: Up status
+  output: |
+    6 |     help: Up status
+            ^^^^
+            `recording_rule_metadata_help` requires Prometheus 3.17.0 or later but `prom` Prometheus server
+            at https://simple.example.com is running 3.16.0.
+  problem:
+    reporter: promql/features
+    summary: required feature flag not enabled
+    details: |-
+      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
+      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    diagnostics:
+    - message: '`recording_rule_metadata_help` requires Prometheus 3.17.0 or later
+        but `prom` Prometheus server at https://simple.example.com is running 3.16.0.'
+      firstcolumn: 1
+      lastcolumn: 4
+      kind: 0
+    lines:
+      first: 6
+      last: 6
+    severity: 2
+    anchor: 0
+
+---
+
+[TestFeaturesCheck/recording_rule_metadata_with_metadata-wal-records_enabled - 1]
+[]
+
+---
+
+[TestFeaturesCheck/recording_rule_metadata_without_help_and_type-and-unit-labels_enabled - 1]
+[]
 
 ---
 
@@ -1792,6 +2033,50 @@
       last: 2
     severity: 2
     anchor: 0
+
+---
+
+[TestFeaturesCheck/unquoted_utf8_names_need_flag_on_3.16.0 - 1]
+- description: unquoted utf8 names need flag on 3.16.0
+  content: |
+    - record: foo
+      expr: http.server.request.duration{service.name="api"}
+  output: |
+    2 |   expr: http.server.request.duration{service.name="api"}
+                                             ^^^^^^^^^^^^
+                                             `unquoted_utf8_names` requires
+                                             `--enable-feature=promql-unquoted-utf8-names` to be set on
+                                             `prom` Prometheus server at https://simple.example.com.
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                `unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names` to be set on
+                `prom` Prometheus server at https://simple.example.com.
+  problem:
+    reporter: promql/features
+    summary: required feature flag not enabled
+    details: |-
+      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
+      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    diagnostics:
+    - message: '`unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names`
+        to be set on `prom` Prometheus server at https://simple.example.com.'
+      firstcolumn: 1
+      lastcolumn: 28
+      kind: 0
+    - message: '`unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names`
+        to be set on `prom` Prometheus server at https://simple.example.com.'
+      firstcolumn: 30
+      lastcolumn: 41
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+
+---
+
+[TestFeaturesCheck/unquoted_utf8_names_stable_on_3.17.0 - 1]
+[]
 
 ---
 

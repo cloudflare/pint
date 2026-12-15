@@ -133,6 +133,9 @@ func (c FragileCheck) checkPartialData(expr *parser.PromQLExpr, src *source.Sour
 		case promParser.DIV:
 		case promParser.MOD:
 		case promParser.POW:
+		case promParser.BITAND:
+		case promParser.BITOR:
+		case promParser.BITXOR:
 		default:
 			continue
 		}

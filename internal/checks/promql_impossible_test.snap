@@ -150,6 +150,11 @@
 
 ---
 
+[TestImpossibleCheck/bitwise_keyword_metric_name - 1]
+[]
+
+---
+
 [TestImpossibleCheck/ceil_wrapping_sum_with_label_selector_in_division - 1]
 []
 
@@ -2107,6 +2112,122 @@
 
 ---
 
+[TestImpossibleCheck/impossible_bitand_comparison - 1]
+- description: impossible bitand comparison
+  content: |
+
+    - record: foo
+      expr: 5 bitand 3 == bool 2
+  output: |
+    3 |   expr: 5 bitand 3 == bool 2
+                ^
+                `5 bitand 3 == 2` always evaluates to `1 == 2` and uses the `bool` modifier which means it
+                will always return 0
+  problem:
+    reporter: promql/impossible
+    summary: dead code in query
+    details: ''
+    diagnostics:
+    - message: '`5 bitand 3 == 2` always evaluates to `1 == 2` and uses the `bool`
+        modifier which means it will always return 0'
+      firstcolumn: 1
+      lastcolumn: 1
+      kind: 0
+    lines:
+      first: 3
+      last: 3
+    severity: 1
+    anchor: 0
+
+---
+
+[TestImpossibleCheck/impossible_bitor_comparison - 1]
+- description: impossible bitor comparison
+  content: |
+
+    - record: foo
+      expr: 5 bitor 2 == bool 6
+  output: |
+    3 |   expr: 5 bitor 2 == bool 6
+                ^
+                `5 bitor 2 == 6` always evaluates to `7 == 6` and uses the `bool` modifier which means it
+                will always return 0
+  problem:
+    reporter: promql/impossible
+    summary: dead code in query
+    details: ''
+    diagnostics:
+    - message: '`5 bitor 2 == 6` always evaluates to `7 == 6` and uses the `bool`
+        modifier which means it will always return 0'
+      firstcolumn: 1
+      lastcolumn: 1
+      kind: 0
+    lines:
+      first: 3
+      last: 3
+    severity: 1
+    anchor: 0
+
+---
+
+[TestImpossibleCheck/impossible_bitxor_comparison - 1]
+- description: impossible bitxor comparison
+  content: |
+
+    - record: foo
+      expr: 5 bitxor 1 != bool 4
+  output: |
+    3 |   expr: 5 bitxor 1 != bool 4
+                ^
+                `5 bitxor 1 != 4` always evaluates to `4 != 4` and uses the `bool` modifier which means it
+                will always return 0
+  problem:
+    reporter: promql/impossible
+    summary: dead code in query
+    details: ''
+    diagnostics:
+    - message: '`5 bitxor 1 != 4` always evaluates to `4 != 4` and uses the `bool`
+        modifier which means it will always return 0'
+      firstcolumn: 1
+      lastcolumn: 1
+      kind: 0
+    lines:
+      first: 3
+      last: 3
+    severity: 1
+    anchor: 0
+
+---
+
+[TestImpossibleCheck/impossible_comparison_with_invalid_bitand_operand - 1]
+- description: impossible comparison with invalid bitand operand
+  content: |
+
+    - record: foo
+      expr: 1 bitand -1 == bool 0
+  output: |
+    3 |   expr: 1 bitand -1 == bool 0
+                ^
+                `1 bitand -1 == 0` always evaluates to `NaN == 0` and uses the `bool` modifier which means
+                it will always return 0
+  problem:
+    reporter: promql/impossible
+    summary: dead code in query
+    details: ''
+    diagnostics:
+    - message: '`1 bitand -1 == 0` always evaluates to `NaN == 0` and uses the `bool`
+        modifier which means it will always return 0'
+      firstcolumn: 1
+      lastcolumn: 1
+      kind: 0
+    lines:
+      first: 3
+      last: 3
+    severity: 1
+    anchor: 0
+
+---
+
 [TestImpossibleCheck/impossible_group_by - 1]
 - description: impossible group_by
   content: |
@@ -3882,6 +4003,16 @@
       last: 6
     severity: 1
     anchor: 0
+
+---
+
+[TestImpossibleCheck/possible_bitand_comparison - 1]
+[]
+
+---
+
+[TestImpossibleCheck/possible_bitor_comparison - 1]
+[]
 
 ---
 

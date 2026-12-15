@@ -174,6 +174,83 @@
 
 ---
 
+[TestTemplateCheck/__type___and___unit___are_available_in_templates_on_selector - 1]
+[]
+
+---
+
+[TestTemplateCheck/__type___and___unit___are_stripped_by_aggregation - 1]
+- description: __type__ and __unit__ are stripped by aggregation
+  content: |
+
+    - alert: Foo
+      expr: sum(foo) > 0
+      annotations:
+        summary: '{{ $labels.__type__ }} {{ $labels.__unit__ }}'
+  output: |
+    3 |   expr: sum(foo) > 0
+                ^^^ Query is using aggregation that removes all labels.
+      |   [...]
+    5 |     summary: '{{ $labels.__type__ }} {{ $labels.__unit__ }}'
+                                ^^^^^^^^^
+                                The template is using `__type__` label but the query results won't have this
+                                label.
+  problem:
+    reporter: alerts/template
+    summary: template uses non-existent label
+    details: ''
+    diagnostics:
+    - message: The template is using `__type__` label but the query results won't
+        have this label.
+      firstcolumn: 11
+      lastcolumn: 19
+      kind: 0
+    - message: Query is using aggregation that removes all labels.
+      firstcolumn: 1
+      lastcolumn: 3
+      kind: 1
+    lines:
+      first: 2
+      last: 5
+    severity: 2
+    anchor: 0
+- description: __type__ and __unit__ are stripped by aggregation
+  content: |
+
+    - alert: Foo
+      expr: sum(foo) > 0
+      annotations:
+        summary: '{{ $labels.__type__ }} {{ $labels.__unit__ }}'
+  output: |
+    3 |   expr: sum(foo) > 0
+                ^^^ Query is using aggregation that removes all labels.
+      |   [...]
+    5 |     summary: '{{ $labels.__type__ }} {{ $labels.__unit__ }}'
+                                                       ^^^^^^^^^
+            The template is using `__unit__` label but the query
+            results won't have this label.
+  problem:
+    reporter: alerts/template
+    summary: template uses non-existent label
+    details: ''
+    diagnostics:
+    - message: The template is using `__unit__` label but the query results won't
+        have this label.
+      firstcolumn: 34
+      lastcolumn: 42
+      kind: 0
+    - message: Query is using aggregation that removes all labels.
+      firstcolumn: 1
+      lastcolumn: 3
+      kind: 1
+    lines:
+      first: 2
+      last: 5
+    severity: 2
+    anchor: 0
+
+---
+
 [TestTemplateCheck/abs_/_scalar - 1]
 []
 

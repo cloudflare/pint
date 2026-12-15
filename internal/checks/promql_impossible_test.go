@@ -804,6 +804,73 @@ func TestImpossibleCheck(t *testing.T) {
 			checker:    newImpossibleCheck,
 			prometheus: newSimpleProm,
 		},
+		{
+			description: "impossible bitand comparison",
+			content: `
+- record: foo
+  expr: 5 bitand 3 == bool 2
+`,
+			checker:    newImpossibleCheck,
+			prometheus: newSimpleProm,
+			problems:   true,
+		},
+		{
+			description: "possible bitand comparison",
+			content: `
+- record: foo
+  expr: 5 bitand 3 == bool 1
+`,
+			checker:    newImpossibleCheck,
+			prometheus: newSimpleProm,
+		},
+		{
+			description: "impossible bitor comparison",
+			content: `
+- record: foo
+  expr: 5 bitor 2 == bool 6
+`,
+			checker:    newImpossibleCheck,
+			prometheus: newSimpleProm,
+			problems:   true,
+		},
+		{
+			description: "possible bitor comparison",
+			content: `
+- record: foo
+  expr: 5 bitor 2 == bool 7
+`,
+			checker:    newImpossibleCheck,
+			prometheus: newSimpleProm,
+		},
+		{
+			description: "impossible bitxor comparison",
+			content: `
+- record: foo
+  expr: 5 bitxor 1 != bool 4
+`,
+			checker:    newImpossibleCheck,
+			prometheus: newSimpleProm,
+			problems:   true,
+		},
+		{
+			description: "impossible comparison with invalid bitand operand",
+			content: `
+- record: foo
+  expr: 1 bitand -1 == bool 0
+`,
+			checker:    newImpossibleCheck,
+			prometheus: newSimpleProm,
+			problems:   true,
+		},
+		{
+			description: "bitwise keyword metric name",
+			content: `
+- record: foo
+  expr: bitand
+`,
+			checker:    newImpossibleCheck,
+			prometheus: newSimpleProm,
+		},
 	}
 
 	runTests(t, testCases)

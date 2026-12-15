@@ -59,6 +59,34 @@
 
 ---
 
+[TestRuleDuplicateCheck/alerting_rules_differing_only_in_reserved_schema_labels_are_duplicates - 1]
+- description: alerting rules differing only in reserved schema labels are duplicates
+  content: |
+    - alert: foo
+      expr: up == 0
+      labels:
+        cluster: prod
+        __type__: counter
+  output: |
+    1 | - alert: foo
+                 ^^^ Duplicated rule, identical rule found in the `foo` alert at `fake.yml:2`.
+  problem:
+    reporter: rule/duplicate
+    summary: duplicated alerting rule
+    details: ''
+    diagnostics:
+    - message: Duplicated rule, identical rule found in the `foo` alert at `fake.yml:2`.
+      firstcolumn: 1
+      lastcolumn: 3
+      kind: 0
+    lines:
+      first: 1
+      last: 5
+    severity: 2
+    anchor: 0
+
+---
+
 [TestRuleDuplicateCheck/alerting_rules_with_different_alert_names - 1]
 []
 
@@ -433,6 +461,33 @@
       first: 1
       last: 2
     severity: 1
+    anchor: 0
+
+---
+
+[TestRuleDuplicateCheck/recording_rules_differing_only_in_reserved_schema_labels_are_duplicates - 1]
+- description: recording rules differing only in reserved schema labels are duplicates
+  content: |
+    - record: foo
+      expr: up == 0
+      labels:
+        __type__: gauge
+  output: |
+    1 | - record: foo
+                  ^^^ Duplicated rule, identical rule found at fake.yml:2.
+  problem:
+    reporter: rule/duplicate
+    summary: duplicated recording rule
+    details: ''
+    diagnostics:
+    - message: Duplicated rule, identical rule found at fake.yml:2.
+      firstcolumn: 1
+      lastcolumn: 3
+      kind: 0
+    lines:
+      first: 1
+      last: 4
+    severity: 2
     anchor: 0
 
 ---

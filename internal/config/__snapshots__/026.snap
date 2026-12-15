@@ -52,6 +52,7 @@ checks:
 - promql/impossible
 - promql/nan
 - group/interval
+- labels/reserved
 - promql/rate(prom1)
 - promql/series(prom1)
 - promql/vector_matching(prom1)

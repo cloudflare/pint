@@ -19,6 +19,7 @@ config: |-
         "alerts/for",
         "alerts/template",
         "labels/conflict",
+        "labels/reserved",
         "promql/aggregate",
         "promql/counter",
         "promql/features",
@@ -211,6 +212,7 @@ checks:
 - promql/impossible
 - promql/nan
 - group/interval
+- labels/reserved
 - promql/offset(prom1)
 - promql/features(prom1)
 - promql/rate(prom2)

@@ -209,6 +209,21 @@ func TestRuleIsIdentical(t *testing.T) {
 			b:     newMustRule("- record: foo\n  expr: sum(foo)\n  labels:\n    same: yes\n    a: b\n    c: d\n"),
 			equal: false,
 		},
+		{
+			a:     newMustRule("- record: foo\n  expr: sum(foo)\n  metadata:\n    type: counter\n"),
+			b:     newMustRule("- record: foo\n  expr: sum(foo)\n  metadata:\n    type: counter\n"),
+			equal: true,
+		},
+		{
+			a:     newMustRule("- record: foo\n  expr: sum(foo)\n  metadata:\n    type: counter\n"),
+			b:     newMustRule("- record: foo\n  expr: sum(foo)\n  metadata:\n    type: gauge\n"),
+			equal: false,
+		},
+		{
+			a:     newMustRule("- record: foo\n  expr: sum(foo)\n  metadata:\n    type: counter\n"),
+			b:     newMustRule("- record: foo\n  expr: sum(foo)\n"),
+			equal: false,
+		},
 	}
 
 	for i, tc := range testCases {
@@ -345,6 +360,12 @@ func TestRuleLastKey(t *testing.T) {
 		{
 			rule:         newMustRule("- record: foo\n  expr: bob\n  labels:\n    severity: critical\n"),
 			expectedKey:  "severity",
+			expectedLine: 4,
+		},
+		// Recording rule with metadata - metadata key is last
+		{
+			rule:         newMustRule("- record: foo\n  expr: bob\n  metadata:\n    help: test\n"),
+			expectedKey:  "help",
 			expectedLine: 4,
 		},
 		// Alerting rule - alert is last key

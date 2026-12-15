@@ -40,6 +40,8 @@ const (
 	FeatureExtendedRangeSelectors = "promql-extended-range-selectors"
 	FeatureBinopFillModifiers     = "promql-binop-fill-modifiers"
 	FeatureUnquotedUTF8Names      = "promql-unquoted-utf8-names"
+	FeatureMetadataWALRecords     = "metadata-wal-records"
+	FeatureTypeAndUnitLabels      = "type-and-unit-labels"
 )
 
 // Used for test snapshots.
@@ -295,16 +297,19 @@ func (s *Source) requireFeature(name string, pos posrange.PositionRange) {
 	if !ok {
 		return
 	}
+	// Every registered feature has at least one flag in Flags.
+	// PromQL syntax features only ever require a single flag.
+	flag := fv.Flags[0]
 	// If we already recorded a requirement for the same feature+name pair,
 	// just append the new position fragment to avoid duplicate entries.
 	for i, req := range s.NeedsFeatures {
-		if req.Feature == fv.Flag && req.Name == name {
+		if req.Feature == flag && req.Name == name {
 			s.NeedsFeatures[i].Fragments = append(s.NeedsFeatures[i].Fragments, pos)
 			return
 		}
 	}
 	s.NeedsFeatures = append(s.NeedsFeatures, FeatureRequirement{
-		Feature:   fv.Flag,
+		Feature:   flag,
 		Name:      name,
 		Fragments: []posrange.PositionRange{pos},
 	})
@@ -315,13 +320,22 @@ func (s *Source) requireFeature(name string, pos posrange.PositionRange) {
 // clause that within selects.
 func (s *Source) requireUnquotedNames(expr string, within posrange.PositionRange, names ...string) {
 	for _, name := range names {
-		if model.LegacyValidation.IsValidLabelName(name) {
+		if isLegacyGroupingLabelName(name) {
 			continue
 		}
 		if pos, ok := findUnquotedArgumentPosition(expr, within, name); ok {
 			s.requireFeature(unquotedUTF8Names, pos)
 		}
 	}
+}
+
+func isLegacyGroupingLabelName(name string) bool {
+	for part := range strings.SplitSeq(name, ":") {
+		if !model.LegacyValidation.IsValidLabelName(part) {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *Source) clone() *Source {
@@ -1817,8 +1831,26 @@ func calculateStaticReturn(expr string, ls, rs *Source, op *promParser.BinaryExp
 	case promParser.POW:
 		ret.ReturnedNumber = math.Pow(ls.ReturnInfo.ReturnedNumber, rs.ReturnInfo.ReturnedNumber)
 		ret.LogicalExpr = formatDesc(expr, ls, rs, "^")
+	case promParser.BITAND:
+		ret.ReturnedNumber = evalBitwise(ls.ReturnInfo.ReturnedNumber, rs.ReturnInfo.ReturnedNumber, func(a, b uint64) uint64 { return a & b })
+		ret.LogicalExpr = formatDesc(expr, ls, rs, op.Op.String())
+	case promParser.BITOR:
+		ret.ReturnedNumber = evalBitwise(ls.ReturnInfo.ReturnedNumber, rs.ReturnInfo.ReturnedNumber, func(a, b uint64) uint64 { return a | b })
+		ret.LogicalExpr = formatDesc(expr, ls, rs, op.Op.String())
+	case promParser.BITXOR:
+		ret.ReturnedNumber = evalBitwise(ls.ReturnInfo.ReturnedNumber, rs.ReturnInfo.ReturnedNumber, func(a, b uint64) uint64 { return a ^ b })
+		ret.LogicalExpr = formatDesc(expr, ls, rs, op.Op.String())
 	}
 	return ret, deadinfo
+}
+
+func evalBitwise(lhs, rhs float64, fn func(uint64, uint64) uint64) float64 {
+	const maxSafeInteger = 1<<53 - 1
+	if lhs < 0 || rhs < 0 || lhs > maxSafeInteger || rhs > maxSafeInteger ||
+		math.IsNaN(lhs) || math.IsNaN(rhs) || math.Trunc(lhs) != lhs || math.Trunc(rhs) != rhs {
+		return math.NaN()
+	}
+	return float64(fn(uint64(lhs), uint64(rhs)))
 }
 
 func formatDesc(expr string, ls, rs *Source, op string) string {

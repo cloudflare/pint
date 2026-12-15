@@ -298,9 +298,10 @@ func (ar *AlertingRule) IsIdentical(b *AlertingRule) bool {
 }
 
 type RecordingRule struct {
-	Labels *YamlMap
-	Record YamlNode
-	Expr   PromQLExpr
+	Labels   *YamlMap
+	Metadata *YamlMap
+	Record   YamlNode
+	Expr     PromQLExpr
 }
 
 func (rr *RecordingRule) IsIdentical(b *RecordingRule) bool {
@@ -317,6 +318,9 @@ func (rr *RecordingRule) IsIdentical(b *RecordingRule) bool {
 		return false
 	}
 	if !rr.Labels.IsIdentical(b.Labels) {
+		return false
+	}
+	if !rr.Metadata.IsIdentical(b.Metadata) {
 		return false
 	}
 	return true
@@ -354,10 +358,16 @@ type Group struct {
 	Error       ParseError
 }
 
+type RuleFeature struct {
+	Name string
+	Pos  diags.PositionRanges
+}
+
 type Rule struct {
 	AlertingRule  *AlertingRule
 	RecordingRule *RecordingRule
 	Comments      []comments.Comment
+	NeedsFeatures []RuleFeature
 	Error         ParseError
 	Lines         diags.LineRange
 }
@@ -454,6 +464,13 @@ func (r Rule) LastKey() (node *YamlNode) {
 			for _, lab := range r.RecordingRule.Labels.Items {
 				if lab.Key.Pos.Lines().Last > node.Pos.Lines().Last {
 					node = lab.Key
+				}
+			}
+		}
+		if r.RecordingRule.Metadata != nil {
+			for _, item := range r.RecordingRule.Metadata.Items {
+				if item.Key.Pos.Lines().Last > node.Pos.Lines().Last {
+					node = item.Key
 				}
 			}
 		}
