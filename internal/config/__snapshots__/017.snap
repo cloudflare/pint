@@ -19,6 +19,7 @@ config: |-
         "alerts/for",
         "alerts/template",
         "labels/conflict",
+        "labels/reserved",
         "promql/aggregate",
         "promql/counter",
         "promql/features",
@@ -86,6 +87,7 @@ checks:
 - promql/impossible
 - promql/nan
 - group/interval
+- labels/reserved
 - rule/reject(key=~'^http://.+$')
 - rule/reject(val=~'^http://.+$')
 - rule/reject(key=~'^.* +.*$')

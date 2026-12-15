@@ -3052,6 +3052,265 @@ data:
 				},
 			},
 		},
+		// Metadata tests
+		{
+			input: []byte(`- record: foo
+  expr: bar
+  metadata:
+    type: counter
+    unit: seconds
+    help: Foo metric
+`),
+			output: parser.File{
+				IsRelaxed: true,
+				Groups: []parser.Group{
+					{
+						Rules: []parser.Rule{
+							{
+								Lines: diags.LineRange{First: 1, Last: 6},
+								RecordingRule: &parser.RecordingRule{
+									Record: parser.YamlNode{
+										Value: "foo",
+										Pos: diags.PositionRanges{
+											{Line: 1, FirstColumn: 11, LastColumn: 13},
+										},
+									},
+									Expr: parser.PromQLExpr{
+										Value: &parser.YamlNode{
+											Value: "bar",
+											Pos: diags.PositionRanges{
+												{Line: 2, FirstColumn: 9, LastColumn: 11},
+											},
+										},
+									},
+									Metadata: &parser.YamlMap{
+										Key: &parser.YamlNode{
+											Value: "metadata",
+											Pos: diags.PositionRanges{
+												{Line: 3, FirstColumn: 3, LastColumn: 10},
+											},
+										},
+										Items: []*parser.YamlKeyValue{
+											{
+												Key: &parser.YamlNode{
+													Value: "type",
+													Pos: diags.PositionRanges{
+														{Line: 4, FirstColumn: 5, LastColumn: 8},
+													},
+												},
+												Value: &parser.YamlNode{
+													Value: "counter",
+													Pos: diags.PositionRanges{
+														{Line: 4, FirstColumn: 11, LastColumn: 17},
+													},
+												},
+											},
+											{
+												Key: &parser.YamlNode{
+													Value: "unit",
+													Pos: diags.PositionRanges{
+														{Line: 5, FirstColumn: 5, LastColumn: 8},
+													},
+												},
+												Value: &parser.YamlNode{
+													Value: "seconds",
+													Pos: diags.PositionRanges{
+														{Line: 5, FirstColumn: 11, LastColumn: 17},
+													},
+												},
+											},
+											{
+												Key: &parser.YamlNode{
+													Value: "help",
+													Pos: diags.PositionRanges{
+														{Line: 6, FirstColumn: 5, LastColumn: 8},
+													},
+												},
+												Value: &parser.YamlNode{
+													Value: "Foo metric",
+													Pos: diags.PositionRanges{
+														{Line: 6, FirstColumn: 11, LastColumn: 20},
+													},
+												},
+											},
+										},
+									},
+								},
+								NeedsFeatures: []parser.RuleFeature{
+									{
+										Name: "recording_rule_metadata",
+										Pos: diags.PositionRanges{
+											{Line: 4, FirstColumn: 5, LastColumn: 8},
+										},
+									},
+									{
+										Name: "recording_rule_metadata",
+										Pos: diags.PositionRanges{
+											{Line: 5, FirstColumn: 5, LastColumn: 8},
+										},
+									},
+									{
+										Name: "recording_rule_metadata_help",
+										Pos: diags.PositionRanges{
+											{Line: 6, FirstColumn: 5, LastColumn: 8},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			input: []byte(`- alert: foo
+  expr: bar
+  metadata:
+    type: counter
+`),
+			output: parser.File{
+				IsRelaxed: true,
+				Groups: []parser.Group{
+					{
+						Rules: []parser.Rule{
+							{
+								Lines: diags.LineRange{First: 1, Last: 4},
+								Error: parser.ParseError{Err: errors.New("invalid field 'metadata' in alerting rule"), Line: 3},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			input: []byte(`groups:
+- name: v1
+  rules:
+  - record: up
+    expr: up
+    metadata:
+      type: bogus
+`),
+			strict: true,
+			output: parser.File{
+				Groups: []parser.Group{
+					{
+						Name: parser.YamlNode{
+							Value: "v1",
+							Pos: diags.PositionRanges{
+								{Line: 2, FirstColumn: 9, LastColumn: 10},
+							},
+						},
+						Rules: []parser.Rule{
+							{
+								Lines: diags.LineRange{First: 4, Last: 7},
+								Error: parser.ParseError{Err: errors.New("invalid metric type \"bogus\" in recording rule"), Line: 7},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			input: []byte(`- record: foo
+  expr: bar
+  metadata:
+    bogus: x
+`),
+			output: parser.File{
+				IsRelaxed: true,
+				Groups: []parser.Group{
+					{
+						Rules: []parser.Rule{
+							{
+								Lines: diags.LineRange{First: 1, Last: 4},
+								Error: parser.ParseError{Err: errors.New("invalid metadata key bogus"), Line: 4},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			input: []byte(`- record: foo
+  expr: bar
+  metadata:
+    unit: 5
+`),
+			output: parser.File{
+				IsRelaxed: true,
+				Groups: []parser.Group{
+					{
+						Rules: []parser.Rule{
+							{
+								Lines: diags.LineRange{First: 1, Last: 4},
+								Error: parser.ParseError{Err: errors.New("metadata unit value must be a string, got integer instead"), Line: 4},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			input: []byte(`- record: foo
+  expr: bar
+  metadata: 5
+`),
+			output: parser.File{
+				IsRelaxed: true,
+				Groups: []parser.Group{
+					{
+						Rules: []parser.Rule{
+							{
+								Lines: diags.LineRange{First: 1, Last: 3},
+								Error: parser.ParseError{Err: errors.New("metadata value must be a mapping, got integer instead"), Line: 3},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			input: []byte(`- record: foo
+  expr: bar
+  metadata:
+    unit: s
+    unit: ms
+`),
+			output: parser.File{
+				IsRelaxed: true,
+				Groups: []parser.Group{
+					{
+						Rules: []parser.Rule{
+							{
+								Lines: diags.LineRange{First: 4, Last: 5},
+								Error: parser.ParseError{Err: errors.New("duplicated metadata key unit"), Line: 5},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			input: []byte(`- record: foo
+  expr: bar
+  metadata: {}
+  metadata: {}
+`),
+			output: parser.File{
+				IsRelaxed: true,
+				Groups: []parser.Group{
+					{
+						Rules: []parser.Rule{
+							{
+								Lines: diags.LineRange{First: 1, Last: 4},
+								Error: parser.ParseError{Err: errors.New("duplicated metadata key"), Line: 4},
+							},
+						},
+					},
+				},
+			},
+		},
 		// Tag tests
 		{
 			input: []byte(`
@@ -4127,6 +4386,42 @@ groups:
 					Err:  errors.New("multi-document YAML files are not allowed"),
 					Details: `This is a multi-document YAML file. Prometheus will only parse the first document and silently ignore the rest.
 To allow for multi-document YAML files set parser->relaxed option in pint config file.`,
+				},
+			},
+		},
+		{
+			input: []byte(`
+---
+groups:
+- name: [invalid
+---
+groups: []
+`),
+			strict: true,
+			output: parser.File{
+				Error: parser.ParseError{
+					Line: 5,
+					Err:  errors.New("invalid syntax"),
+					Diagnostics: []diags.Diagnostic{
+						{
+							Message: "did not find expected ',' or ']'",
+							Pos: diags.PositionRanges{
+								{Line: 5, FirstColumn: 1, LastColumn: 1},
+							},
+							FirstColumn: 1,
+							LastColumn:  1,
+							Kind:        diags.Issue,
+						},
+						{
+							Message: "while parsing a flow sequence",
+							Pos: diags.PositionRanges{
+								{Line: 4, FirstColumn: 9, LastColumn: 9},
+							},
+							FirstColumn: 1,
+							LastColumn:  1,
+							Kind:        diags.Context,
+						},
+					},
 				},
 			},
 		},
@@ -6613,6 +6908,157 @@ groups:
 						Error: parser.ParseError{
 							Err:  errors.New("duplicated labels key foo"),
 							Line: 7,
+						},
+					},
+				},
+			},
+		},
+		{
+			input: []byte(`
+groups:
+- name: xxx
+  labels:
+    __name__: foo
+  rules: []
+`),
+			strict: true,
+			output: parser.File{
+				Groups: []parser.Group{
+					{
+						Name: parser.YamlNode{
+							Value: "xxx",
+							Pos: diags.PositionRanges{
+								{Line: 3, FirstColumn: 9, LastColumn: 11},
+							},
+						},
+						Labels: &parser.YamlMap{
+							Key: &parser.YamlNode{
+								Value: "labels",
+								Pos: diags.PositionRanges{
+									{Line: 4, FirstColumn: 3, LastColumn: 8},
+								},
+							},
+							Items: []*parser.YamlKeyValue{
+								{
+									Key: &parser.YamlNode{
+										Value: "__name__",
+										Pos: diags.PositionRanges{
+											{Line: 5, FirstColumn: 5, LastColumn: 12},
+										},
+									},
+									Value: &parser.YamlNode{
+										Value: "foo",
+										Pos: diags.PositionRanges{
+											{Line: 5, FirstColumn: 15, LastColumn: 17},
+										},
+									},
+								},
+							},
+						},
+						Error: parser.ParseError{
+							Err:  errors.New("invalid label name: __name__"),
+							Line: 5,
+						},
+					},
+				},
+			},
+		},
+		{
+			input: []byte(`
+groups:
+- name: xxx
+  labels:
+    __name__: foo
+  rules: []
+`),
+			output: parser.File{
+				IsRelaxed: true,
+				Groups: []parser.Group{
+					{
+						Name: parser.YamlNode{
+							Value: "xxx",
+							Pos: diags.PositionRanges{
+								{Line: 3, FirstColumn: 9, LastColumn: 11},
+							},
+						},
+						Labels: &parser.YamlMap{
+							Key: &parser.YamlNode{
+								Value: "labels",
+								Pos: diags.PositionRanges{
+									{Line: 4, FirstColumn: 3, LastColumn: 8},
+								},
+							},
+							Items: []*parser.YamlKeyValue{
+								{
+									Key: &parser.YamlNode{
+										Value: "__name__",
+										Pos: diags.PositionRanges{
+											{Line: 5, FirstColumn: 5, LastColumn: 12},
+										},
+									},
+									Value: &parser.YamlNode{
+										Value: "foo",
+										Pos: diags.PositionRanges{
+											{Line: 5, FirstColumn: 15, LastColumn: 17},
+										},
+									},
+								},
+							},
+						},
+						Error: parser.ParseError{
+							Err:  errors.New("invalid label name: __name__"),
+							Line: 5,
+						},
+					},
+				},
+			},
+		},
+		{
+			input: []byte(`
+groups:
+- name: xxx
+  labels:
+    foo-bar: baz
+  rules: []
+`),
+			names:  model.LegacyValidation,
+			strict: true,
+			output: parser.File{
+				Groups: []parser.Group{
+					{
+						Name: parser.YamlNode{
+							Value: "xxx",
+							Pos: diags.PositionRanges{
+								{Line: 3, FirstColumn: 9, LastColumn: 11},
+							},
+						},
+						Labels: &parser.YamlMap{
+							Key: &parser.YamlNode{
+								Value: "labels",
+								Pos: diags.PositionRanges{
+									{Line: 4, FirstColumn: 3, LastColumn: 8},
+								},
+							},
+							Items: []*parser.YamlKeyValue{
+								{
+									Key: &parser.YamlNode{
+										Value: "foo-bar",
+										Pos: diags.PositionRanges{
+											{Line: 5, FirstColumn: 5, LastColumn: 11},
+										},
+									},
+									Value: &parser.YamlNode{
+										Value: "baz",
+										Pos: diags.PositionRanges{
+											{Line: 5, FirstColumn: 14, LastColumn: 16},
+										},
+									},
+								},
+							},
+						},
+						Error: parser.ParseError{
+							Err:  errors.New("invalid label name: foo-bar"),
+							Line: 5,
 						},
 					},
 				},

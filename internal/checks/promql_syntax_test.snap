@@ -1,4 +1,40 @@
 
+[TestSyntaxCheck/bitwise_keywords_as_metric_and_grouping_label_names - 1]
+[]
+
+---
+
+[TestSyntaxCheck/bitwise_operator_with_bool_modifier - 1]
+- description: bitwise operator with bool modifier
+  content: |
+    - record: foo
+      expr: 5 bitand bool 3
+  output: |
+    2 |   expr: 5 bitand bool 3
+                  ^^^^^^^^^^ bool modifier can only be used on comparison operators
+  problem:
+    reporter: promql/syntax
+    summary: PromQL syntax error
+    details: '[Click here](https://prometheus.io/docs/prometheus/latest/querying/basics/)
+      for PromQL documentation.'
+    diagnostics:
+    - message: bool modifier can only be used on comparison operators
+      firstcolumn: 3
+      lastcolumn: 12
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 3
+    anchor: 0
+
+---
+
+[TestSyntaxCheck/bitwise_operator_with_vector_matching - 1]
+[]
+
+---
+
 [TestSyntaxCheck/info_with_empty_data_label_selector - 1]
 - description: info with empty data label selector
   content: |

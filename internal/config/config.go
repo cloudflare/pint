@@ -241,6 +241,7 @@ func Load(path string, failOnMissing bool) (cfg Config, fromFile bool, err error
 		staticRule{name: checks.ImpossibleCheckName, checker: checks.NewImpossibleCheck()},
 		staticRule{name: checks.NaNCheckName, checker: checks.NewNaNCheck()},
 		staticRule{name: checks.GroupIntervalCheckName, checker: checks.NewGroupIntervalCheck()},
+		staticRule{name: checks.LabelsReservedCheckName, checker: checks.NewLabelsReservedCheck()},
 	)
 
 	return cfg, fromFile, nil

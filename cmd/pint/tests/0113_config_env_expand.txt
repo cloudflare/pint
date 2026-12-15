@@ -28,6 +28,7 @@ level=INFO msg="Loading configuration file" path=.pint.hcl
       "alerts/for",
       "alerts/template",
       "labels/conflict",
+      "labels/reserved",
       "promql/aggregate",
       "promql/counter",
       "promql/features",

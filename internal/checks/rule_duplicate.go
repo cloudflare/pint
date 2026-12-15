@@ -79,7 +79,7 @@ func (c RuleDuplicateCheck) Check(ctx context.Context, entry *discovery.Entry, e
 func (c RuleDuplicateCheck) compareAlertingRules(rule *parser.AlertingRule, entry *discovery.Entry, lines diags.LineRange) (problems []Problem) {
 	other := entry.Rule.AlertingRule
 
-	if !rule.Labels.IsIdentical(other.Labels) {
+	if !sameEffectiveLabels(rule.Labels, other.Labels) {
 		return nil
 	}
 
@@ -191,7 +191,7 @@ func matchersMismatch(a, b *labels.Matcher) bool {
 }
 
 func (c RuleDuplicateCheck) compareRules(_ context.Context, rule *parser.RecordingRule, entry *discovery.Entry, lines diags.LineRange) (problems []Problem) {
-	if !rule.Labels.IsIdentical(entry.Rule.RecordingRule.Labels) {
+	if !sameEffectiveLabels(rule.Labels, entry.Rule.RecordingRule.Labels) {
 		return nil
 	}
 
@@ -217,6 +217,38 @@ func (c RuleDuplicateCheck) compareRules(_ context.Context, rule *parser.Recordi
 	}
 
 	return problems
+}
+
+func isSchemaLabel(name string) bool {
+	return name == model.MetricTypeLabel || name == model.MetricUnitLabel
+}
+
+// sameEffectiveLabels compares two rule label sets and ignores __type__
+// and __unit__. Prometheus strips or overwrites these labels at runtime,
+// so rules that only differ in them still collide.
+func sameEffectiveLabels(a, b *parser.YamlMap) bool {
+	var aMap map[string]string
+	if a != nil && len(a.Items) > 0 {
+		aMap = make(map[string]string, len(a.Items))
+		for _, item := range a.Items {
+			if !isSchemaLabel(item.Key.Value) {
+				aMap[item.Key.Value] = item.Value.Value
+			}
+		}
+	}
+	bCount := 0
+	if b != nil {
+		for _, item := range b.Items {
+			if isSchemaLabel(item.Key.Value) {
+				continue
+			}
+			bCount++
+			if v, ok := aMap[item.Key.Value]; !ok || v != item.Value.Value {
+				return false
+			}
+		}
+	}
+	return len(aMap) == bCount
 }
 
 func ignoreOtherEntry(entry, other *discovery.Entry, prom *promapi.FailoverGroup) bool {

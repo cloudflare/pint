@@ -52,6 +52,28 @@ func TestSyntaxCheck(t *testing.T) {
 			checker:     newSyntaxCheck,
 			prometheus:  noProm,
 		},
+		// Rejects bool modifier on bitwise operators.
+		{
+			description: "bitwise operator with bool modifier",
+			content:     "- record: foo\n  expr: 5 bitand bool 3\n",
+			checker:     newSyntaxCheck,
+			prometheus:  noProm,
+			problems:    true,
+		},
+		// Accepts vector matching on bitwise operators.
+		{
+			description: "bitwise operator with vector matching",
+			content:     "- record: foo\n  expr: foo bitand on(job) bar\n",
+			checker:     newSyntaxCheck,
+			prometheus:  noProm,
+		},
+		// Accepts bitand, bitor, and bitxor as metric and grouping label names.
+		{
+			description: "bitwise keywords as metric and grouping label names",
+			content:     "- record: foo\n  expr: sum by (bitand, bitor, bitxor) (bitand)\n",
+			checker:     newSyntaxCheck,
+			prometheus:  noProm,
+		},
 	}
 	runTests(t, testCases)
 }

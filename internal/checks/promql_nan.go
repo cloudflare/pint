@@ -122,13 +122,25 @@ func (c NaNCheck) checkBitwiseOperands(expr *parser.PromQLExpr) (problems []Prob
 
 func (c NaNCheck) checkBitwiseOperand(expr *parser.PromQLExpr, be *promParser.BinaryExpr, side string, operand promParser.Expr) (problems []Problem) {
 	val, ok := literalBitwiseOperand(operand)
-	if !ok || validBitwiseOperand(val) {
+	if !ok {
 		return problems
 	}
-	msg := fmt.Sprintf(
-		"The %s operand of `%s` is %s, so the result is always NaN.",
-		side, be.Op.String(), invalidBitwiseOperandText(operand.String(), val),
-	)
+	var desc string
+	switch {
+	case math.IsNaN(val):
+		desc = "NaN"
+	case math.IsInf(val, 0):
+		desc = "Inf"
+	case val < 0:
+		desc = fmt.Sprintf("`%s`, which is negative", operand.String())
+	case val > maxBitwiseOperand:
+		desc = fmt.Sprintf("`%s`, which is too large", operand.String())
+	case math.Trunc(val) != val:
+		desc = fmt.Sprintf("`%s`, which is fractional", operand.String())
+	default:
+		return problems
+	}
+	msg := fmt.Sprintf("The %s operand of `%s` is %s, so the result is always NaN.", side, be.Op.String(), desc)
 	return append(problems, c.reportProblem(
 		expr,
 		"invalid bitwise operand",
@@ -158,34 +170,6 @@ func literalBitwiseOperand(expr promParser.Expr) (float64, bool) {
 		return literalBitwiseOperand(n.Expr)
 	}
 	return 0, false
-}
-
-func validBitwiseOperand(v float64) bool {
-	return !math.IsNaN(v) && !math.IsInf(v, 0) &&
-		v >= 0 && v <= maxBitwiseOperand && math.Trunc(v) == v
-}
-
-func invalidBitwiseOperandText(operand string, v float64) string {
-	reason := invalidBitwiseReason(v)
-	if reason == "NaN" || reason == "Inf" {
-		return reason
-	}
-	return fmt.Sprintf("`%s`, which is %s", operand, reason)
-}
-
-func invalidBitwiseReason(v float64) string {
-	switch {
-	case math.IsNaN(v):
-		return "NaN"
-	case math.IsInf(v, 0):
-		return "Inf"
-	case v < 0:
-		return "negative"
-	case v > maxBitwiseOperand:
-		return "too large"
-	default:
-		return "fractional"
-	}
 }
 
 // Look through recording rules that feed into this aggregation.

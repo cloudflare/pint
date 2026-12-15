@@ -1075,6 +1075,29 @@ func TestTemplateCheck(t *testing.T) {
 			problems:   true,
 		},
 		{
+			description: "__type__ and __unit__ are available in templates on selector",
+			content: `
+- alert: Foo
+  expr: foo > 0
+  annotations:
+    summary: '{{ $labels.__name__ }} {{ $labels.__type__ }} {{ $labels.__unit__ }}'
+`,
+			checker:    newTemplateCheck,
+			prometheus: noProm,
+		},
+		{
+			description: "__type__ and __unit__ are stripped by aggregation",
+			content: `
+- alert: Foo
+  expr: sum(foo) > 0
+  annotations:
+    summary: '{{ $labels.__type__ }} {{ $labels.__unit__ }}'
+`,
+			checker:    newTemplateCheck,
+			prometheus: noProm,
+			problems:   true,
+		},
+		{
 			description:   "everything is stripped / strict / group label override",
 			contentStrict: true,
 			content: `groups:

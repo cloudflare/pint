@@ -12,6 +12,7 @@ import (
 
 	"github.com/cloudflare/pint/internal/comments"
 	"github.com/cloudflare/pint/internal/diags"
+	"github.com/cloudflare/pint/internal/parser/source"
 )
 
 const (
@@ -22,6 +23,7 @@ const (
 	forKey           = "for"
 	keepFiringForKey = "keep_firing_for"
 	annotationsKey   = "annotations"
+	metadataKey      = "metadata"
 )
 
 var ErrRuleCommentOnFile = errors.New("this comment is only valid when attached to a rule")
@@ -117,7 +119,7 @@ func (p *Parser) parseNode(node, parent *yaml.Node, group *Group, offsetLine, of
 	case yaml.SequenceNode:
 		// First check for group list
 		for _, n := range unpackNodes(node) {
-			if g, rulesMap, ok := tryParseGroup(n, offsetLine, offsetColumn, contentLines); ok {
+			if g, rulesMap, ok := p.tryParseGroup(n, offsetLine, offsetColumn, contentLines); ok {
 				groups = append(groups, p.parseNode(rulesMap.val, rulesMap.key, &g, offsetLine, offsetColumn, contentLines)...)
 			}
 		}
@@ -180,7 +182,7 @@ func (p *Parser) parseNode(node, parent *yaml.Node, group *Group, offsetLine, of
 	return groups
 }
 
-func tryParseGroup(node *yaml.Node, offsetLine, offsetColumn int, contentLines []string) (g Group, rules yamlMap, _ bool) {
+func (p Parser) tryParseGroup(node *yaml.Node, offsetLine, offsetColumn int, contentLines []string) (g Group, rules yamlMap, _ bool) {
 	for _, e := range mappingNodes(node) {
 		switch val := nodeValue(e.key); val {
 		case "name":
@@ -196,6 +198,9 @@ func tryParseGroup(node *yaml.Node, offsetLine, offsetColumn int, contentLines [
 			g.QueryOffset = newYamlDuration(e.val, offsetLine, offsetColumn, contentLines, 1)
 		case "labels":
 			g.Labels = newYamlMap(e.key, e.val, offsetLine, offsetColumn, contentLines)
+			if perr, ok := p.validateLabelNames(g.Labels); !ok {
+				g.Error = perr
+			}
 		case "rules":
 			if e.val.Kind == yaml.SequenceNode {
 				rules = e
@@ -203,6 +208,18 @@ func tryParseGroup(node *yaml.Node, offsetLine, offsetColumn int, contentLines [
 		}
 	}
 	return g, rules, g.Name.Value != "" && rules.key != nil
+}
+
+func (p Parser) validateLabelNames(labels *YamlMap) (ParseError, bool) {
+	for _, lab := range labels.Items {
+		if !p.opts.Names.IsValidLabelName(lab.Key.Value) || lab.Key.Value == model.MetricNameLabel {
+			return ParseError{
+				Line: lab.Key.Pos.Lines().First,
+				Err:  fmt.Errorf("invalid label name: %s", lab.Key.Value),
+			}, false
+		}
+	}
+	return ParseError{}, true
 }
 
 func (p Parser) parseRule(node *yaml.Node, offsetLine, offsetColumn int, contentLines []string) (rule Rule, _ bool) {
@@ -214,6 +231,7 @@ func (p Parser) parseRule(node *yaml.Node, offsetLine, offsetColumn int, content
 	var forPart *YamlDuration
 	var keepFiringForPart *YamlDuration
 	var annotationsPart *YamlMap
+	var metadataPart *YamlMap
 
 	var recordNode *yaml.Node
 	var alertNode *yaml.Node
@@ -222,9 +240,11 @@ func (p Parser) parseRule(node *yaml.Node, offsetLine, offsetColumn int, content
 	var keepFiringForNode *yaml.Node
 	var labelsNode *yaml.Node
 	var annotationsNode *yaml.Node
+	var metadataNode *yaml.Node
 
 	labelsNodes := []yamlMap{}
 	annotationsNodes := []yamlMap{}
+	metadataNodes := []yamlMap{}
 
 	var key *yaml.Node
 	unknownKeys := []*yaml.Node{}
@@ -311,6 +331,14 @@ func (p Parser) parseRule(node *yaml.Node, offsetLine, offsetColumn int, content
 				annotationsNodes = mappingNodes(part)
 				annotationsPart = newYamlMap(key, part, offsetLine, offsetColumn, contentLines)
 				lines.Last = max(lines.Last, annotationsPart.Lines().Last)
+			case metadataKey:
+				if metadataPart != nil {
+					return duplicatedKeyError(lines, part.Line+offsetLine, metadataKey)
+				}
+				metadataNode = part
+				metadataNodes = mappingNodes(part)
+				metadataPart = newYamlMap(key, part, offsetLine, offsetColumn, contentLines)
+				lines.Last = max(lines.Last, metadataPart.Lines().Last)
 			default:
 				unknownKeys = append(unknownKeys, key)
 			}
@@ -367,6 +395,16 @@ func (p Parser) parseRule(node *yaml.Node, offsetLine, offsetColumn int, content
 		}
 		return rule, false
 	}
+	if alertPart != nil && metadataPart != nil {
+		rule = Rule{
+			Lines: lines,
+			Error: ParseError{
+				Line: metadataPart.Lines().First,
+				Err:  fmt.Errorf("invalid field '%s' in alerting rule", metadataKey),
+			},
+		}
+		return rule, false
+	}
 	for _, entry := range []struct {
 		part *yaml.Node
 		key  string
@@ -390,6 +428,10 @@ func (p Parser) parseRule(node *yaml.Node, offsetLine, offsetColumn int, content
 		return invalidValueError(lines, annotationsNode.Line+offsetLine, annotationsKey, describeTag(mapTag), describeTag(annotationsNode.ShortTag()))
 	}
 
+	if recordPart != nil && exprPart != nil && metadataNode != nil && !isTag(metadataNode.ShortTag(), mapTag) {
+		return invalidValueError(lines, metadataNode.Line+offsetLine, metadataKey, describeTag(mapTag), describeTag(metadataNode.ShortTag()))
+	}
+
 	if ok, perr, plines := validateStringMap(labelsKey, labelsNodes, offsetLine, lines); !ok {
 		return Rule{
 			Lines: plines,
@@ -402,6 +444,22 @@ func (p Parser) parseRule(node *yaml.Node, offsetLine, offsetColumn int, content
 			Lines: plines,
 			Error: perr,
 		}, false
+	}
+
+	if ok, perr, plines := validateStringMap(metadataKey, metadataNodes, offsetLine, lines); !ok {
+		return Rule{
+			Lines: plines,
+			Error: perr,
+		}, false
+	}
+
+	if metadataPart != nil {
+		if perr, ok := validateRuleMetadata(metadataPart); !ok {
+			return Rule{
+				Lines: lines,
+				Error: perr,
+			}, false
+		}
 	}
 
 	if r, ok := ensureRequiredKeys(lines, recordKey, recordPart, exprPart); !ok {
@@ -436,20 +494,15 @@ func (p Parser) parseRule(node *yaml.Node, offsetLine, offsetColumn int, content
 	}
 
 	if (recordPart != nil || alertPart != nil) && labelsPart != nil {
-		for _, lab := range labelsPart.Items {
-			if !p.opts.Names.IsValidLabelName(lab.Key.Value) || lab.Key.Value == model.MetricNameLabel {
-				return Rule{
-					Lines: lines,
-					Error: ParseError{
-						Line: lab.Key.Pos.Lines().First,
-						Err:  fmt.Errorf("invalid label name: %s", lab.Key.Value),
-					},
-				}, false
-			}
-			// We don't validate labe values because they would only fail on invalid UTF-8.
-			// But YAML parsing already validates UTF-8 for us and we would get an error
-			// if we tried to parse file with invalid content.
+		if perr, ok := p.validateLabelNames(labelsPart); !ok {
+			return Rule{
+				Lines: lines,
+				Error: perr,
+			}, false
 		}
+		// We don't validate label values because they would only fail on invalid UTF-8.
+		// But YAML parsing already validates UTF-8 for us and we would get an error
+		// if we tried to parse file with invalid content.
 	}
 
 	if alertPart != nil && annotationsPart != nil {
@@ -470,11 +523,13 @@ func (p Parser) parseRule(node *yaml.Node, offsetLine, offsetColumn int, content
 		rule = Rule{
 			Lines: lines,
 			RecordingRule: &RecordingRule{
-				Record: *recordPart,
-				Expr:   *exprPart,
-				Labels: labelsPart,
+				Record:   *recordPart,
+				Expr:     *exprPart,
+				Labels:   labelsPart,
+				Metadata: metadataPart,
 			},
-			Comments: ruleComments,
+			Comments:      ruleComments,
+			NeedsFeatures: metadataFeatures(metadataPart),
 		}
 		return rule, false
 	}
@@ -675,6 +730,60 @@ func tryDecodingYamlError(err error) ParseError {
 		)
 	}
 	return pe
+}
+
+func validateRuleMetadata(metadata *YamlMap) (ParseError, bool) {
+	for _, item := range metadata.Items {
+		switch item.Key.Value {
+		case "help", "unit":
+		case "type":
+			switch model.MetricType(item.Value.Value) {
+			case "",
+				model.MetricTypeCounter,
+				model.MetricTypeGauge,
+				model.MetricTypeHistogram,
+				model.MetricTypeGaugeHistogram,
+				model.MetricTypeSummary,
+				model.MetricTypeInfo,
+				model.MetricTypeStateset,
+				model.MetricTypeUnknown:
+			default:
+				return ParseError{
+					Line: item.Value.Pos.Lines().First,
+					Err:  fmt.Errorf("invalid metric type %q in recording rule", item.Value.Value),
+				}, false
+			}
+		default:
+			return ParseError{
+				Line: item.Key.Pos.Lines().First,
+				Err:  fmt.Errorf("invalid metadata key %s", item.Key.Value),
+			}, false
+		}
+	}
+	return ParseError{}, true
+}
+
+func metadataFeatures(metadata *YamlMap) (features []RuleFeature) {
+	if metadata == nil {
+		return nil
+	}
+	if len(metadata.Items) == 0 {
+		return []RuleFeature{{
+			Name: source.RuleMetadataFeature,
+			Pos:  metadata.Key.Pos,
+		}}
+	}
+	for _, item := range metadata.Items {
+		name := source.RuleMetadataFeature
+		if item.Key.Value == "help" {
+			name = source.RuleMetadataHelpFeature
+		}
+		features = append(features, RuleFeature{
+			Name: name,
+			Pos:  item.Key.Pos,
+		})
+	}
+	return features
 }
 
 // markDiagnostic points at a single character in the file.

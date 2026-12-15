@@ -33,6 +33,8 @@ Currently detected features:
 - `promql-binop-fill-modifiers` - required when using `fill()`, `fill_left()`, or `fill_right()` binary operator modifiers.
 - `promql-unquoted-utf8-names` - required when using unquoted metric or label names
   with Unicode letters or dots, like `http.server.request.duration{service.name="api"}`.
+- `metadata-wal-records` - required when using `metadata` (`help`, `type`, or `unit`) on recording rules.
+- `type-and-unit-labels` - required when using `type` or `unit` in recording rule `metadata` without `metadata-wal-records`.
 
 Features that became stable and no longer require a feature flag:
 

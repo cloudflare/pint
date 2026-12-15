@@ -309,9 +309,10 @@ func TestFeaturesCheck(t *testing.T) {
 				t.Helper()
 				f := source.NewFeatures()
 				f.Register("mad_over_time", source.FeatureVersion{
-					Flag:          source.FeatureExperimentalFunctions,
+					Flags:         []string{source.FeatureExperimentalFunctions},
 					MinVersion:    source.PrometheusVersion{Major: 2, Minor: 49, Patch: 0},
 					StableVersion: source.PrometheusVersion{Major: 4, Minor: 0, Patch: 0},
+					IsFatal:       true,
 				})
 				source.SetFeatures(f)
 				t.Cleanup(source.ResetFeatures)
@@ -339,9 +340,10 @@ func TestFeaturesCheck(t *testing.T) {
 				t.Helper()
 				f := source.NewFeatures()
 				f.Register("mad_over_time", source.FeatureVersion{
-					Flag:          source.FeatureExperimentalFunctions,
+					Flags:         []string{source.FeatureExperimentalFunctions},
 					MinVersion:    source.PrometheusVersion{Major: 2, Minor: 49, Patch: 0},
 					StableVersion: source.PrometheusVersion{Major: 4, Minor: 0, Patch: 0},
+					IsFatal:       true,
 				})
 				source.SetFeatures(f)
 				t.Cleanup(source.ResetFeatures)
@@ -1283,6 +1285,125 @@ func TestFeaturesCheck(t *testing.T) {
 		{
 			description: "colon matching label needs no feature flag on 3.17.0",
 			content:     "- record: foo\n  expr: bar * on(a:b) baz\n",
+			checker:     newFeaturesCheck,
+			prometheus:  newSimpleProm,
+		},
+		// Verifies that recording rule metadata on Prometheus < 3.17.0 reports a bug.
+		{
+			description: "recording rule metadata version too old",
+			content:     "- record: foo\n  expr: up\n  metadata:\n    type: gauge\n    unit: seconds\n    help: Up status\n",
+			checker:     newFeaturesCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireFlagsPath},
+					resp:  flagsResponse{flags: map[string]string{}},
+				},
+				{
+					conds: []requestCondition{requireBuildInfoPath},
+					resp:  buildInfoResponse{version: "3.16.0"},
+				},
+			},
+		},
+		// Verifies that recording rule metadata without flags on 3.17.0 reports a warning.
+		{
+			description: "recording rule metadata missing feature flags",
+			content:     "- record: foo\n  expr: up\n  metadata:\n    type: gauge\n    unit: seconds\n    help: Up status\n",
+			checker:     newFeaturesCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireFlagsPath},
+					resp:  flagsResponse{flags: map[string]string{}},
+				},
+				{
+					conds: []requestCondition{requireBuildInfoPath},
+					resp:  buildInfoResponse{version: "3.17.0"},
+				},
+			},
+		},
+		// Verifies that recording rule metadata with metadata-wal-records enabled produces no problem.
+		{
+			description: "recording rule metadata with metadata-wal-records enabled",
+			content:     "- record: foo\n  expr: up\n  metadata:\n    type: gauge\n    unit: seconds\n    help: Up status\n",
+			checker:     newFeaturesCheck,
+			prometheus:  newSimpleProm,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireFlagsPath},
+					resp: flagsResponse{flags: map[string]string{
+						"enable-feature": "metadata-wal-records",
+					}},
+				},
+				{
+					conds: []requestCondition{requireBuildInfoPath},
+					resp:  buildInfoResponse{version: "3.17.0"},
+				},
+			},
+		},
+		// Verifies that recording rule metadata without help works with type-and-unit-labels enabled.
+		{
+			description: "recording rule metadata without help and type-and-unit-labels enabled",
+			content:     "- record: foo\n  expr: up\n  metadata:\n    type: gauge\n    unit: seconds\n",
+			checker:     newFeaturesCheck,
+			prometheus:  newSimpleProm,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireFlagsPath},
+					resp: flagsResponse{flags: map[string]string{
+						"enable-feature": "type-and-unit-labels",
+					}},
+				},
+				{
+					conds: []requestCondition{requireBuildInfoPath},
+					resp:  buildInfoResponse{version: "3.17.0"},
+				},
+			},
+		},
+		// Verifies that recording rule metadata.help warns when only type-and-unit-labels is enabled.
+		{
+			description: "recording rule metadata help with only type-and-unit-labels enabled",
+			content:     "- record: foo\n  expr: up\n  metadata:\n    type: gauge\n    help: Up status\n",
+			checker:     newFeaturesCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireFlagsPath},
+					resp: flagsResponse{flags: map[string]string{
+						"enable-feature": "type-and-unit-labels",
+					}},
+				},
+				{
+					conds: []requestCondition{requireBuildInfoPath},
+					resp:  buildInfoResponse{version: "3.17.0"},
+				},
+			},
+		},
+		// Verifies that empty recording rule metadata still reports missing feature flags.
+		{
+			description: "recording rule empty metadata missing feature flags",
+			content:     "- record: foo\n  expr: up\n  metadata: {}\n",
+			checker:     newFeaturesCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireFlagsPath},
+					resp:  flagsResponse{flags: map[string]string{}},
+				},
+				{
+					conds: []requestCondition{requireBuildInfoPath},
+					resp:  buildInfoResponse{version: "3.17.0"},
+				},
+			},
+		},
+		// Bitwise operators need no feature flag.
+		{
+			description: "bitwise operators need no feature flag",
+			content:     "- record: foo\n  expr: foo bitand bar bitor baz bitxor 1\n",
 			checker:     newFeaturesCheck,
 			prometheus:  newSimpleProm,
 		},

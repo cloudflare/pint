@@ -259,6 +259,35 @@ func TestRuleDuplicateCheck(t *testing.T) {
 `),
 		},
 		{
+			description: "alerting rules differing only in reserved schema labels are duplicates",
+			content:     "- alert: foo\n  expr: up == 0\n  labels:\n    cluster: prod\n    __type__: counter\n",
+			checker: func(prom *promapi.FailoverGroup) checks.RuleChecker {
+				return checks.NewRuleDuplicateCheck(prom)
+			},
+			prometheus: newSimpleProm,
+			problems:   true,
+			entries: mustParseContent(`
+- alert: foo
+  expr: up == 0
+  labels:
+    cluster: prod
+    __unit__: seconds
+`),
+		},
+		{
+			description: "recording rules differing only in reserved schema labels are duplicates",
+			content:     "- record: foo\n  expr: up == 0\n  labels:\n    __type__: gauge\n",
+			checker: func(prom *promapi.FailoverGroup) checks.RuleChecker {
+				return checks.NewRuleDuplicateCheck(prom)
+			},
+			prometheus: newSimpleProm,
+			problems:   true,
+			entries: mustParseContent(`
+- record: foo
+  expr: up == 0
+`),
+		},
+		{
 			description: "alerting rules with different labels",
 			content:     "- alert: foo\n  expr: up == 0\n  labels:\n    cluster: dev\n",
 			checker: func(prom *promapi.FailoverGroup) checks.RuleChecker {

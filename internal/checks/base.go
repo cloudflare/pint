@@ -24,6 +24,7 @@ var (
 		AlertForCheckName,
 		TemplateCheckName,
 		LabelsConflictCheckName,
+		LabelsReservedCheckName,
 		AggregationCheckName,
 		CounterCheckName,
 		FeaturesCheckName,
