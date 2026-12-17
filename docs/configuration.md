@@ -601,6 +601,7 @@ checks {
 
 Some checks also accept global check-specific settings using `check "$name" { ... }` blocks:
 
+- `check "alerts/for" { ... }` - see [alerts/for](checks/alerts/for.md#configuration)
 - `check "promql/series" { ... }` - see [promql/series](checks/promql/series.md#configuration)
 - `check "promql/regexp" { ... }` - see [promql/regexp](checks/promql/regexp.md#configuration)
 - `check "rule/dependency" { ... }` - see [rule/dependency](checks/rule/dependency.md#configuration)

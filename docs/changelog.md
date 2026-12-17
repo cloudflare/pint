@@ -14,6 +14,8 @@
 - `promql/features` now checks recording rule `metadata` version and feature flag
   requirements (`metadata-wal-records` and `type-and-unit-labels`).
 - Added JSON logging support via the `--log-format` flag - [#1107](https://github.com/cloudflare/pint/issues/1107).
+- [alerts/for](checks/alerts/for.md) check now supports `redundant` option to disable
+  reports for default zero `for` and `keep_firing_for` values - [#1956](https://github.com/cloudflare/pint/issues/1956).
 
 ### Changed
 

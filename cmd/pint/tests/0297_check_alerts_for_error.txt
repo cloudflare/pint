@@ -1,0 +1,11 @@
+! exec pint --no-color config
+! stdout .
+cmp stderr stderr.txt
+
+-- stderr.txt --
+level=INFO msg="Loading configuration file" path=.pint.hcl
+level=ERROR msg="Execution completed with error(s)" err="failed to load config file \".pint.hcl\": .pint.hcl:2,3-10: Unsupported argument; An argument named \"unknown\" is not expected here."
+-- .pint.hcl --
+check "alerts/for" {
+  unknown = false
+}

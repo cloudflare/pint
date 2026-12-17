@@ -32,6 +32,8 @@ func (c Check) Decode() (s CheckSettings, err error) {
 		s = &checks.PromqlRegexpSettings{}
 	case checks.RuleDependencyCheckName:
 		s = &checks.RuleDependencySettings{}
+	case checks.AlertForCheckName:
+		s = &checks.AlertsForSettings{}
 	default:
 		return nil, fmt.Errorf("unknown check %q", c.Name)
 	}
