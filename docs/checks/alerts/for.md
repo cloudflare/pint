@@ -11,7 +11,26 @@ value or if it passes default value that can be removed to simplify rule.
 
 ## Configuration
 
-This check doesn't have any configuration options.
+This check supports setting an extra configuration option to fine tune its behaviour.
+
+Syntax:
+
+```js
+check "alerts/for" {
+  redundant = true|false
+}
+```
+
+- `redundant` - enable or disable reports about redundant `for` and `keep_firing_for`
+  fields set to their default zero value. This is enabled by default.
+
+Example:
+
+```js
+check "alerts/for" {
+  redundant = false
+}
+```
 
 ## How to enable it
 

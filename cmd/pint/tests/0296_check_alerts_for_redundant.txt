@@ -1,0 +1,32 @@
+! exec pint --no-color lint --min-severity=info rules
+! stdout .
+cmp stderr stderr.txt
+
+-- stderr.txt --
+level=INFO msg="Loading configuration file" path=.pint.hcl
+level=INFO msg="Finding all rules to check" paths=["rules"]
+level=INFO msg="Checking Prometheus rules" entries=3 workers=10 online=true
+Bug: invalid duration (alerts/for)
+  ---> rules/alerts.yml:12 -> `InvalidFor`
+12 |     for: abc
+              ^^^ not a valid duration string: "abc"
+
+level=INFO msg="Problems found" Bug=1
+level=ERROR msg="Execution completed with error(s)" err="found 1 problem(s) with severity Bug or higher"
+-- rules/alerts.yml --
+groups:
+- name: test
+  rules:
+  - alert: DefaultFor
+    expr: up == 0
+    for: 0m
+  - alert: DefaultKeepFiringFor
+    expr: up == 0
+    keep_firing_for: 0m
+  - alert: InvalidFor
+    expr: up == 0
+    for: abc
+-- .pint.hcl --
+check "alerts/for" {
+  redundant = false
+}

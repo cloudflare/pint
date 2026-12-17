@@ -1,6 +1,7 @@
 package checks_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/cloudflare/pint/internal/checks"
@@ -47,6 +48,59 @@ func TestAlertsForCheck(t *testing.T) {
 			problems:    true,
 		},
 		{
+			description: "default for value / redundant enabled",
+			content:     "- alert: foo\n  expr: foo\n  for: 0h\n",
+			checker:     newAlertsForCheck,
+			ctx: func(ctx context.Context, _ string) context.Context {
+				yes := true
+				s := checks.AlertsForSettings{
+					Redundant: &yes,
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.AlertForCheckName), &s)
+			},
+			prometheus: noProm,
+			problems:   true,
+		},
+		{
+			description: "default for value / redundant disabled",
+			content:     "- alert: foo\n  expr: foo\n  for: 0h\n",
+			checker:     newAlertsForCheck,
+			ctx: func(ctx context.Context, _ string) context.Context {
+				no := false
+				s := checks.AlertsForSettings{
+					Redundant: &no,
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.AlertForCheckName), &s)
+			},
+			prometheus: noProm,
+		},
+		{
+			description: "invalid for value / redundant disabled",
+			content:     "- alert: foo\n  expr: foo\n  for: abc\n",
+			checker:     newAlertsForCheck,
+			ctx: func(ctx context.Context, _ string) context.Context {
+				no := false
+				s := checks.AlertsForSettings{
+					Redundant: &no,
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.AlertForCheckName), &s)
+			},
+			prometheus: noProm,
+			problems:   true,
+		},
+		{
 			description: "invalid keep_firing_for value",
 			content:     "- alert: foo\n  expr: foo\n  keep_firing_for: abc\n",
 			checker:     newAlertsForCheck,
@@ -66,6 +120,59 @@ func TestAlertsForCheck(t *testing.T) {
 			checker:     newAlertsForCheck,
 			prometheus:  noProm,
 			problems:    true,
+		},
+		{
+			description: "default keep_firing_for value / redundant enabled",
+			content:     "- alert: foo\n  expr: foo\n  keep_firing_for: 0h\n",
+			checker:     newAlertsForCheck,
+			ctx: func(ctx context.Context, _ string) context.Context {
+				yes := true
+				s := checks.AlertsForSettings{
+					Redundant: &yes,
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.AlertForCheckName), &s)
+			},
+			prometheus: noProm,
+			problems:   true,
+		},
+		{
+			description: "default keep_firing_for value / redundant disabled",
+			content:     "- alert: foo\n  expr: foo\n  keep_firing_for: 0h\n",
+			checker:     newAlertsForCheck,
+			ctx: func(ctx context.Context, _ string) context.Context {
+				no := false
+				s := checks.AlertsForSettings{
+					Redundant: &no,
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.AlertForCheckName), &s)
+			},
+			prometheus: noProm,
+		},
+		{
+			description: "invalid keep_firing_for value / redundant disabled",
+			content:     "- alert: foo\n  expr: foo\n  keep_firing_for: -5m\n",
+			checker:     newAlertsForCheck,
+			ctx: func(ctx context.Context, _ string) context.Context {
+				no := false
+				s := checks.AlertsForSettings{
+					Redundant: &no,
+				}
+				if err := s.Validate(); err != nil {
+					t.Error(err)
+					t.FailNow()
+				}
+				return context.WithValue(ctx, checks.SettingsKey(checks.AlertForCheckName), &s)
+			},
+			prometheus: noProm,
+			problems:   true,
 		},
 		{
 			description: "valid for value",
