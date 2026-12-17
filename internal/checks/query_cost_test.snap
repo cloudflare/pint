@@ -409,7 +409,7 @@
     reporter: query/cost
     summary: query could use a recording rule
     details: |
-      There is a recording rule that already stores the result of this query, use it here to speed up this query.
+      There is a recording rule that already stores the result of this query:
 
       ```yaml
       - record: colo:foo
@@ -468,7 +468,7 @@
     reporter: query/cost
     summary: query could use a recording rule
     details: |
-      There is a recording rule that already stores the result of this query, use it here to speed up this query.
+      There is a recording rule that already stores the result of this query:
 
       ```yaml
       - record: instance_job:fl2_hmd_request_phase_latency_count:rate5m
@@ -517,7 +517,7 @@
     reporter: query/cost
     summary: query could use a recording rule
     details: |
-      There is a recording rule that stores result of a query that might work the same, you can try to use it here to speed up this query.
+      There is a recording rule that stores result of a query that might work the same:
 
       ```yaml
       - record: foo:rate5m
@@ -560,7 +560,7 @@
     reporter: query/cost
     summary: query could use a recording rule
     details: |
-      There is a recording rule that stores result of a query that might work the same, you can try to use it here to speed up this query.
+      There is a recording rule that stores result of a query that might work the same:
 
       ```yaml
       - record: foo:rate5m
@@ -637,7 +637,7 @@
     reporter: query/cost
     summary: query could use a recording rule
     details: |
-      There is a recording rule that stores result of a query that might work the same, you can try to use it here to speed up this query.
+      There is a recording rule that stores result of a query that might work the same:
 
       ```yaml
       - record: foo:rate5m
@@ -679,7 +679,7 @@
     reporter: query/cost
     summary: query could use a recording rule
     details: |
-      There is a recording rule that stores result of a query that might work the same, you can try to use it here to speed up this query.
+      There is a recording rule that stores result of a query that might work the same:
 
       ```yaml
       - record: foo:rate5m
@@ -742,7 +742,7 @@
     reporter: query/cost
     summary: query could use a recording rule
     details: |
-      There is a recording rule that stores result of a query that might work the same, you can try to use it here to speed up this query.
+      There is a recording rule that stores result of a query that might work the same:
 
       ```yaml
       - record: colo:node_cpu:rate2m
@@ -794,7 +794,7 @@
     reporter: query/cost
     summary: query could use a recording rule
     details: |
-      There is a recording rule that already stores the result of this query, use it here to speed up this query.
+      There is a recording rule that already stores the result of this query:
 
       ```yaml
       - record: foo:rate5m

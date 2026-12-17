@@ -261,8 +261,8 @@ func (c VectorMatchingCheck) checkNode(ctx context.Context, rule parser.Rule, ex
 			if n.VectorMatching.Card == promParser.CardOneToMany {
 				rhsDiag = diags.Diagnostic{
 					Message: fmt.Sprintf(
-						"The right hand side of the query on %s returns labels: `%s`, which don't match the left hand side labels: `%s`. This query will never return any results.",
-						promText(c.prom.Name(), qr.URI), r, l,
+						"The right hand side of the query on %s returns labels: `%s`, which don't match the left hand side. This query will never return any results.",
+						promText(c.prom.Name(), qr.URI), r,
 					),
 					Pos:         expr.Value.Pos,
 					Expr:        expr.Query().Expr,
@@ -284,8 +284,8 @@ func (c VectorMatchingCheck) checkNode(ctx context.Context, rule parser.Rule, ex
 			} else {
 				lhsDiag = diags.Diagnostic{
 					Message: fmt.Sprintf(
-						"The left hand side of the query on %s returns labels: `%s`, which don't match the right hand side labels: `%s`. This query will never return any results.",
-						promText(c.prom.Name(), qr.URI), l, r,
+						"The left hand side of the query on %s returns labels: `%s`, which don't match the right hand side. This query will never return any results.",
+						promText(c.prom.Name(), qr.URI), l,
 					),
 					Pos:         expr.Value.Pos,
 					Expr:        expr.Query().Expr,

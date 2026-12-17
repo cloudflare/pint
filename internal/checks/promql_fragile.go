@@ -20,8 +20,7 @@ const (
 If two alerts have the same name but the rest of labels isn't 100% identical then they are two different alerts.
 If the same alert query returns results that over time have different labels on them then previous alert instances will resolve and new alerts will be fired.
 This can happen when using one of the aggregation operation like topk or bottomk as they can return a different time series each time they are evaluated.`
-	FragileCheckPartialData = `This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
-When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
+	FragileCheckPartialData = `When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
 Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
 If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
 The easiest way to avoid such issues is to add ` + "`for: 2m` to your alerting rule."

@@ -297,9 +297,9 @@ func (c CostCheck) suggestRecordingRules(
 							continue
 						}
 						if exact {
-							details.WriteString("There is a recording rule that already stores the result of this query, use it here to speed up this query.")
+							details.WriteString("There is a recording rule that already stores the result of this query:")
 						} else {
-							details.WriteString("There is a recording rule that stores result of a query that might work the same, you can try to use it here to speed up this query.")
+							details.WriteString("There is a recording rule that stores result of a query that might work the same:")
 						}
 
 						details.WriteString("\n\n")

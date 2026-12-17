@@ -11,8 +11,8 @@
         labels: `[dev, instance, job]`.
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                 The left hand side of the query on `prom` Prometheus server at https://simple.example.com
-                returns labels: `[instance, job]`, which don't match the right hand side labels: `[dev,
-                instance, job]`. This query will never return any results.
+                returns labels: `[instance, job]`, which don't match the right hand side. This query will
+                never return any results.
   problem:
     reporter: promql/vector_matching
     summary: impossible binary operation
@@ -22,8 +22,8 @@
       [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
-        returns labels: `[instance, job]`, which don''t match the right hand side
-        labels: `[dev, instance, job]`. This query will never return any results.'
+        returns labels: `[instance, job]`, which don''t match the right hand side.
+        This query will never return any results.'
       firstcolumn: 1
       lastcolumn: 44
       kind: 0
@@ -167,8 +167,8 @@
                                                                      ^^^
          The right hand side of the query on `prom` Prometheus server at
          https://simple.example.com returns labels: `[dev, instance,
-         job]`, which don't match the left hand side labels: `[instance,
-         job]`. This query will never return any results.
+         job]`, which don't match the left hand side. This query will
+         never return any results.
                 ^^^^^^^^^^^^^^^^^
                 The left hand side of the query on `prom` Prometheus server at https://simple.example.com
                 returns labels: `[instance, job]`.
@@ -186,8 +186,8 @@
       lastcolumn: 17
       kind: 1
     - message: 'The right hand side of the query on `prom` Prometheus server at https://simple.example.com
-        returns labels: `[dev, instance, job]`, which don''t match the left hand side
-        labels: `[instance, job]`. This query will never return any results.'
+        returns labels: `[dev, instance, job]`, which don''t match the left hand side.
+        This query will never return any results.'
       firstcolumn: 54
       lastcolumn: 56
       kind: 0
@@ -231,8 +231,8 @@
                                     https://simple.example.com returns labels: `[app_name]`.
                 ^^^
                 The left hand side of the query on `prom` Prometheus server at https://simple.example.com
-                returns labels: `[instance, job]`, which don't match the right hand side labels:
-                `[app_name]`. This query will never return any results.
+                returns labels: `[instance, job]`, which don't match the right hand side. This query will
+                never return any results.
   problem:
     reporter: promql/vector_matching
     summary: impossible binary operation
@@ -242,8 +242,8 @@
       [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
-        returns labels: `[instance, job]`, which don''t match the right hand side
-        labels: `[app_name]`. This query will never return any results.'
+        returns labels: `[instance, job]`, which don''t match the right hand side.
+        This query will never return any results.'
       firstcolumn: 1
       lastcolumn: 3
       kind: 0
@@ -287,8 +287,8 @@
                        https://simple.example.com returns labels: `[instance, job]`.
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                 The left hand side of the query on `prom` Prometheus server at https://simple.example.com
-                returns labels: `[instance, job, notfound]`, which don't match the right hand side labels:
-                `[instance, job]`. This query will never return any results.
+                returns labels: `[instance, job, notfound]`, which don't match the right hand side. This
+                query will never return any results.
   problem:
     reporter: promql/vector_matching
     summary: impossible binary operation
@@ -299,7 +299,7 @@
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
         returns labels: `[instance, job, notfound]`, which don''t match the right
-        hand side labels: `[instance, job]`. This query will never return any results.'
+        hand side. This query will never return any results.'
       firstcolumn: 1
       lastcolumn: 64
       kind: 0
@@ -407,8 +407,8 @@
                                     https://simple.example.com returns labels: `[instance, job]`.
                 ^^^^^^^^^^^^^^^^^
                 The left hand side of the query on `prom` Prometheus server at https://simple.example.com
-                returns labels: `[instance, job, notfound]`, which don't match the right hand side labels:
-                `[instance, job]`. This query will never return any results.
+                returns labels: `[instance, job, notfound]`, which don't match the right hand side. This
+                query will never return any results.
   problem:
     reporter: promql/vector_matching
     summary: impossible binary operation
@@ -419,7 +419,7 @@
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
         returns labels: `[instance, job, notfound]`, which don''t match the right
-        hand side labels: `[instance, job]`. This query will never return any results.'
+        hand side. This query will never return any results.'
       firstcolumn: 1
       lastcolumn: 17
       kind: 0
@@ -622,8 +622,8 @@
         job]`.
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                 The left hand side of the query on `prom` Prometheus server at https://simple.example.com
-                returns labels: `[instance, job, notfound]`, which don't match the right hand side labels:
-                `[instance, job]`. This query will never return any results.
+                returns labels: `[instance, job, notfound]`, which don't match the right hand side. This
+                query will never return any results.
   problem:
     reporter: promql/vector_matching
     summary: impossible binary operation
@@ -634,7 +634,7 @@
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
         returns labels: `[instance, job, notfound]`, which don''t match the right
-        hand side labels: `[instance, job]`. This query will never return any results.'
+        hand side. This query will never return any results.'
       firstcolumn: 1
       lastcolumn: 46
       kind: 0
@@ -663,8 +663,8 @@
                                      https://simple.example.com returns labels: `[instance, job]`.
                 ^^^^^^^^^^^^^^^^^^
                 The left hand side of the query on `prom` Prometheus server at https://simple.example.com
-                returns labels: `[instance, job, notfound]`, which don't match the right hand side labels:
-                `[instance, job]`. This query will never return any results.
+                returns labels: `[instance, job, notfound]`, which don't match the right hand side. This
+                query will never return any results.
   problem:
     reporter: promql/vector_matching
     summary: impossible binary operation
@@ -675,7 +675,7 @@
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
         returns labels: `[instance, job, notfound]`, which don''t match the right
-        hand side labels: `[instance, job]`. This query will never return any results.'
+        hand side. This query will never return any results.'
       firstcolumn: 1
       lastcolumn: 18
       kind: 0
