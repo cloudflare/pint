@@ -68,23 +68,27 @@
   output: |
     2 |   expr: deriv(foo[1m])
                 ^^^^^^^^^^^^^^
-                Duration for `deriv()` must be at least 2 x scrape_interval, `prom` Prometheus server at
-                https://simple.example.com is using `1m` scrape_interval.
+                Duration `1m` for `deriv()` must be at least 2x the sample interval. `prom` Prometheus
+                server at https://simple.example.com has a global `scrape_interval` of `1m`, and the
+                observed sample interval for `foo` is ~`1m`.
   problem:
     reporter: promql/rate
     summary: duration too small
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: Duration for `deriv()` must be at least 2 x scrape_interval, `prom`
-        Prometheus server at https://simple.example.com is using `1m` scrape_interval.
+    - message: Duration `1m` for `deriv()` must be at least 2x the sample interval.
+        `prom` Prometheus server at https://simple.example.com has a global `scrape_interval`
+        of `1m`, and the observed sample interval for `foo` is ~`1m`.
       firstcolumn: 1
       lastcolumn: 14
       kind: 0
@@ -124,23 +128,26 @@
   output: |
     2 |   expr: increase(foo[5m])
                 ^^^^^^^^^^^^^^^^^
-                `increase()` should only be used with counters but `foo` is a gauge according to metrics
-                metadata from `prom` Prometheus server at https://simple.example.com.
+                `increase()` requires a counter, histogram, or summary, but `foo` is a gauge according to
+                metrics metadata from `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/rate
     summary: counter based function called on a non-counter
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: '`increase()` should only be used with counters but `foo` is a gauge
-        according to metrics metadata from `prom` Prometheus server at https://simple.example.com.'
+    - message: '`increase()` requires a counter, histogram, or summary, but `foo`
+        is a gauge according to metrics metadata from `prom` Prometheus server at
+        https://simple.example.com.'
       firstcolumn: 1
       lastcolumn: 17
       kind: 0
@@ -160,23 +167,27 @@
   output: |
     2 |   expr: increase(foo[1m])
                 ^^^^^^^^^^^^^^^^^
-                Duration for `increase()` must be at least 2 x scrape_interval, `prom` Prometheus server at
-                https://simple.example.com is using `1m` scrape_interval.
+                Duration `1m` for `increase()` must be at least 2x the sample interval. `prom` Prometheus
+                server at https://simple.example.com has a global `scrape_interval` of `1m`, and the
+                observed sample interval for `foo` is ~`1m`.
   problem:
     reporter: promql/rate
     summary: duration too small
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: Duration for `increase()` must be at least 2 x scrape_interval, `prom`
-        Prometheus server at https://simple.example.com is using `1m` scrape_interval.
+    - message: Duration `1m` for `increase()` must be at least 2x the sample interval.
+        `prom` Prometheus server at https://simple.example.com has a global `scrape_interval`
+        of `1m`, and the observed sample interval for `foo` is ~`1m`.
       firstcolumn: 1
       lastcolumn: 17
       kind: 0
@@ -255,23 +266,27 @@
   output: |
     2 |   expr: irate(foo[1m])
                 ^^^^^^^^^^^^^^
-                Duration for `irate()` must be at least 2 x scrape_interval, `prom` Prometheus server at
-                https://simple.example.com is using `1m` scrape_interval.
+                Duration `1m` for `irate()` must be at least 2x the sample interval. `prom` Prometheus
+                server at https://simple.example.com has a global `scrape_interval` of `1m`, and the
+                observed sample interval for `foo` is ~`1m`.
   problem:
     reporter: promql/rate
     summary: duration too small
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: Duration for `irate()` must be at least 2 x scrape_interval, `prom`
-        Prometheus server at https://simple.example.com is using `1m` scrape_interval.
+    - message: Duration `1m` for `irate()` must be at least 2x the sample interval.
+        `prom` Prometheus server at https://simple.example.com has a global `scrape_interval`
+        of `1m`, and the observed sample interval for `foo` is ~`1m`.
       firstcolumn: 1
       lastcolumn: 14
       kind: 0
@@ -331,23 +346,27 @@
   output: |
     2 |   expr: rate(foo{job="xxx"}[1m])
                 ^^^^^^^^^^^^^^^^^^^^^^^^
-                Duration for `rate()` must be at least 2 x scrape_interval, `prom` Prometheus server at
-                https://simple.example.com is using `1m` scrape_interval.
+                Duration `1m` for `rate()` must be at least 2x the sample interval. `prom` Prometheus server
+                at https://simple.example.com has a global `scrape_interval` of `1m`, and the observed
+                sample interval for `foo{job="xxx"}` is ~`1m`.
   problem:
     reporter: promql/rate
     summary: duration too small
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: Duration for `rate()` must be at least 2 x scrape_interval, `prom`
-        Prometheus server at https://simple.example.com is using `1m` scrape_interval.
+    - message: Duration `1m` for `rate()` must be at least 2x the sample interval.
+        `prom` Prometheus server at https://simple.example.com has a global `scrape_interval`
+        of `1m`, and the observed sample interval for `foo{job="xxx"}` is ~`1m`.
       firstcolumn: 1
       lastcolumn: 24
       kind: 0
@@ -391,23 +410,27 @@
   output: |
     2 |   expr: rate(foo{job="xxx"}[1m])
                 ^^^^^^^^^^^^^^^^^^^^^^^^
-                Duration for `rate()` must be at least 2 x scrape_interval, `prom` Prometheus server at
-                https://simple.example.com is using `1m` scrape_interval.
+                Duration `1m` for `rate()` must be at least 2x the sample interval. `prom` Prometheus server
+                at https://simple.example.com has a global `scrape_interval` of `1m`, and the observed
+                sample interval for `foo{job="xxx"}` is ~`1m`.
   problem:
     reporter: promql/rate
     summary: duration too small
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: Duration for `rate()` must be at least 2 x scrape_interval, `prom`
-        Prometheus server at https://simple.example.com is using `1m` scrape_interval.
+    - message: Duration `1m` for `rate()` must be at least 2x the sample interval.
+        `prom` Prometheus server at https://simple.example.com has a global `scrape_interval`
+        of `1m`, and the observed sample interval for `foo{job="xxx"}` is ~`1m`.
       firstcolumn: 1
       lastcolumn: 24
       kind: 0
@@ -427,24 +450,28 @@
   output: |
     2 |   expr: sum(rate(foo[3m])) / sum(rate(bar[1m]))
                                          ^^^^^^^^^^^^^
-                                         Duration for `rate()` must be at least 2 x scrape_interval, `prom`
-                                         Prometheus server at https://simple.example.com is using `1m`
-                                         scrape_interval.
+                                         Duration `1m` for `rate()` must be at least 2x the sample interval.
+                                         `prom` Prometheus server at https://simple.example.com has a global
+                                         `scrape_interval` of `1m`, and the observed sample interval for
+                                         `bar` is ~`1m`.
   problem:
     reporter: promql/rate
     summary: duration too small
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: Duration for `rate()` must be at least 2 x scrape_interval, `prom`
-        Prometheus server at https://simple.example.com is using `1m` scrape_interval.
+    - message: Duration `1m` for `rate()` must be at least 2x the sample interval.
+        `prom` Prometheus server at https://simple.example.com has a global `scrape_interval`
+        of `1m`, and the observed sample interval for `bar` is ~`1m`.
       firstcolumn: 26
       lastcolumn: 38
       kind: 0
@@ -464,24 +491,26 @@
   output: |
     2 |   expr: rate(foo_c[2m]) / rate(bar_g[2m])
                                   ^^^^^^^^^^^^^^^
-                                  `rate()` should only be used with counters but `bar_g` is a gauge
+                                  `rate()` requires a counter, histogram, or summary, but `bar_g` is a gauge
                                   according to metrics metadata from `prom` Prometheus server at
                                   https://simple.example.com.
   problem:
     reporter: promql/rate
     summary: counter based function called on a non-counter
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: '`rate()` should only be used with counters but `bar_g` is a gauge
-        according to metrics metadata from `prom` Prometheus server at https://simple.example.com.'
+    - message: '`rate()` requires a counter, histogram, or summary, but `bar_g` is
+        a gauge according to metrics metadata from `prom` Prometheus server at https://simple.example.com.'
       firstcolumn: 19
       lastcolumn: 33
       kind: 0
@@ -501,23 +530,25 @@
   output: |
     2 |   expr: rate(foo[2m]) / rate(foo[2m]) / sum(rate(foo[2m]))
                 ^^^^^^^^^^^^^
-                `rate()` should only be used with counters but `foo` is a gauge according to metrics
-                metadata from `prom` Prometheus server at https://simple.example.com.
+                `rate()` requires a counter, histogram, or summary, but `foo` is a gauge according to
+                metrics metadata from `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/rate
     summary: counter based function called on a non-counter
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: '`rate()` should only be used with counters but `foo` is a gauge according
-        to metrics metadata from `prom` Prometheus server at https://simple.example.com.'
+    - message: '`rate()` requires a counter, histogram, or summary, but `foo` is a
+        gauge according to metrics metadata from `prom` Prometheus server at https://simple.example.com.'
       firstcolumn: 1
       lastcolumn: 13
       kind: 0
@@ -537,23 +568,27 @@
   output: |
     2 |   expr: rate(foo{job="xxx"}[1m])
                 ^^^^^^^^^^^^^^^^^^^^^^^^
-                Duration for `rate()` must be at least 2 x scrape_interval, `prom` Prometheus server at
-                https://simple.example.com is using `1m` scrape_interval.
+                Duration `1m` for `rate()` must be at least 2x the sample interval. `prom` Prometheus server
+                at https://simple.example.com has a global `scrape_interval` of `1m`, and the observed
+                sample interval for `foo{job="xxx"}` is ~`1m`.
   problem:
     reporter: promql/rate
     summary: duration too small
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: Duration for `rate()` must be at least 2 x scrape_interval, `prom`
-        Prometheus server at https://simple.example.com is using `1m` scrape_interval.
+    - message: Duration `1m` for `rate()` must be at least 2x the sample interval.
+        `prom` Prometheus server at https://simple.example.com has a global `scrape_interval`
+        of `1m`, and the observed sample interval for `foo{job="xxx"}` is ~`1m`.
       firstcolumn: 1
       lastcolumn: 24
       kind: 0
@@ -569,25 +604,66 @@
   output: |
     2 |   expr: rate(foo{job="xxx"}[1m])
                 ^^^^^^^^^^^^^^^^^^^^^^^^
-                `rate()` should only be used with counters but `foo` is a gauge according to metrics
-                metadata from `prom` Prometheus server at https://simple.example.com.
+                `rate()` requires a counter, histogram, or summary, but `foo` is a gauge according to
+                metrics metadata from `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/rate
     summary: counter based function called on a non-counter
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: '`rate()` should only be used with counters but `foo` is a gauge according
-        to metrics metadata from `prom` Prometheus server at https://simple.example.com.'
+    - message: '`rate()` requires a counter, histogram, or summary, but `foo` is a
+        gauge according to metrics metadata from `prom` Prometheus server at https://simple.example.com.'
       firstcolumn: 1
       lastcolumn: 24
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+
+---
+
+[TestRateCheck/rate(gaugehistogram) - 1]
+- description: rate(gaugehistogram)
+  content: |
+    - record: foo
+      expr: rate(foo[2m])
+  output: |
+    2 |   expr: rate(foo[2m])
+                ^^^^^^^^^^^^^
+                `rate()` requires a counter, histogram, or summary, but `foo` is a gaugehistogram according
+                to metrics metadata from `prom` Prometheus server at https://simple.example.com.
+  problem:
+    reporter: promql/rate
+    summary: counter based function called on a non-counter
+    details: |-
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
+
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
+
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
+    diagnostics:
+    - message: '`rate()` requires a counter, histogram, or summary, but `foo` is a
+        gaugehistogram according to metrics metadata from `prom` Prometheus server
+        at https://simple.example.com.'
+      firstcolumn: 1
+      lastcolumn: 13
       kind: 0
     lines:
       first: 2
@@ -602,6 +678,82 @@
 
 ---
 
+[TestRateCheck/rate(info) - 1]
+- description: rate(info)
+  content: |
+    - record: foo
+      expr: rate(foo[2m])
+  output: |
+    2 |   expr: rate(foo[2m])
+                ^^^^^^^^^^^^^
+                `rate()` requires a counter, histogram, or summary, but `foo` is a info according to metrics
+                metadata from `prom` Prometheus server at https://simple.example.com.
+  problem:
+    reporter: promql/rate
+    summary: counter based function called on a non-counter
+    details: |-
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
+
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
+
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
+    diagnostics:
+    - message: '`rate()` requires a counter, histogram, or summary, but `foo` is a
+        info according to metrics metadata from `prom` Prometheus server at https://simple.example.com.'
+      firstcolumn: 1
+      lastcolumn: 13
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+
+---
+
+[TestRateCheck/rate(stateset) - 1]
+- description: rate(stateset)
+  content: |
+    - record: foo
+      expr: rate(foo[2m])
+  output: |
+    2 |   expr: rate(foo[2m])
+                ^^^^^^^^^^^^^
+                `rate()` requires a counter, histogram, or summary, but `foo` is a stateset according to
+                metrics metadata from `prom` Prometheus server at https://simple.example.com.
+  problem:
+    reporter: promql/rate
+    summary: counter based function called on a non-counter
+    details: |-
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
+
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
+
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
+    diagnostics:
+    - message: '`rate()` requires a counter, histogram, or summary, but `foo` is a
+        stateset according to metrics metadata from `prom` Prometheus server at https://simple.example.com.'
+      firstcolumn: 1
+      lastcolumn: 13
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+
+---
+
 [TestRateCheck/rate(summary) - 1]
 []
 
@@ -609,6 +761,171 @@
 
 [TestRateCheck/rate(unknown) - 1]
 []
+
+---
+
+[TestRateCheck/rate_<_2x_global_scrape_interval_and_<_2x_actual_interval - 1]
+- description: rate < 2x global scrape_interval and < 2x actual interval
+  content: |
+    - record: foo
+      expr: rate(foo{job="fast"}[30s])
+  output: |
+    2 |   expr: rate(foo{job="fast"}[30s])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+                Duration `30s` for `rate()` must be at least 2x the sample interval. `prom` Prometheus
+                server at https://simple.example.com has a global `scrape_interval` of `1m`, and the
+                observed sample interval for `foo{job="fast"}` is ~`20s`.
+  problem:
+    reporter: promql/rate
+    summary: duration too small
+    details: |-
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
+
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
+
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
+    diagnostics:
+    - message: Duration `30s` for `rate()` must be at least 2x the sample interval.
+        `prom` Prometheus server at https://simple.example.com has a global `scrape_interval`
+        of `1m`, and the observed sample interval for `foo{job="fast"}` is ~`20s`.
+      firstcolumn: 1
+      lastcolumn: 26
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+
+---
+
+[TestRateCheck/rate_<_2x_global_scrape_interval_but_actual_interval_is_smaller - 1]
+[]
+
+---
+
+[TestRateCheck/rate_<_2x_global_scrape_interval_with_no_series - 1]
+- description: rate < 2x global scrape_interval with no series
+  content: |
+    - record: foo
+      expr: rate(foo[1m])
+  output: |
+    2 |   expr: rate(foo[1m])
+                ^^^^^^^^^^^^^
+                Duration `1m` for `rate()` is less than 2x the global `scrape_interval` (`1m`, minimum `2m`)
+                on `prom` Prometheus server at https://simple.example.com. Pint cannot measure the actual
+                sample interval for `foo`.
+  problem:
+    reporter: promql/rate
+    summary: duration too small
+    details: |-
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
+
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
+
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
+    diagnostics:
+    - message: Duration `1m` for `rate()` is less than 2x the global `scrape_interval`
+        (`1m`, minimum `2m`) on `prom` Prometheus server at https://simple.example.com.
+        Pint cannot measure the actual sample interval for `foo`.
+      firstcolumn: 1
+      lastcolumn: 13
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
+[TestRateCheck/rate_<_2x_global_scrape_interval_with_query_error - 1]
+- description: rate < 2x global scrape_interval with query error
+  content: |
+    - record: foo
+      expr: rate(foo[1m])
+  output: |
+    2 |   expr: rate(foo[1m])
+                ^^^^^^^^^^^^^
+                Duration `1m` for `rate()` is less than 2x the global `scrape_interval` (`1m`, minimum `2m`)
+                on `prom` Prometheus server at https://simple.example.com. Pint cannot measure the actual
+                sample interval for `foo`.
+  problem:
+    reporter: promql/rate
+    summary: duration too small
+    details: |-
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
+
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
+
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
+    diagnostics:
+    - message: Duration `1m` for `rate()` is less than 2x the global `scrape_interval`
+        (`1m`, minimum `2m`) on `prom` Prometheus server at https://simple.example.com.
+        Pint cannot measure the actual sample interval for `foo`.
+      firstcolumn: 1
+      lastcolumn: 13
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
+[TestRateCheck/rate_<_2x_global_scrape_interval_with_sub-second_actual_interval - 1]
+- description: rate < 2x global scrape_interval with sub-second actual interval
+  content: |
+    - record: foo
+      expr: rate(foo[500ms])
+  output: |
+    2 |   expr: rate(foo[500ms])
+                ^^^^^^^^^^^^^^^^
+                Duration `500ms` for `rate()` must be at least 2x the sample interval. `prom` Prometheus
+                server at https://simple.example.com has a global `scrape_interval` of `1m`, and the
+                observed sample interval for `foo` is ~`400ms`.
+  problem:
+    reporter: promql/rate
+    summary: duration too small
+    details: |-
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
+
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
+
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
+    diagnostics:
+    - message: Duration `500ms` for `rate()` must be at least 2x the sample interval.
+        `prom` Prometheus server at https://simple.example.com has a global `scrape_interval`
+        of `1m`, and the observed sample interval for `foo` is ~`400ms`.
+      firstcolumn: 1
+      lastcolumn: 16
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
 
 ---
 
@@ -620,23 +937,27 @@
   output: |
     2 |   expr: rate(foo[1m])
                 ^^^^^^^^^^^^^
-                Duration for `rate()` must be at least 2 x scrape_interval, `prom` Prometheus server at
-                https://simple.example.com is using `1m` scrape_interval.
+                Duration `1m` for `rate()` must be at least 2x the sample interval. `prom` Prometheus server
+                at https://simple.example.com has a global `scrape_interval` of `1m`, and the observed
+                sample interval for `foo` is ~`1m`.
   problem:
     reporter: promql/rate
     summary: duration too small
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: Duration for `rate()` must be at least 2 x scrape_interval, `prom`
-        Prometheus server at https://simple.example.com is using `1m` scrape_interval.
+    - message: Duration `1m` for `rate()` must be at least 2x the sample interval.
+        `prom` Prometheus server at https://simple.example.com has a global `scrape_interval`
+        of `1m`, and the observed sample interval for `foo` is ~`1m`.
       firstcolumn: 1
       lastcolumn: 13
       kind: 0
@@ -699,6 +1020,57 @@
 
 ---
 
+[TestRateCheck/rate_over_sum_/_gaugehistogram - 1]
+[]
+
+---
+
+[TestRateCheck/rate_over_sum_/_histogram - 1]
+- description: rate_over_sum / histogram
+  content: |
+    - alert: my alert
+      expr: rate(my:sum[5m])
+  output: |
+    2 |   expr: rate(my:sum[5m])
+                    ^^^
+                    `rate(sum(counter))` chain detected, `rate(my:sum[5m])` is called here on results of
+                    `sum(foo)`.
+  problem:
+    reporter: promql/rate
+    summary: chained rate call
+    details: You can only calculate `rate()` directly from a counter metric. Calling
+      `rate()` on `sum()` results will return bogus results because `sum()` will hide
+      information on when each counter resets. You must first calculate `rate()` before
+      calling any aggregation function. Always `sum(rate(counter))`, never `rate(sum(counter))`
+    diagnostics:
+    - message: '`rate(sum(counter))` chain detected, `rate(my:sum[5m])` is called
+        here on results of `sum(foo)`.'
+      firstcolumn: 5
+      lastcolumn: 7
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+
+---
+
+[TestRateCheck/rate_over_sum_/_info - 1]
+[]
+
+---
+
+[TestRateCheck/rate_over_sum_/_stateset - 1]
+[]
+
+---
+
+[TestRateCheck/rate_over_sum_/_summary - 1]
+[]
+
+---
+
 [TestRateCheck/rate_over_sum_/_unknown_type - 1]
 []
 
@@ -737,6 +1109,11 @@
 
 ---
 
+[TestRateCheck/rate_with_offset_<_2x_global_scrape_interval - 1]
+[]
+
+---
+
 [TestRateCheck/rate_with_subquery - 1]
 []
 
@@ -750,23 +1127,27 @@
   output: |
     2 |   expr: clamp_min(rate(foo[1m]), 0)
                           ^^^^^^^^^^^^^
-                          Duration for `rate()` must be at least 2 x scrape_interval, `prom` Prometheus
-                          server at https://simple.example.com is using `1m` scrape_interval.
+                          Duration `1m` for `rate()` must be at least 2x the sample interval. `prom`
+                          Prometheus server at https://simple.example.com has a global `scrape_interval` of
+                          `1m`, and the observed sample interval for `foo` is ~`1m`.
   problem:
     reporter: promql/rate
     summary: duration too small
     details: |-
-      Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+      The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-      - The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-      - The time window of the (i)rate or increase function must have at least 2 samples.
+      - The metric for `rate()`, `irate()`, or `increase()` must be a counter, histogram, or summary.
+      - The time range must include at least 2 samples.
 
-      The type of your metric is defined by the application that exports that metric.
-      The number of samples depends on how often your application is being scraped by Prometheus.
-      Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.
+      The application that exports the metric sets the metric type.
+      Each scrape writes one sample, so the sample count depends on the scrape interval.
+      For example, if Prometheus scrapes a target every `1m`, the time range must be at least `2m`.
+      Scrape jobs and recording rule groups can override the global `scrape_interval`.
+      If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval.
     diagnostics:
-    - message: Duration for `rate()` must be at least 2 x scrape_interval, `prom`
-        Prometheus server at https://simple.example.com is using `1m` scrape_interval.
+    - message: Duration `1m` for `rate()` must be at least 2x the sample interval.
+        `prom` Prometheus server at https://simple.example.com has a global `scrape_interval`
+        of `1m`, and the observed sample interval for `foo` is ~`1m`.
       firstcolumn: 11
       lastcolumn: 23
       kind: 0

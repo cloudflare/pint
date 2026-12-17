@@ -6,9 +6,9 @@ require (
 	github.com/cespare/xxhash/v2 v2.3.0
 	github.com/gkampitakis/go-snaps v0.5.26
 	github.com/google/go-cmp v0.7.0
-	github.com/google/go-github/v92 v92.0.0
-	github.com/hashicorp/hcl/v2 v2.25.0
-	github.com/klauspost/compress v1.20.5
+	github.com/google/go-github/v93 v93.0.0
+	github.com/hashicorp/hcl/v2 v2.26.0
+	github.com/klauspost/compress v1.21.0
 	github.com/neilotoole/slogt/v2 v2.0.0
 	github.com/prometheus/client_golang v1.25.0
 	github.com/prometheus/client_model v0.6.3
@@ -16,9 +16,9 @@ require (
 	github.com/prometheus/prometheus v0.317.0
 	github.com/rogpeppe/go-internal v1.16.0
 	github.com/stretchr/testify v1.12.1
-	github.com/urfave/cli/v3 v3.15.0
-	github.com/zclconf/go-cty v1.20.0
-	gitlab.com/gitlab-org/api/client-go/v3 v3.64.0
+	github.com/urfave/cli/v3 v3.15.2
+	github.com/zclconf/go-cty v1.20.1
+	gitlab.com/gitlab-org/api/client-go/v3 v3.69.0
 	go.nhat.io/httpmock v0.12.1
 	go.uber.org/ratelimit v0.3.1
 	go.yaml.in/yaml/v4 v4.0.0

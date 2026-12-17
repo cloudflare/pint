@@ -7,6 +7,7 @@ import (
 	"time"
 
 	v1 "github.com/prometheus/client_golang/api/prometheus/v1"
+	"github.com/prometheus/common/model"
 
 	"github.com/cloudflare/pint/internal/checks"
 	"github.com/cloudflare/pint/internal/discovery"
@@ -41,6 +42,15 @@ func TestRateCheck(t *testing.T) {
 					conds: []requestCondition{requireMetadataPath},
 					resp: metadataResponse{metadata: map[string][]v1.Metadata{
 						"foo": {{Type: "counter"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", "max(count_over_time(foo[5m]))"},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 5),
 					}},
 				},
 			},
@@ -110,6 +120,15 @@ func TestRateCheck(t *testing.T) {
 						"foo": {{Type: "counter"}},
 					}},
 				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", "max(count_over_time(foo[5m]))"},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 5),
+					}},
+				},
 			},
 		},
 		{
@@ -122,6 +141,15 @@ func TestRateCheck(t *testing.T) {
 				{
 					conds: []requestCondition{requireConfigPath},
 					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", "max(count_over_time(foo[5m]))"},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 5),
+					}},
 				},
 			},
 		},
@@ -152,6 +180,15 @@ func TestRateCheck(t *testing.T) {
 					conds: []requestCondition{requireMetadataPath},
 					resp: metadataResponse{metadata: map[string][]v1.Metadata{
 						"foo": {{Type: "counter"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", "max(count_over_time(foo[5m]))"},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 5),
 					}},
 				},
 			},
@@ -305,6 +342,15 @@ func TestRateCheck(t *testing.T) {
 						"foo": {{Type: "counter"}},
 					}},
 				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", "max(count_over_time(bar[5m]))"},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 5),
+					}},
+				},
 			},
 		},
 		{
@@ -388,6 +434,15 @@ func TestRateCheck(t *testing.T) {
 					conds: []requestCondition{requireMetadataPath},
 					resp:  respondWithInternalError(),
 				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", `max(count_over_time(foo{job="xxx"}[5m]))`},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 5),
+					}},
+				},
 			},
 		},
 		{
@@ -421,6 +476,15 @@ func TestRateCheck(t *testing.T) {
 					conds: []requestCondition{requireMetadataPath},
 					resp:  httpResponse{code: http.StatusNotFound, body: "Not Found"},
 				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", `max(count_over_time(foo{job="xxx"}[5m]))`},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 5),
+					}},
+				},
 			},
 		},
 		{
@@ -438,6 +502,15 @@ func TestRateCheck(t *testing.T) {
 					conds: []requestCondition{requireMetadataPath},
 					resp: metadataResponse{metadata: map[string][]v1.Metadata{
 						"foo": {{Type: "gauge"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", `max(count_over_time(foo{job="xxx"}[5m]))`},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 5),
 					}},
 				},
 			},
@@ -498,6 +571,186 @@ func TestRateCheck(t *testing.T) {
 					conds: []requestCondition{requireMetadataPath},
 					resp: metadataResponse{metadata: map[string][]v1.Metadata{
 						"foo": {{Type: "counter"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", "max(count_over_time(foo[5m]))"},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 5),
+					}},
+				},
+			},
+		},
+		{
+			// Reports no problem when the observed sample interval is shorter
+			// than the global default and fits at least 2 samples.
+			description: "rate < 2x global scrape_interval but actual interval is smaller",
+			content:     "- record: foo\n  expr: rate(foo{job=\"fast\"}[1m])\n",
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{requireMetadataPath},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "counter"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", `max(count_over_time(foo{job="fast"}[5m]))`},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 20),
+					}},
+				},
+			},
+		},
+		{
+			// Reports a bug when the observed sample interval is shorter than
+			// the global default but still too large for the time range.
+			description: "rate < 2x global scrape_interval and < 2x actual interval",
+			content:     "- record: foo\n  expr: rate(foo{job=\"fast\"}[30s])\n",
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{requireMetadataPath},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "counter"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", `max(count_over_time(foo{job="fast"}[5m]))`},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 15),
+					}},
+				},
+			},
+		},
+		{
+			// Reports a warning when no series exist to measure the actual
+			// sample interval.
+			description: "rate < 2x global scrape_interval with no series",
+			content:     "- record: foo\n  expr: rate(foo[1m])\n",
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{requireMetadataPath},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "counter"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", "max(count_over_time(foo[5m]))"},
+					},
+					resp: vectorResponse{samples: model.Vector{}},
+				},
+			},
+		},
+		{
+			// Reports a warning when the sample interval query fails.
+			description: "rate < 2x global scrape_interval with query error",
+			content:     "- record: foo\n  expr: rate(foo[1m])\n",
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{requireMetadataPath},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "counter"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", "max(count_over_time(foo[5m]))"},
+					},
+					resp: respondWithInternalError(),
+				},
+			},
+		},
+		{
+			// Strips offset and @ modifiers before the sample interval query.
+			description: "rate with offset < 2x global scrape_interval",
+			content:     "- record: foo\n  expr: rate(foo[1m] offset 5m)\n",
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{requireMetadataPath},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "counter"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", "max(count_over_time(foo[5m]))"},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 20),
+					}},
+				},
+			},
+		},
+		{
+			// Keeps sub-second observed intervals above zero.
+			description: "rate < 2x global scrape_interval with sub-second actual interval",
+			content:     "- record: foo\n  expr: rate(foo[500ms])\n",
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{requireMetadataPath},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "counter"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireQueryPath,
+						formCond{"query", "max(count_over_time(foo[5m]))"},
+					},
+					resp: vectorResponse{samples: model.Vector{
+						generateSampleWithValue(map[string]string{}, 750),
 					}},
 				},
 			},
@@ -902,6 +1155,66 @@ func TestRateCheck(t *testing.T) {
 			},
 		},
 		{
+			// Reports a bug when rate() runs on a gaugehistogram metric.
+			description: "rate(gaugehistogram)",
+			content:     "- record: foo\n  expr: rate(foo[2m])\n",
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{requireMetadataPath},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "gaugehistogram"}},
+					}},
+				},
+			},
+		},
+		{
+			// Reports a bug when rate() runs on an info metric.
+			description: "rate(info)",
+			content:     "- record: foo\n  expr: rate(foo[2m])\n",
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{requireMetadataPath},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "info"}},
+					}},
+				},
+			},
+		},
+		{
+			// Reports a bug when rate() runs on a stateset metric.
+			description: "rate(stateset)",
+			content:     "- record: foo\n  expr: rate(foo[2m])\n",
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{requireMetadataPath},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "stateset"}},
+					}},
+				},
+			},
+		},
+		{
 			description: "rate_over_sum / entry with syntax error in expr",
 			content:     "- alert: my alert\n  expr: rate(my:sum[5m])\n",
 			entries:     mustParseContent("- record: my:sum\n  expr: sum(foo) without(\n"),
@@ -939,6 +1252,157 @@ func TestRateCheck(t *testing.T) {
 					},
 					resp: metadataResponse{metadata: map[string][]v1.Metadata{
 						"foo": {{Type: "unknown"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireMetadataPath,
+						formCond{"metric", "my:sum"},
+					},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{}},
+				},
+			},
+		},
+		{
+			// Reports a bug when rate() runs on a sum of a histogram metric.
+			description: "rate_over_sum / histogram",
+			content:     "- alert: my alert\n  expr: rate(my:sum[5m])\n",
+			entries:     mustParseContent("- record: my:sum\n  expr: sum(foo)\n"),
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{
+						requireMetadataPath,
+						formCond{"metric", "foo"},
+					},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "histogram"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireMetadataPath,
+						formCond{"metric", "my:sum"},
+					},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{}},
+				},
+			},
+		},
+		{
+			// Reports no problem when rate() runs on a sum of a gaugehistogram metric.
+			description: "rate_over_sum / gaugehistogram",
+			content:     "- alert: my alert\n  expr: rate(my:sum[5m])\n",
+			entries:     mustParseContent("- record: my:sum\n  expr: sum(foo)\n"),
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{
+						requireMetadataPath,
+						formCond{"metric", "foo"},
+					},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "gaugehistogram"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireMetadataPath,
+						formCond{"metric", "my:sum"},
+					},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{}},
+				},
+			},
+		},
+		{
+			// Reports no problem when rate() runs on a sum of a summary metric.
+			description: "rate_over_sum / summary",
+			content:     "- alert: my alert\n  expr: rate(my:sum[5m])\n",
+			entries:     mustParseContent("- record: my:sum\n  expr: sum(foo)\n"),
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{
+						requireMetadataPath,
+						formCond{"metric", "foo"},
+					},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "summary"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireMetadataPath,
+						formCond{"metric", "my:sum"},
+					},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{}},
+				},
+			},
+		},
+		{
+			// Reports no problem when rate() runs on a sum of an info metric.
+			description: "rate_over_sum / info",
+			content:     "- alert: my alert\n  expr: rate(my:sum[5m])\n",
+			entries:     mustParseContent("- record: my:sum\n  expr: sum(foo)\n"),
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{
+						requireMetadataPath,
+						formCond{"metric", "foo"},
+					},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "info"}},
+					}},
+				},
+				{
+					conds: []requestCondition{
+						requireMetadataPath,
+						formCond{"metric", "my:sum"},
+					},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{}},
+				},
+			},
+		},
+		{
+			// Reports no problem when rate() runs on a sum of a stateset metric.
+			description: "rate_over_sum / stateset",
+			content:     "- alert: my alert\n  expr: rate(my:sum[5m])\n",
+			entries:     mustParseContent("- record: my:sum\n  expr: sum(foo)\n"),
+			checker:     newRateCheck,
+			prometheus:  newSimpleProm,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireConfigPath},
+					resp:  configResponse{yaml: "global:\n  scrape_interval: 1m\n"},
+				},
+				{
+					conds: []requestCondition{
+						requireMetadataPath,
+						formCond{"metric", "foo"},
+					},
+					resp: metadataResponse{metadata: map[string][]v1.Metadata{
+						"foo": {{Type: "stateset"}},
 					}},
 				},
 				{

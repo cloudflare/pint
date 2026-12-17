@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.92.0
+## v0.91.0
 
 ### Added
 
@@ -13,19 +13,6 @@
   `bitxor` operators.
 - `promql/features` now checks recording rule `metadata` version and feature flag
   requirements (`metadata-wal-records` and `type-and-unit-labels`).
-
-### Changed
-
-- `rule/duplicate` now ignores `__type__` and `__unit__` when comparing rule labels.
-
-### Fixed
-
-- Group `labels` now validate label names and reject `__name__`, matching rule
-  `labels`.
-- `promql/features` no longer reports colon-separated grouping and matching label
-  names as requiring `--enable-feature=promql-unquoted-utf8-names`.
-
-## v0.91.0
 
 ### Changed
 
@@ -42,6 +29,9 @@
   Existing disable comments must be updated to include them,
   for example `promql/selector(absent:^up$:job)` must now be
   `promql/selector(^absent$:^up$:job)`.
+- `rule/duplicate` now ignores `__type__` and `__unit__` when comparing rule labels.
+- [promql/rate](checks/promql/rate.md) now verifies actual sample intervals when a range is smaller than 2x the global `scrape_interval`.
+- [promql/rate](checks/promql/rate.md) now checks all Prometheus metric types, including native histograms.
 
 ### Fixed
 
@@ -58,6 +48,10 @@
   without extra `^...$` wrappers.
 - Invalid regexps passed to `--disabled` (`-d`) now return an error instead of panicking.
 - Fixed `prometheus` `exclude` disabling the server for all paths when `include` is not set.
+- Group `labels` now validate label names and reject `__name__`, matching rule
+  `labels`.
+- `promql/features` no longer reports colon-separated grouping and matching label
+  names as requiring `--enable-feature=promql-unquoted-utf8-names`.
 
 ## v0.90.0
 

@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
+	"math"
 	"time"
 
 	"github.com/cloudflare/pint/internal/diags"
@@ -18,26 +18,19 @@ import (
 	promParser "github.com/prometheus/prometheus/promql/parser"
 )
 
-// FIXME: add native histograms
-
 const (
 	RateCheckName    = "promql/rate"
-	RateCheckDetails = `Using [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate) and [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase) functions comes with a few requirements:
+	RateCheckDetails = `The [rate](https://prometheus.io/docs/prometheus/latest/querying/functions/#rate), [irate](https://prometheus.io/docs/prometheus/latest/querying/functions/#irate), [increase](https://prometheus.io/docs/prometheus/latest/querying/functions/#increase), and [deriv](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) functions have these requirements:
 
-- The metric you calculate (i)rate or increase from must be a counter or a native histogram.
-- The time window of the (i)rate or increase function must have at least 2 samples.
+- The metric for ` + "`rate()`" + `, ` + "`irate()`" + `, or ` + "`increase()`" + ` must be a counter, histogram, or summary.
+- The time range must include at least 2 samples.
 
-The type of your metric is defined by the application that exports that metric.
-The number of samples depends on how often your application is being scraped by Prometheus.
-Each scrape produces a sample, so if your application is scraped every minute then the minimal time window you can use is two minutes.`
+The application that exports the metric sets the metric type.
+Each scrape writes one sample, so the sample count depends on the scrape interval.
+For example, if Prometheus scrapes a target every ` + "`1m`" + `, the time range must be at least ` + "`2m`" + `.
+Scrape jobs and recording rule groups can override the global ` + "`scrape_interval`" + `.
+If a time range is less than 2x the global ` + "`scrape_interval`" + `, pint queries Prometheus to measure the actual sample interval.`
 )
-
-var allowedRateTypes = []v1.MetricType{
-	v1.MetricTypeCounter,
-	v1.MetricTypeHistogram,
-	v1.MetricTypeSummary,
-	v1.MetricTypeUnknown,
-}
 
 func NewRateCheck(prom *promapi.FailoverGroup) RateCheck {
 	return RateCheck{
@@ -97,7 +90,7 @@ func (c RateCheck) Check(ctx context.Context, entry *discovery.Entry, entries []
 		pending[name] = c.prom.Metadata(ctx, name)
 	}
 
-	problems = append(problems, c.checkSources(entry.Rule, expr, entries, cfg, pending)...)
+	problems = append(problems, c.checkSources(ctx, entry.Rule, expr, entries, cfg, pending)...)
 	return problems
 }
 
@@ -155,6 +148,7 @@ func (c RateCheck) collectRateMetricNames(expr *parser.PromQLExpr, entries []*di
 }
 
 func (c RateCheck) checkSources(
+	ctx context.Context,
 	rule parser.Rule,
 	expr *parser.PromQLExpr,
 	entries []*discovery.Entry,
@@ -175,39 +169,19 @@ func (c RateCheck) checkSources(
 				return
 			}
 
+			// MatrixSelector always wraps a VectorSelector, so this can't fail.
+			vs, _ := source.MostOuterOperation[*promParser.VectorSelector](s)
+
 			if m.Range < cfg.Config.Global.ScrapeInterval*time.Duration(c.minIntervals) {
-				problems = append(problems, Problem{
-					Anchor:   AnchorAfter,
-					Lines:    expr.Value.Pos.Lines(),
-					Reporter: c.Reporter(),
-					Summary:  "duration too small",
-					Details:  RateCheckDetails,
-					Severity: Bug,
-					Diagnostics: []diags.Diagnostic{
-						{
-							Message: fmt.Sprintf(
-								"Duration for `%s()` must be at least %d x scrape_interval, %s is using `%s` scrape_interval.",
-								call.Func.Name, c.minIntervals,
-								promText(c.prom.Name(), cfg.URI),
-								output.HumanizeDuration(cfg.Config.Global.ScrapeInterval),
-							),
-							Pos:         expr.Value.Pos,
-							Expr:        expr.Query().Expr,
-							FirstColumn: int(call.PosRange.Start) + 1,
-							LastColumn:  int(call.PosRange.End),
-							Kind:        diags.Issue,
-						},
-					},
-				})
+				if p := c.checkRangeDuration(ctx, expr, cfg, call, m, vs); p != nil {
+					problems = append(problems, *p)
+				}
 			}
 
 			// deriv() works on gauges, no need to check metric type via metadata.
 			if call.Func.Name == "deriv" {
 				return
 			}
-
-			// MatrixSelector always wraps a VectorSelector, so this can't fail.
-			vs, _ := source.MostOuterOperation[*promParser.VectorSelector](s)
 
 			if _, ok := done[vs.Name]; ok {
 				return
@@ -223,7 +197,16 @@ func (c RateCheck) checkSources(
 				return
 			}
 			for _, md := range metadata.Metadata {
-				if !slices.Contains(allowedRateTypes, md.Type) {
+				switch md.Type {
+				case v1.MetricTypeCounter,
+					v1.MetricTypeHistogram,
+					v1.MetricTypeSummary,
+					v1.MetricTypeUnknown:
+					continue
+				case v1.MetricTypeGauge,
+					v1.MetricTypeGaugeHistogram,
+					v1.MetricTypeInfo,
+					v1.MetricTypeStateset:
 					problems = append(problems, Problem{
 						Anchor:   AnchorAfter,
 						Lines:    expr.Value.Pos.Lines(),
@@ -234,7 +217,7 @@ func (c RateCheck) checkSources(
 						Diagnostics: []diags.Diagnostic{
 							{
 								Message: fmt.Sprintf(
-									"`%s()` should only be used with counters but `%s` is a %s according to metrics metadata from %s.",
+									"`%s()` requires a counter, histogram, or summary, but `%s` is a %s according to metrics metadata from %s.",
 									call.Func.Name, vs.Name, md.Type,
 									promText(c.prom.Name(), metadata.URI),
 								),
@@ -276,11 +259,16 @@ func (c RateCheck) checkSources(
 							canReport := true
 							severity := Warning
 							for _, md := range metadata.Metadata {
-								// nolint:exhaustive
 								switch md.Type {
-								case v1.MetricTypeCounter:
+								case v1.MetricTypeCounter,
+									v1.MetricTypeHistogram:
 									severity = Bug
-								default:
+								case v1.MetricTypeGauge,
+									v1.MetricTypeGaugeHistogram,
+									v1.MetricTypeSummary,
+									v1.MetricTypeInfo,
+									v1.MetricTypeStateset,
+									v1.MetricTypeUnknown:
 									canReport = false
 								}
 							}
@@ -322,6 +310,98 @@ func (c RateCheck) checkSources(
 	}
 
 	return problems
+}
+
+func (c RateCheck) checkRangeDuration(
+	ctx context.Context,
+	expr *parser.PromQLExpr,
+	cfg *promapi.ConfigResult,
+	call *promParser.Call,
+	m *promParser.MatrixSelector,
+	vs *promParser.VectorSelector,
+) *Problem {
+	globalInterval := cfg.Config.Global.ScrapeInterval
+	minRequired := globalInterval * time.Duration(c.minIntervals)
+
+	sel := cleanSelector(vs)
+	window := globalInterval * 5
+	query := fmt.Sprintf("max(count_over_time(%s[%s]))", sel, output.HumanizeDuration(window))
+
+	qr, err := c.prom.Query(ctx, query).Wait()
+	if err == nil && len(qr.Series) > 0 && qr.Series[0].Value > 0 {
+		samples := qr.Series[0].Value
+		actualInterval := time.Duration(math.Round(float64(window)/samples/float64(time.Second))) * time.Second
+		if actualInterval <= 0 {
+			actualInterval = time.Duration(float64(window) / samples)
+		}
+		if m.Range >= actualInterval*time.Duration(c.minIntervals) {
+			return nil
+		}
+		return &Problem{
+			Anchor:   AnchorAfter,
+			Lines:    expr.Value.Pos.Lines(),
+			Reporter: c.Reporter(),
+			Summary:  "duration too small",
+			Details:  RateCheckDetails,
+			Severity: Bug,
+			Diagnostics: []diags.Diagnostic{
+				{
+					Message: fmt.Sprintf(
+						"Duration `%s` for `%s()` must be at least %dx the sample interval. %s has a global `scrape_interval` of `%s`, and the observed sample interval for `%s` is ~`%s`.",
+						output.HumanizeDuration(m.Range),
+						call.Func.Name,
+						c.minIntervals,
+						promText(c.prom.Name(), cfg.URI),
+						output.HumanizeDuration(globalInterval),
+						sel,
+						output.HumanizeDuration(actualInterval),
+					),
+					Pos:         expr.Value.Pos,
+					Expr:        expr.Query().Expr,
+					FirstColumn: int(call.PosRange.Start) + 1,
+					LastColumn:  int(call.PosRange.End),
+					Kind:        diags.Issue,
+				},
+			},
+		}
+	}
+
+	return &Problem{
+		Anchor:   AnchorAfter,
+		Lines:    expr.Value.Pos.Lines(),
+		Reporter: c.Reporter(),
+		Summary:  "duration too small",
+		Details:  RateCheckDetails,
+		Severity: Warning,
+		Diagnostics: []diags.Diagnostic{
+			{
+				Message: fmt.Sprintf(
+					"Duration `%s` for `%s()` is less than %dx the global `scrape_interval` (`%s`, minimum `%s`) on %s. Pint cannot measure the actual sample interval for `%s`.",
+					output.HumanizeDuration(m.Range),
+					call.Func.Name,
+					c.minIntervals,
+					output.HumanizeDuration(globalInterval),
+					output.HumanizeDuration(minRequired),
+					promText(c.prom.Name(), cfg.URI),
+					sel,
+				),
+				Pos:         expr.Value.Pos,
+				Expr:        expr.Query().Expr,
+				FirstColumn: int(call.PosRange.Start) + 1,
+				LastColumn:  int(call.PosRange.End),
+				Kind:        diags.Issue,
+			},
+		},
+	}
+}
+
+func cleanSelector(vs *promParser.VectorSelector) string {
+	s := *vs
+	s.Offset = 0
+	s.OriginalOffset = 0
+	s.Timestamp = nil
+	s.StartOrEnd = 0
+	return s.String()
 }
 
 func findRateCall(s *source.Source) (*promParser.Call, bool) {

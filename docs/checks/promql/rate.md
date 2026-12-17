@@ -10,26 +10,21 @@ This check inspects `rate()`, `irate()`, `increase()` and `deriv()` function cal
 to verify that:
 
 - [Range queries](https://prometheus.io/docs/prometheus/latest/querying/basics/#range-vector-selectors)
-  are using a valid time duration.
-  This is done by first getting global `scrape_interval` value for selected
-  Prometheus servers and comparing duration to it.
-  It will report a bug if duration is less than 2x `scrape_interval` because
-  Prometheus must have at least two samples to be able to calculate rate, so
-  the time range used in queries must be at least 2x `scrape_interval` value.
-- Metrics passed to `rate()`, `irate()` and `increase()` are counters.
-  All three functions only work with counters and, although any metric type can be
-  passed to them and will return calculated value, using a non-counter will cause
-  problems. This is because counters are only allowed to increase in value and any
-  value drop is interpreted as counter overflow.
-  For gauge metrics use [`delta()`](https://prometheus.io/docs/prometheus/latest/querying/functions/#delta)
-  or [`deriv()`](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv)
-  functions instead.
-- `rate()` is never called on result of `sum(counter)` since that will always return
-  invalid results.
-  Chaining `rate(sum(...))` is only possible when passing a metric produced via recording rules
-  to `rate()` and so pint will try to find such chains.
-  See [this blog post](https://www.robustperception.io/rate-then-sum-never-sum-then-rate/)
-  for details.
+  use a valid time range.
+  Prometheus needs at least two samples to calculate a rate, so the time range must be at least 2x the scrape interval.
+  First, pint reads the global `scrape_interval` from each selected Prometheus server and compares the time range to it.
+  Scrape jobs and recording rule groups can override the global `scrape_interval`.
+  If a time range is less than 2x the global `scrape_interval`, pint queries Prometheus to measure the actual sample interval for matching series:
+  - If the time range is less than 2x the observed sample interval, pint reports a bug.
+  - If the observed sample interval fits at least two samples in the time range, pint reports no problem.
+  - If pint cannot measure the actual sample interval (for example, no matching series exist or the query fails), pint reports a warning based on the global `scrape_interval`.
+- Metrics passed to `rate()`, `irate()`, and `increase()` are counters, histograms, or summaries (not gauges, gauge histograms, info, or stateset metrics).
+  These functions interpret any value decrease as a counter reset, which produces wrong values for non-cumulative metric types.
+  For gauges, use [`delta()`](https://prometheus.io/docs/prometheus/latest/querying/functions/#delta) or [`deriv()`](https://prometheus.io/docs/prometheus/latest/querying/functions/#deriv) instead.
+- `rate()`, `irate()`, and `increase()` do not run on the result of an aggregation such as `sum(counter)` or `sum(histogram)`.
+  Aggregating before calculating a rate hides counter resets and produces wrong results.
+  Pint detects these chains through recording rules.
+  See [this blog post](https://www.robustperception.io/rate-then-sum-never-sum-then-rate/) for details.
 
 ## Common problems
 
