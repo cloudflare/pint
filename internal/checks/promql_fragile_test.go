@@ -60,6 +60,22 @@ func TestFragileCheck(t *testing.T) {
 			problems:    true,
 		},
 		{
+			// Reports a warning when limitk() is used as the source of alert series.
+			description: "warns about limitk() as source of series",
+			content:     "- alert: foo\n  expr: limitk(10, foo)\n",
+			checker:     newFragileCheck,
+			prometheus:  noProm,
+			problems:    true,
+		},
+		{
+			// Reports a warning when limit_ratio() is used as the source of alert series.
+			description: "warns about limit_ratio() as source of series",
+			content:     "- alert: foo\n  expr: limit_ratio(0.5, foo)\n",
+			checker:     newFragileCheck,
+			prometheus:  noProm,
+			problems:    true,
+		},
+		{
 			description: "ignores aggregated topk()",
 			content:     "- alert: foo\n  expr: min(topk(10, foo)) > 5000\n",
 			checker:     newFragileCheck,

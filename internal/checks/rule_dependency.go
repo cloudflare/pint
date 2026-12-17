@@ -175,6 +175,9 @@ func (c RuleDependencyCheck) checkRemovedDependency(entry *discovery.Entry, entr
 }
 
 func (c RuleDependencyCheck) checkCrossGroupDependency(entry *discovery.Entry, entries []*discovery.Entry, ignoreGroupMismatchRe []*regexp.Regexp) (problems []Problem) {
+	if entry.State == discovery.Removed {
+		return problems
+	}
 	if entry.Rule.RecordingRule == nil {
 		// We only check recording rules here.
 		// Alerting rules using recording rules in a different file are usually fine, there is still

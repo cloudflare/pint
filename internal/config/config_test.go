@@ -2358,6 +2358,15 @@ func TestConfigErrors(t *testing.T) {
 		},
 		{
 			config: `rule {
+  report {
+    comment = "foo"
+	severity = ""
+  }
+}`,
+			err: "unknown severity: ",
+		},
+		{
+			config: `rule {
   selector "up" {
     requiredLabels = []
   }

@@ -76,7 +76,7 @@ func (c FragileCheck) checkTopK(expr *parser.PromQLExpr, src *source.Source) (pr
 	if src.FixedLabels && len(src.TransformedLabels(source.PossibleLabel)) == 0 {
 		return problems
 	}
-	if !slices.Contains([]string{"topk", "bottomk", "limit", "limit_ratio"}, src.Operation()) {
+	if !slices.Contains([]string{"topk", "bottomk", "limitk", "limit_ratio"}, src.Operation()) {
 		return problems
 	}
 	problems = append(problems, Problem{

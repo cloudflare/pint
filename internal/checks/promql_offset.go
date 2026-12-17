@@ -71,6 +71,7 @@ func (c OffsetCheck) Check(ctx context.Context, entry *discovery.Entry, _ []*dis
 	retention, p := retentionFromFlags(flags.Flags, c.Reporter(), expr)
 	if p != nil {
 		problems = append(problems, *p)
+		return problems
 	}
 
 	reason := fmt.Sprintf(

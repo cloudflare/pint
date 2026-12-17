@@ -38,6 +38,10 @@
 - `alerts` configuration block now treats `range`, `step`, and `resolve` as optional
   and applies their documented defaults (`1d`, `1m`, `5m`).
 - Added missing `$expr` variable alias for templated regexps.
+- Fixed `promql/fragile` not detecting `limitk()` and `limit_ratio()` in alerting rules.
+- `promql/offset` no longer reports false positives when the Prometheus retention flag cannot be parsed.
+- `report` configuration block now rejects an empty `severity`.
+- `rule/dependency` no longer reports cross-group warnings for removed rules.
 - `rule/reject` now includes the configured `comment` in reported problem details.
 - `prometheus.uptime` is now validated as a PromQL metric selector, so selectors with
   label matchers such as `up{job="prometheus"}` are accepted.
