@@ -10,16 +10,15 @@
   output: |
     5 |     summary: "{{ $value | first }} errors"
                                   ^^^^^
-                                  Template failed to parse with this error: `124: executing "summary" at
-                                  <first>: wrong type for value; expected template.queryResult; got
-                                  float64`.
+                                  Template failed with this error: `124: executing "summary" at <first>:
+                                  wrong type for value; expected template.queryResult; got float64`.
   problem:
     reporter: alerts/template
     summary: template syntax error
     details: Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).
     diagnostics:
-    - message: 'Template failed to parse with this error: `124: executing "summary"
-        at <first>: wrong type for value; expected template.queryResult; got float64`.'
+    - message: 'Template failed with this error: `124: executing "summary" at <first>:
+        wrong type for value; expected template.queryResult; got float64`.'
       firstcolumn: 13
       lastcolumn: 17
       kind: 0
@@ -1412,15 +1411,14 @@
     7 |       line two
     8 |       {{ nil }}
                  ^^^
-                 Template failed to parse with this error: `3: executing "summary" at <nil>: nil is not a
-                 command`.
+                 Template failed with this error: `3: executing "summary" at <nil>: nil is not a command`.
   problem:
     reporter: alerts/template
     summary: template syntax error
     details: Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).
     diagnostics:
-    - message: 'Template failed to parse with this error: `3: executing "summary"
-        at <nil>: nil is not a command`.'
+    - message: 'Template failed with this error: `3: executing "summary" at <nil>:
+        nil is not a command`.'
       firstcolumn: 22
       lastcolumn: 24
       kind: 0
@@ -1720,14 +1718,13 @@
         summary: '{{ $value | xxx }}'
   output: |
     4 |     summary: '{{ $value | xxx }}'
-                      ^^^^^^^^^^^^^^^^^^
-                      Template failed to parse with this error: `function "xxx" not defined`.
+                      ^^^^^^^^^^^^^^^^^^ Template failed with this error: `function "xxx" not defined`.
   problem:
     reporter: alerts/template
     summary: template syntax error
     details: Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).
     diagnostics:
-    - message: 'Template failed to parse with this error: `function "xxx" not defined`.'
+    - message: 'Template failed with this error: `function "xxx" not defined`.'
       firstcolumn: 1
       lastcolumn: 18
       kind: 0
@@ -1748,14 +1745,13 @@
         summary: '{{ $value | xxx }}'
   output: |
     4 |     summary: '{{ $value | xxx }}'
-                      ^^^^^^^^^^^^^^^^^^
-                      Template failed to parse with this error: `function "xxx" not defined`.
+                      ^^^^^^^^^^^^^^^^^^ Template failed with this error: `function "xxx" not defined`.
   problem:
     reporter: alerts/template
     summary: template syntax error
     details: Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).
     diagnostics:
-    - message: 'Template failed to parse with this error: `function "xxx" not defined`.'
+    - message: 'Template failed with this error: `function "xxx" not defined`.'
       firstcolumn: 1
       lastcolumn: 18
       kind: 0
@@ -1777,13 +1773,13 @@
   output: |
     4 |     summary: 'Instance {{ $label.instance }} down'
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                      Template failed to parse with this error: `undefined variable "$label"`.
+                      Template failed with this error: `undefined variable "$label"`.
   problem:
     reporter: alerts/template
     summary: template syntax error
     details: Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).
     diagnostics:
-    - message: 'Template failed to parse with this error: `undefined variable "$label"`.'
+    - message: 'Template failed with this error: `undefined variable "$label"`.'
       firstcolumn: 1
       lastcolumn: 35
       kind: 0
@@ -1805,13 +1801,13 @@
   output: |
     4 |     summary: 'Instance {{ $label.instance }} down'
                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                      Template failed to parse with this error: `undefined variable "$label"`.
+                      Template failed with this error: `undefined variable "$label"`.
   problem:
     reporter: alerts/template
     summary: template syntax error
     details: Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).
     diagnostics:
-    - message: 'Template failed to parse with this error: `undefined variable "$label"`.'
+    - message: 'Template failed with this error: `undefined variable "$label"`.'
       firstcolumn: 1
       lastcolumn: 35
       kind: 0
@@ -2263,13 +2259,13 @@
         summary: "Seeing {{ $value"
   output: |
     5 |     summary: "Seeing {{ $value"
-                      ^^^^^^^^^^^^^^^^ Template failed to parse with this error: `unclosed action`.
+                      ^^^^^^^^^^^^^^^^ Template failed with this error: `unclosed action`.
   problem:
     reporter: alerts/template
     summary: template syntax error
     details: Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).
     diagnostics:
-    - message: 'Template failed to parse with this error: `unclosed action`.'
+    - message: 'Template failed with this error: `unclosed action`.'
       firstcolumn: 1
       lastcolumn: 16
       kind: 0
@@ -2313,15 +2309,15 @@
   output: |
     6 |       {{ "up xxx" | query | first | value }}
                             ^^^^^
-                            Template failed to parse with this error: `126: executing "summary" at <query>:
-                            error calling query: 1:4: parse error: unexpected identifier "xxx"`.
+                            Template failed with this error: `126: executing "summary" at <query>: error
+                            calling query: 1:4: parse error: unexpected identifier "xxx"`.
   problem:
     reporter: alerts/template
     summary: template syntax error
     details: Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).
     diagnostics:
-    - message: 'Template failed to parse with this error: `126: executing "summary"
-        at <query>: error calling query: 1:4: parse error: unexpected identifier "xxx"`.'
+    - message: 'Template failed with this error: `126: executing "summary" at <query>:
+        error calling query: 1:4: parse error: unexpected identifier "xxx"`.'
       firstcolumn: 15
       lastcolumn: 19
       kind: 0
@@ -2369,16 +2365,16 @@
                              ^^^^^^^^^ Query is using aggregation that removes all labels.
     7 |       {{ printf "%s%s" .Labels.instance .Labels.instance }}
                                ^^^^^^^^^^^^^^^^
-                               The template query is using `instance` label but the query results won't have
-                               this label.
+                               The template is using `instance` label from the query result, but the query
+                               results won't have this label.
     8 |       {{ end }}
   problem:
     reporter: alerts/template
     summary: template uses non-existent label
     details: ''
     diagnostics:
-    - message: The template query is using `instance` label but the query results
-        won't have this label.
+    - message: The template is using `instance` label from the query result, but the
+        query results won't have this label.
       firstcolumn: 46
       lastcolumn: 61
       kind: 0
@@ -2405,16 +2401,16 @@
   output: |
     5 |     summary: '{{ (query "sum(up)" | first).Labels.instance }}'
                                                   ^^^^^^^^^^^^^^^^
-                                                  The template query is using `instance` label but the query
-                                                  results won't have this label.
+                                                  The template is using `instance` label from the query
+                                                  result, but the query results won't have this label.
                                 ^^^^^^^^^ Query is using aggregation that removes all labels.
   problem:
     reporter: alerts/template
     summary: template uses non-existent label
     details: ''
     diagnostics:
-    - message: The template query is using `instance` label but the query results
-        won't have this label.
+    - message: The template is using `instance` label from the query result, but the
+        query results won't have this label.
       firstcolumn: 29
       lastcolumn: 44
       kind: 0
@@ -2446,15 +2442,16 @@
                              ^^^^^^^^^ Query is using aggregation that removes all labels.
     7 |       {{ .Labels.instance }} {{ .Labels.job }}
                  ^^^^^^^^^^^^^^^^
-                 The template query is using `instance` label but the query results won't have this label.
+                 The template is using `instance` label from the query result, but the query results won't
+                 have this label.
     8 |       {{ end }}
   problem:
     reporter: alerts/template
     summary: template uses non-existent label
     details: ''
     diagnostics:
-    - message: The template query is using `instance` label but the query results
-        won't have this label.
+    - message: The template is using `instance` label from the query result, but the
+        query results won't have this label.
       firstcolumn: 32
       lastcolumn: 47
       kind: 0
@@ -2482,16 +2479,16 @@
                              ^^^^^^^^^ Query is using aggregation that removes all labels.
     7 |       {{ .Labels.instance }} {{ .Labels.job }}
                                         ^^^^^^^^^^^
-                                        The template query is using `job` label but the query results won't
-                                        have this label.
+                                        The template is using `job` label from the query result, but the
+                                        query results won't have this label.
     8 |       {{ end }}
   problem:
     reporter: alerts/template
     summary: template uses non-existent label
     details: ''
     diagnostics:
-    - message: The template query is using `job` label but the query results won't
-        have this label.
+    - message: The template is using `job` label from the query result, but the query
+        results won't have this label.
       firstcolumn: 55
       lastcolumn: 65
       kind: 0
@@ -2523,16 +2520,16 @@
                              ^^^^^^^^^^^^^^^^^^^ Query is using aggregation that removes all labels.
     7 |       {{ . | first | label "instance" }}
                                    ^^^^^^^^^^
-                                   The template query is using `instance` label but the query results won't
-                                   have this label.
+                                   The template is using `instance` label from the query result, but the
+                                   query results won't have this label.
     8 |       {{ end }}
   problem:
     reporter: alerts/template
     summary: template uses non-existent label
     details: ''
     diagnostics:
-    - message: The template query is using `instance` label but the query results
-        won't have this label.
+    - message: The template is using `instance` label from the query result, but the
+        query results won't have this label.
       firstcolumn: 80
       lastcolumn: 89
       kind: 0
@@ -2567,9 +2564,9 @@
   output: |
     6 |       {{ with printf "suz({job='%s'})" .Labels.job | query }}
                                                              ^^^^^
-         Template failed to parse with this error: `159: executing
-         "summary" at <query>: error calling query: 1:1: parse
-         error: unknown function with name "suz"`.
+        Template failed with this error: `159: executing "summary"
+        at <query>: error calling query: 1:1: parse error: unknown
+        function with name "suz"`.
     7 |       {{ . | first | label "instance" }}
     8 |       {{ end }}
   problem:
@@ -2577,9 +2574,8 @@
     summary: template syntax error
     details: Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).
     diagnostics:
-    - message: 'Template failed to parse with this error: `159: executing "summary"
-        at <query>: error calling query: 1:1: parse error: unknown function with name
-        "suz"`.'
+    - message: 'Template failed with this error: `159: executing "summary" at <query>:
+        error calling query: 1:1: parse error: unknown function with name "suz"`.'
       firstcolumn: 48
       lastcolumn: 52
       kind: 0
@@ -2641,8 +2637,8 @@
   output: |
     6 |       {{ range query "up xxx" }}
                        ^^^^^^^^^^^^^^
-                       Template failed to parse with this error: `121: executing "summary" at <query "up
-                       xxx">: error calling query: 1:4: parse error: unexpected identifier "xxx"`.
+                       Template failed with this error: `121: executing "summary" at <query "up xxx">: error
+                       calling query: 1:4: parse error: unexpected identifier "xxx"`.
     7 |       {{ .Labels.instance }} {{ .Value }}
     8 |       {{ end }}
   problem:
@@ -2650,9 +2646,8 @@
     summary: template syntax error
     details: Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).
     diagnostics:
-    - message: 'Template failed to parse with this error: `121: executing "summary"
-        at <query "up xxx">: error calling query: 1:4: parse error: unexpected identifier
-        "xxx"`.'
+    - message: 'Template failed with this error: `121: executing "summary" at <query
+        "up xxx">: error calling query: 1:4: parse error: unexpected identifier "xxx"`.'
       firstcolumn: 10
       lastcolumn: 23
       kind: 0
@@ -2687,15 +2682,16 @@
                              inside `on(...)` will be present on the results.
     7 |       {{ .Labels.instance }}
                  ^^^^^^^^^^^^^^^^
-                 The template query is using `instance` label but the query results won't have this label.
+                 The template is using `instance` label from the query result, but the query results won't
+                 have this label.
     8 |       {{ end }}
   problem:
     reporter: alerts/template
     summary: template uses non-existent label
     details: ''
     diagnostics:
-    - message: The template query is using `instance` label but the query results
-        won't have this label.
+    - message: The template is using `instance` label from the query result, but the
+        query results won't have this label.
       firstcolumn: 42
       lastcolumn: 57
       kind: 0
@@ -2731,9 +2727,9 @@
   output: |
     6 |       {{ with printf "sum({job='%s'}) by(" .Labels.job | query }}
                                                                  ^^^^^
-             Template failed to parse with this error: `163: executing
-             "summary" at <query>: error calling query: 1:18: parse error:
-             unclosed left parenthesis`.
+         Template failed with this error: `163: executing "summary" at
+         <query>: error calling query: 1:18: parse error: unclosed left
+         parenthesis`.
     7 |       {{ . | first | label "instance" }}
     8 |       {{ end }}
   problem:
@@ -2741,8 +2737,8 @@
     summary: template syntax error
     details: Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).
     diagnostics:
-    - message: 'Template failed to parse with this error: `163: executing "summary"
-        at <query>: error calling query: 1:18: parse error: unclosed left parenthesis`.'
+    - message: 'Template failed with this error: `163: executing "summary" at <query>:
+        error calling query: 1:18: parse error: unclosed left parenthesis`.'
       firstcolumn: 52
       lastcolumn: 56
       kind: 0
@@ -2795,15 +2791,16 @@
                              ^^^^^^^^^^^ Calling `vector()` will return a vector value with no labels.
     7 |       {{ .Labels.instance }}
                  ^^^^^^^^^^^^^^^^
-                 The template query is using `instance` label but the query results won't have this label.
+                 The template is using `instance` label from the query result, but the query results won't
+                 have this label.
     8 |       {{ end }}
   problem:
     reporter: alerts/template
     summary: template uses non-existent label
     details: ''
     diagnostics:
-    - message: The template query is using `instance` label but the query results
-        won't have this label.
+    - message: The template is using `instance` label from the query result, but the
+        query results won't have this label.
       firstcolumn: 34
       lastcolumn: 49
       kind: 0
@@ -2835,15 +2832,16 @@
                              ^^^^^^^^^ Query is using aggregation that removes all labels.
     7 |       {{ .Labels.instance }} {{ .Value }}
                  ^^^^^^^^^^^^^^^^
-                 The template query is using `instance` label but the query results won't have this label.
+                 The template is using `instance` label from the query result, but the query results won't
+                 have this label.
     8 |       {{ end }}
   problem:
     reporter: alerts/template
     summary: template uses non-existent label
     details: ''
     diagnostics:
-    - message: The template query is using `instance` label but the query results
-        won't have this label.
+    - message: The template is using `instance` label from the query result, but the
+        query results won't have this label.
       firstcolumn: 32
       lastcolumn: 47
       kind: 0

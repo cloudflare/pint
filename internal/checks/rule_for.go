@@ -137,7 +137,7 @@ func (c RuleForCheck) Check(_ context.Context, entry *discovery.Entry, _ []*disc
 			Severity: c.severity,
 			Diagnostics: []diags.Diagnostic{
 				{
-					Message:     fmt.Sprintf("This alert rule must have a `%s` field with a maximum duration of %s.", c.key, output.HumanizeDuration(c.maxFor)),
+					Message:     fmt.Sprintf("The `%s` field cannot be longer than %s.", c.key, output.HumanizeDuration(c.maxFor)),
 					Pos:         diag.Pos,
 					Expr:        nil,
 					FirstColumn: diag.FirstColumn,

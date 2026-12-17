@@ -54,14 +54,13 @@
       expr: sum(foo)
   output: |
     2 |   for: 5m
-               ^^ This alert rule must have a `for` field with a maximum duration of 2m.
+               ^^ The `for` field cannot be longer than 2m.
   problem:
     reporter: rule/for
     summary: duration too long
     details: 'Rule comment: some text'
     diagnostics:
-    - message: This alert rule must have a `for` field with a maximum duration of
-        2m.
+    - message: The `for` field cannot be longer than 2m.
       firstcolumn: 1
       lastcolumn: 2
       kind: 0
@@ -115,16 +114,13 @@
       expr: sum(foo)
   output: |
     2 |   keep_firing_for: 15m
-                           ^^^
-                           This alert rule must have a `keep_firing_for` field with a maximum duration of
-                           10m.
+                           ^^^ The `keep_firing_for` field cannot be longer than 10m.
   problem:
     reporter: rule/for
     summary: duration too long
     details: ''
     diagnostics:
-    - message: This alert rule must have a `keep_firing_for` field with a maximum
-        duration of 10m.
+    - message: The `keep_firing_for` field cannot be longer than 10m.
       firstcolumn: 1
       lastcolumn: 3
       kind: 0

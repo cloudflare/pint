@@ -181,7 +181,7 @@ func (c TemplateCheck) checkSyntax(ctx context.Context, kv *parser.YamlKeyValue,
 		Severity: Fatal,
 		Diagnostics: []diags.Diagnostic{
 			{
-				Message:     fmt.Sprintf("Template failed to parse with this error: `%s`.", err),
+				Message:     fmt.Sprintf("Template failed with this error: `%s`.", err),
 				Pos:         kv.Value.Pos,
 				Expr:        nil,
 				FirstColumn: firstCol,

@@ -192,7 +192,7 @@ func (c VectorMatchingCheck) checkNode(ctx context.Context, rule parser.Rule, ex
 						Diagnostics: []diags.Diagnostic{
 							{
 								Message: fmt.Sprintf(
-									"Using `on(%s)` won't produce any results on %s because [series returned by this query](%s) don't have the `%s` label.",
+									"Using `on(%s)` won't produce any results on %s because [series returned from the left hand side of the query](%s) don't have the `%s` label.",
 									name, promText(c.prom.Name(), qr.URI), link, name,
 								),
 								Pos:         expr.Value.Pos,
@@ -218,7 +218,7 @@ func (c VectorMatchingCheck) checkNode(ctx context.Context, rule parser.Rule, ex
 						Severity: Bug,
 						Diagnostics: []diags.Diagnostic{
 							{
-								Message: fmt.Sprintf("Using `on(%s)` won't produce any results on %s because [series returned by this query](%s) don't have the `%s` label.",
+								Message: fmt.Sprintf("Using `on(%s)` won't produce any results on %s because [series returned from the right hand side of the query](%s) don't have the `%s` label.",
 									name, promText(c.prom.Name(), qr.URI), link, name),
 								Pos:         expr.Value.Pos,
 								Expr:        expr.Query().Expr,

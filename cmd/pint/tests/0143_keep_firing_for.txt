@@ -16,9 +16,7 @@ Bug: duration required (rule/for)
 Bug: duration too long (rule/for)
   ---> rules/0001.yml:9 -> `13m`
 9 |   keep_firing_for: 13m
-                       ^^^
-                       This alert rule must have a `keep_firing_for` field with a maximum duration of
-                       10m.
+                       ^^^ The `keep_firing_for` field cannot be longer than 10m.
 
 level=INFO msg="Some problems are duplicated between rules and all the duplicates were hidden, pass `--show-duplicates` to see them" total=3 duplicates=1 shown=2
 level=INFO msg="Problems found" Bug=3

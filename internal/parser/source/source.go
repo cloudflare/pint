@@ -1232,7 +1232,7 @@ func (s *Source) requireDurationExprFeatures(de *promParser.DurationExpr) {
 	if de == nil {
 		return
 	}
-	s.requireFeature("duration_expr", de.PositionRange())
+	s.requireFeature(durationExprFeature, de.PositionRange())
 	walkDurationExprFeatures(s, de)
 }
 

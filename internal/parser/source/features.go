@@ -9,9 +9,10 @@ import (
 )
 
 const (
-	unquotedUTF8Names       = "unquoted_utf8_names"
-	RuleMetadataFeature     = "recording_rule_metadata"
-	RuleMetadataHelpFeature = "recording_rule_metadata_help"
+	durationExprFeature     = "Duration expression"
+	unquotedUTF8Names       = "Unquoted UTF-8 name"
+	RuleMetadataFeature     = "Recording rule metadata"
+	RuleMetadataHelpFeature = "Recording rule `help` metadata"
 )
 
 type PrometheusVersion struct {
@@ -252,7 +253,7 @@ func newDefaultFeatures() *Features {
 	})
 
 	// Duration expressions behind promql-duration-expr.
-	f.Register("duration_expr", FeatureVersion{
+	f.Register(durationExprFeature, FeatureVersion{
 		Flags:         []string{FeatureDurationExpr},
 		MinVersion:    ver(3, 4, 0),
 		StableVersion: ver(3, 14, 0),

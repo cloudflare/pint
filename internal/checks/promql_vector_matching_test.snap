@@ -335,7 +335,7 @@
     7 |     and on (cluster)
                 ^^^^^^^^^^^^
                 Using `on(cluster)` won't produce any results on `prom` Prometheus server at
-                https://simple.example.com because [series returned by this
+                https://simple.example.com because [series returned from the left hand side of the
                 query](https://simple.example.com/query?g0.expr=max+by+%28cluster%2C+env%29+%28increase%28error_total%5B10m%5D%29%29&&g0.tab=table)
                 don't have the `cluster` label.
     8 |     cluster_metadata{cluster="foo", environment="prod"} > 0
@@ -348,7 +348,8 @@
       See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: Using `on(cluster)` won't produce any results on `prom` Prometheus
-        server at https://simple.example.com because [series returned by this query](https://simple.example.com/query?g0.expr=max+by+%28cluster%2C+env%29+%28increase%28error_total%5B10m%5D%29%29&&g0.tab=table)
+        server at https://simple.example.com because [series returned from the left
+        hand side of the query](https://simple.example.com/query?g0.expr=max+by+%28cluster%2C+env%29+%28increase%28error_total%5B10m%5D%29%29&&g0.tab=table)
         don't have the `cluster` label.
       firstcolumn: 66
       lastcolumn: 77
@@ -370,7 +371,7 @@
     2 |   expr: ... * on(app_name) group_left(a,b,c) ...
                       ^^^^^^^^^^^^
                       Using `on(app_name)` won't produce any results on `prom` Prometheus server at
-                      https://simple.example.com because [series returned by this
+                      https://simple.example.com because [series returned from the left hand side of the
                       query](https://simple.example.com/query?g0.expr=%28memory_bytes+%2F+ignoring+%28job%29+memory_limit%29&&g0.tab=table)
                       don't have the `app_name` label.
   problem:
@@ -382,7 +383,8 @@
       See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: Using `on(app_name)` won't produce any results on `prom` Prometheus
-        server at https://simple.example.com because [series returned by this query](https://simple.example.com/query?g0.expr=%28memory_bytes+%2F+ignoring+%28job%29+memory_limit%29&&g0.tab=table)
+        server at https://simple.example.com because [series returned from the left
+        hand side of the query](https://simple.example.com/query?g0.expr=%28memory_bytes+%2F+ignoring+%28job%29+memory_limit%29&&g0.tab=table)
         don't have the `app_name` label.
       firstcolumn: 53
       lastcolumn: 64
@@ -515,7 +517,7 @@
     2 |   expr: foo / on(notfound) bar_with_notfound
                       ^^^^^^^^^^^^
                       Using `on(notfound)` won't produce any results on `prom` Prometheus server at
-                      https://simple.example.com because [series returned by this
+                      https://simple.example.com because [series returned from the left hand side of the
                       query](https://simple.example.com/query?g0.expr=foo&&g0.tab=table) don't have the
                       `notfound` label.
   problem:
@@ -527,7 +529,8 @@
       See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: Using `on(notfound)` won't produce any results on `prom` Prometheus
-        server at https://simple.example.com because [series returned by this query](https://simple.example.com/query?g0.expr=foo&&g0.tab=table)
+        server at https://simple.example.com because [series returned from the left
+        hand side of the query](https://simple.example.com/query?g0.expr=foo&&g0.tab=table)
         don't have the `notfound` label.
       firstcolumn: 7
       lastcolumn: 18
@@ -549,7 +552,8 @@
     2 |   expr: foo_with_notfound / on(notfound) bar
                                     ^^^^^^^^^^^^
                                     Using `on(notfound)` won't produce any results on `prom` Prometheus
-                                    server at https://simple.example.com because [series returned by this
+                                    server at https://simple.example.com because [series returned from the
+                                    right hand side of the
                                     query](https://simple.example.com/query?g0.expr=bar&&g0.tab=table) don't
                                     have the `notfound` label.
   problem:
@@ -561,7 +565,8 @@
       See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: Using `on(notfound)` won't produce any results on `prom` Prometheus
-        server at https://simple.example.com because [series returned by this query](https://simple.example.com/query?g0.expr=bar&&g0.tab=table)
+        server at https://simple.example.com because [series returned from the right
+        hand side of the query](https://simple.example.com/query?g0.expr=bar&&g0.tab=table)
         don't have the `notfound` label.
       firstcolumn: 21
       lastcolumn: 32
