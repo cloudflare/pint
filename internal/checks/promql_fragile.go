@@ -16,10 +16,9 @@ import (
 const (
 	FragileCheckName = "promql/fragile"
 
-	FragileCheckSamplingDetails = `Alerts are identified by labels, two alerts with identical sets of labels are identical.
-If two alerts have the same name but the rest of labels isn't 100% identical then they are two different alerts.
-If the same alert query returns results that over time have different labels on them then previous alert instances will resolve and new alerts will be fired.
-This can happen when using one of the aggregation operation like topk or bottomk as they can return a different time series each time they are evaluated.`
+	FragileCheckSamplingDetails = `Alerts are identified by their label set.
+When an alert query returns different labels on consecutive evaluations, Prometheus resolves the previous alert instances and fires new ones.
+Avoid sampling aggregations like ` + "`topk`" + `, ` + "`bottomk`" + `, ` + "`limitk`" + `, or ` + "`limit_ratio`" + ` in alerting rules, or aggregate the result to a fixed set of labels.`
 	FragileCheckPartialData = `When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
 Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
 If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -88,7 +87,7 @@ func (c FragileCheck) checkTopK(expr *parser.PromQLExpr, src *source.Source) (pr
 		Severity: Warning,
 		Diagnostics: []diags.Diagnostic{
 			{
-				Message:     fmt.Sprintf("Using `%s` to select time series might return different set of time series on every query, which would cause flapping alerts.", src.Operation()),
+				Message:     fmt.Sprintf("Using `%s` can return a different set of time series on each evaluation, which causes flapping alerts.", src.Operation()),
 				Pos:         expr.Value.Pos,
 				Expr:        expr.Query().Expr,
 				FirstColumn: int(src.Position.Start) + 1,

@@ -11,7 +11,7 @@ Fatal: PromQL syntax error (promql/syntax)
 5 |   expr: sum(errors_total) by )
                                  ^ unexpected right parenthesis ')'
 
-Warning: required label is being removed via aggregation (promql/aggregate)
+Warning: required label removed (promql/aggregate)
   ---> rules/1.yaml:16 -> `active` [+1 duplicates]
 16 |   expr: sum(errors_total) without(job)
                                        ^^^

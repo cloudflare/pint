@@ -62,6 +62,11 @@
 
 ---
 
+[TestRuleDependencyCheck/ignores_cross-group_dependency_for_removed_recording_rule - 1]
+[]
+
+---
+
 [TestRuleDependencyCheck/ignores_cross-group_dependency_when_other_rule_has_syntax_error - 1]
 []
 

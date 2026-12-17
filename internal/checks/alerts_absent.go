@@ -17,7 +17,9 @@ import (
 
 const (
 	AlertsAbsentCheckName    = "alerts/absent"
-	AlertsAbsentCheckDetails = "When Prometheus restarts this alert rule might be evaluated before your service is scraped, which can cause false positives from absent() call.\nAdding a `for` option that is at least 2x scrape interval will prevent this from happening."
+	AlertsAbsentCheckDetails = `When Prometheus restarts, it can evaluate this rule before the target is scraped.
+Until the first scrape completes, ` + "`absent()`" + ` returns a result and triggers a false positive alert.
+Adding a ` + "`for`" + ` duration of at least twice the scrape interval gives Prometheus time to scrape the target before firing.`
 )
 
 func NewAlertsAbsentCheck(prom *promapi.FailoverGroup) AlertsAbsentCheck {
@@ -123,29 +125,41 @@ func (c AlertsAbsentCheck) Check(ctx context.Context, entry *discovery.Entry, _ 
 			continue
 		}
 
-		dgs := []diags.Diagnostic{
-			{
-				Message:     "Using `absent()` might cause false positive alerts when Prometheus restarts.",
-				Pos:         entry.Rule.AlertingRule.Expr.Value.Pos,
-				Expr:        entry.Rule.AlertingRule.Expr.Query().Expr,
-				FirstColumn: int(call.PosRange.Start) + 1,
-				LastColumn:  int(call.PosRange.End),
-				Kind:        diags.Issue,
-			},
-		}
+		var dgs []diags.Diagnostic
+		scrapeInterval := output.HumanizeDuration(cfg.Config.Global.ScrapeInterval)
 		if forVal > 0 {
 			summary = "absent() based alert with insufficient for"
-			dgs = append(dgs, diags.Diagnostic{
-				Message: fmt.Sprintf("Use a value that's at least twice Prometheus scrape interval (`%s`).",
-					output.HumanizeDuration(cfg.Config.Global.ScrapeInterval)),
-				Pos:         entry.Rule.AlertingRule.For.Pos,
-				Expr:        nil,
-				FirstColumn: 1,
-				LastColumn:  entry.Rule.AlertingRule.For.Pos.Len(),
-				Kind:        diags.Issue,
-			})
+			dgs = []diags.Diagnostic{
+				{
+					Message:     "Alert uses `absent()` with a `for` duration shorter than 2x the scrape interval, which can trigger false positives when Prometheus restarts.",
+					Pos:         entry.Rule.AlertingRule.Expr.Value.Pos,
+					Expr:        entry.Rule.AlertingRule.Expr.Query().Expr,
+					FirstColumn: int(call.PosRange.Start) + 1,
+					LastColumn:  int(call.PosRange.End),
+					Kind:        diags.Issue,
+				},
+				{
+					Message:     fmt.Sprintf("Set `for` to at least 2x the scrape interval (`%s`).", scrapeInterval),
+					Pos:         entry.Rule.AlertingRule.For.Pos,
+					Expr:        nil,
+					FirstColumn: 1,
+					LastColumn:  entry.Rule.AlertingRule.For.Pos.Len(),
+					Kind:        diags.Issue,
+				},
+			}
 		} else {
 			summary = "absent() based alert without for"
+			dgs = []diags.Diagnostic{
+				{
+					Message: fmt.Sprintf("Alert uses `absent()` without a `for` duration, which can trigger false positives when Prometheus restarts. Set `for` to at least 2x the scrape interval (`%s`).",
+						scrapeInterval),
+					Pos:         entry.Rule.AlertingRule.Expr.Value.Pos,
+					Expr:        entry.Rule.AlertingRule.Expr.Query().Expr,
+					FirstColumn: int(call.PosRange.Start) + 1,
+					LastColumn:  int(call.PosRange.End),
+					Kind:        diags.Issue,
+				},
+			}
 		}
 
 		problems = append(problems, Problem{

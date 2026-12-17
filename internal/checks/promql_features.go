@@ -16,9 +16,9 @@ import (
 )
 
 const (
-	FeaturesCheckName    = "promql/features"
-	FeaturesCheckDetails = `This query uses PromQL features that require feature flags to be enabled on the Prometheus server via ` + "`--enable-feature=...`" + ` flag.
-[Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.`
+	FeaturesCheckName           = "promql/features"
+	FeaturesCheckDetails        = "See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/) for details on enabling experimental features."
+	FeaturesCheckVersionDetails = "This feature is not available in the running Prometheus version."
 )
 
 func NewFeaturesCheck(prom *promapi.FailoverGroup) FeaturesCheck {
@@ -109,6 +109,13 @@ func (c FeaturesCheck) Check(ctx context.Context, entry *discovery.Entry, _ []*d
 			severity = Warning
 		}
 
+		summary := "required feature flag not enabled"
+		details := FeaturesCheckDetails
+		if versionTooOld {
+			summary = "feature not supported by Prometheus version"
+			details = FeaturesCheckVersionDetails
+		}
+
 		msg := featureMessage(req.name, fv, c.prom.Name(), flags.URI, serverVersion)
 		for i := range req.diags {
 			req.diags[i].Message = msg
@@ -117,8 +124,8 @@ func (c FeaturesCheck) Check(ctx context.Context, entry *discovery.Entry, _ []*d
 			Anchor:      AnchorAfter,
 			Lines:       req.lines,
 			Reporter:    c.Reporter(),
-			Summary:     "required feature flag not enabled",
-			Details:     FeaturesCheckDetails,
+			Summary:     summary,
+			Details:     details,
 			Severity:    severity,
 			Diagnostics: req.diags,
 		})

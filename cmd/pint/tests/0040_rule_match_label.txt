@@ -18,7 +18,7 @@ level=DEBUG msg="Found alerting rule" path=rules/rules.yml alert=ignore lines=9-
 level=DEBUG msg="Configured checks for rule" enabled=["promql/syntax","alerts/for","alerts/comparison","alerts/template","promql/fragile","promql/regexp","rule/dependency","promql/impossible","promql/nan","group/interval","labels/reserved"] path=rules/rules.yml rule=ignore
 level=DEBUG msg="Found alerting rule" path=rules/rules.yml alert=match lines=12-15 state=noop
 level=DEBUG msg="Configured checks for rule" enabled=["promql/syntax","alerts/for","alerts/comparison","alerts/template","promql/fragile","promql/regexp","rule/dependency","promql/impossible","promql/nan","group/interval","labels/reserved","promql/aggregate(job:true)"] path=rules/rules.yml rule=match
-Warning: required label is being removed via aggregation (promql/aggregate)
+Warning: required label removed (promql/aggregate)
   ---> rules/rules.yml:5 -> `match` [+1 duplicates]
 5 |   expr: sum(foo)
             ^^^ Query is using aggregation that removes all labels.

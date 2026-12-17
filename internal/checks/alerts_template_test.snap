@@ -40,19 +40,22 @@
                 ^^^^^^^^^^^^^^^^ `rate()` will produce results that are hard for humans to read.
       |   [...]
     5 |     summary: "{{ $value | first }} errors"
-                         ^^^^^^ Use one of the humanize template functions to make the result more readable.
+                         ^^^^^^
+                         Format this value with a template function such as `humanize` or `printf` to make
+                         it easier to read.
   problem:
     reporter: alerts/template
-    summary: use humanize filters for the results
-    details: '[Click here](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
-      for a full list of all available template functions.'
+    summary: unformatted value in template
+    details: See the [Prometheus template reference](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
+      for available formatting functions (`humanize`, `humanize1024`, `humanizeDuration`,
+      `humanizePercentage`, `printf`).
     diagnostics:
     - message: '`rate()` will produce results that are hard for humans to read.'
       firstcolumn: 1
       lastcolumn: 16
       kind: 1
-    - message: Use one of the humanize template functions to make the result more
-        readable.
+    - message: Format this value with a template function such as `humanize` or `printf`
+        to make it easier to read.
       firstcolumn: 4
       lastcolumn: 9
       kind: 0
@@ -1677,20 +1680,21 @@
       |   [...]
     5 |     summary: Seeing {{ printf "%f" 2 }}{{ $value }} instances with errors
                                                   ^^^^^^
-                                                  Use one of the humanize template functions to make the
-                                                  result more readable.
+                                                  Format this value with a template function such as
+                                                  `humanize` or `printf` to make it easier to read.
   problem:
     reporter: alerts/template
-    summary: use humanize filters for the results
-    details: '[Click here](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
-      for a full list of all available template functions.'
+    summary: unformatted value in template
+    details: See the [Prometheus template reference](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
+      for available formatting functions (`humanize`, `humanize1024`, `humanizeDuration`,
+      `humanizePercentage`, `printf`).
     diagnostics:
     - message: '`rate()` will produce results that are hard for humans to read.'
       firstcolumn: 1
       lastcolumn: 22
       kind: 1
-    - message: Use one of the humanize template functions to make the result more
-        readable.
+    - message: Format this value with a template function such as `humanize` or `printf`
+        to make it easier to read.
       firstcolumn: 30
       lastcolumn: 35
       kind: 0
@@ -2078,19 +2082,21 @@
       |   [...]
     5 |     summary: "Seeing {{ .Value }} errors"
                                 ^^^^^^
-                                Use one of the humanize template functions to make the result more readable.
+                                Format this value with a template function such as `humanize` or `printf` to
+                                make it easier to read.
   problem:
     reporter: alerts/template
-    summary: use humanize filters for the results
-    details: '[Click here](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
-      for a full list of all available template functions.'
+    summary: unformatted value in template
+    details: See the [Prometheus template reference](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
+      for available formatting functions (`humanize`, `humanize1024`, `humanizeDuration`,
+      `humanizePercentage`, `printf`).
     diagnostics:
     - message: '`irate()` will produce results that are hard for humans to read.'
       firstcolumn: 1
       lastcolumn: 17
       kind: 1
-    - message: Use one of the humanize template functions to make the result more
-        readable.
+    - message: Format this value with a template function such as `humanize` or `printf`
+        to make it easier to read.
       firstcolumn: 11
       lastcolumn: 16
       kind: 0
@@ -2116,19 +2122,21 @@
       |   [...]
     5 |     summary: "Seeing {{ .Value }} errors"
                                 ^^^^^^
-                                Use one of the humanize template functions to make the result more readable.
+                                Format this value with a template function such as `humanize` or `printf` to
+                                make it easier to read.
   problem:
     reporter: alerts/template
-    summary: use humanize filters for the results
-    details: '[Click here](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
-      for a full list of all available template functions.'
+    summary: unformatted value in template
+    details: See the [Prometheus template reference](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
+      for available formatting functions (`humanize`, `humanize1024`, `humanizeDuration`,
+      `humanizePercentage`, `printf`).
     diagnostics:
     - message: '`deriv()` will produce results that are hard for humans to read.'
       firstcolumn: 1
       lastcolumn: 17
       kind: 1
-    - message: Use one of the humanize template functions to make the result more
-        readable.
+    - message: Format this value with a template function such as `humanize` or `printf`
+        to make it easier to read.
       firstcolumn: 11
       lastcolumn: 16
       kind: 0
@@ -2154,19 +2162,21 @@
       |   [...]
     5 |     summary: "Seeing {{ $value }} errors"
                                 ^^^^^^
-                                Use one of the humanize template functions to make the result more readable.
+                                Format this value with a template function such as `humanize` or `printf` to
+                                make it easier to read.
   problem:
     reporter: alerts/template
-    summary: use humanize filters for the results
-    details: '[Click here](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
-      for a full list of all available template functions.'
+    summary: unformatted value in template
+    details: See the [Prometheus template reference](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
+      for available formatting functions (`humanize`, `humanize1024`, `humanizeDuration`,
+      `humanizePercentage`, `printf`).
     diagnostics:
     - message: '`rate()` will produce results that are hard for humans to read.'
       firstcolumn: 1
       lastcolumn: 16
       kind: 1
-    - message: Use one of the humanize template functions to make the result more
-        readable.
+    - message: Format this value with a template function such as `humanize` or `printf`
+        to make it easier to read.
       firstcolumn: 11
       lastcolumn: 16
       kind: 0
@@ -2192,20 +2202,21 @@
       |   [...]
     5 |     summary: "{{ $foo := $value }}{{ $bar := $foo }} Seeing {{ $bar }} errors"
                                                                        ^^^^
-         Use one of the humanize template functions to make the result more
-         readable.
+           Format this value with a template function such as `humanize` or
+           `printf` to make it easier to read.
   problem:
     reporter: alerts/template
-    summary: use humanize filters for the results
-    details: '[Click here](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
-      for a full list of all available template functions.'
+    summary: unformatted value in template
+    details: See the [Prometheus template reference](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/)
+      for available formatting functions (`humanize`, `humanize1024`, `humanizeDuration`,
+      `humanizePercentage`, `printf`).
     diagnostics:
     - message: '`rate()` will produce results that are hard for humans to read.'
       firstcolumn: 1
       lastcolumn: 16
       kind: 1
-    - message: Use one of the humanize template functions to make the result more
-        readable.
+    - message: Format this value with a template function such as `humanize` or `printf`
+        to make it easier to read.
       firstcolumn: 50
       lastcolumn: 53
       kind: 0

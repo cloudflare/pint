@@ -7,7 +7,7 @@ cmp stderr stderr.txt
 [2mlevel=[0m[97mINFO[0m [2mmsg=[0m[97m"Loading configuration file"[0m [2mpath=[0m[96m.pint.hcl[0m
 [2mlevel=[0m[97mINFO[0m [2mmsg=[0m[97m"Finding all rules to check"[0m [2mpaths=[0m[96m["rules"][0m
 [2mlevel=[0m[97mINFO[0m [2mmsg=[0m[97m"Checking Prometheus rules"[0m [2mentries=[0m[94m15[0m [2mworkers=[0m[94m10[0m [2monline=[0m[94mtrue[0m
-[93mWarning: [0m[1mrequired label is being removed via aggregation[0m[95m (promql/aggregate)
+[93mWarning: [0m[1mrequired label removed[0m[95m (promql/aggregate)
 [0m[96m  ---> rules/0001.yml[0m[96m:2[0m[1m -> `colo_job:fl_cf_html_bytes_in:rate10m`[0m
 [97m[97m2 | [0m  expr: sum(...) WITHOUT (colo_id, instance, node_type, region, node_status, job, colo_name)
 [93m                                                                                 ^^^[0m
@@ -16,14 +16,14 @@ cmp stderr stderr.txt
       [93mremoved from the results.[0m
       [93m`job` label is required and should be preserved when aggregating all rules.[0m
 [0m
-[93mWarning: [0m[1mlabel must be removed in aggregations[0m[95m (promql/aggregate)
+[93mWarning: [0m[1mdisallowed label preserved[0m[95m (promql/aggregate)
 [0m[96m  ---> rules/0001.yml[0m[96m:6[0m[1m -> `colo_job:foo:irate3m`[0m [94m[+3 duplicates][0m
 [97m[97m6 | [0m  expr: sum(irate(foo[3m])) WITHOUT (colo_id)
 [93m                                ^^^^^^^[0m
                                 [93m`instance` label should be removed when aggregating `colo(?:_.+)?:.+`[0m
                                 [93mrules.[0m
 [0m
-[93mWarning: [0m[1mrequired label is being removed via aggregation[0m[95m (promql/aggregate)
+[93mWarning: [0m[1mrequired label removed[0m[95m (promql/aggregate)
 [0m[96m  ---> rules/0003.yaml[0m[96m:11[0m[1m -> `colo_job:up:count`[0m [94m[+1 duplicates][0m
 [97m[97m11 | [0m  expr: sum(foo) without(job)
 [93m                              ^^^[0m
@@ -36,7 +36,7 @@ cmp stderr stderr.txt
 [97m[97m14 | [0m  expr: sum(foo) by ())
 [91m                           ^[0m [91munexpected right parenthesis ')'[0m
 [0m
-[93mWarning: [0m[1mrequired label is being removed via aggregation[0m[95m (promql/aggregate)
+[93mWarning: [0m[1mrequired label removed[0m[95m (promql/aggregate)
 [0m[96m  ---> rules/0003.yaml[0m[96m:23-25[0m[1m -> `colo:multiline`[0m [94m[+1 duplicates][0m
 [97m[97m23 | [0m    sum(
 [97m24 | [0m      multiline
@@ -46,7 +46,7 @@ cmp stderr stderr.txt
                    [93m`without(...)` will be removed from the results.[0m
                    [93m`job` label is required and should be preserved when aggregating all rules.[0m
 [0m
-[93mWarning: [0m[1mrequired label is being removed via aggregation[0m[95m (promql/aggregate)
+[93mWarning: [0m[1mrequired label removed[0m[95m (promql/aggregate)
 [0m[96m  ---> rules/0003.yaml[0m[96m:40[0m[1m -> `colo_job:up:byinstance`[0m
 [97m[97m40 | [0m  expr: sum(byinstance) by(instance)
 [93m                             ^^[0m

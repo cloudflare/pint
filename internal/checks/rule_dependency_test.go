@@ -686,6 +686,29 @@ func TestRuleDependencyCheck(t *testing.T) {
     expr: sum(bar)
 `, discovery.Noop, "base.yaml", "base.yaml"),
 		},
+		{
+			// Removed recording rule that depends on a rule in another group.
+			// Expected: no cross-group dependency warning.
+			description: "ignores cross-group dependency for removed recording rule",
+			content: `groups:
+- name: aggregations
+  rules:
+  - record: foo:rate
+    expr: rate(foo:sum[5m])
+`,
+			state: discovery.Removed,
+			checker: func(_ *promapi.FailoverGroup) checks.RuleChecker {
+				return checks.NewRuleDependencyCheck()
+			},
+			prometheus: newSimpleProm,
+			problems:   false,
+			entries: parseWithStatePath(`groups:
+- name: base
+  rules:
+  - record: foo:sum
+    expr: sum(foo)
+`, discovery.Noop, "base.yaml", "base.yaml"),
+		},
 	}
 
 	runTests(t, testCases)
