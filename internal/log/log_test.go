@@ -46,3 +46,30 @@ func TestParseLevel(t *testing.T) {
 		})
 	}
 }
+
+func TestParseFormat(t *testing.T) {
+	type testCaseT struct {
+		s      string
+		err    string
+		format log.Format
+	}
+
+	testCases := []testCaseT{
+		{s: "xxx", format: log.FormatText, err: `"xxx" is not a valid log format`},
+		{s: "yaml", format: log.FormatText, err: `"yaml" is not a valid log format`},
+		{s: "text", format: log.FormatText},
+		{s: "json", format: log.FormatJSON},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.s, func(t *testing.T) {
+			f, err := log.ParseFormat(tc.s)
+			if tc.err != "" {
+				require.EqualError(t, err, tc.err)
+			} else {
+				require.NoError(t, err)
+				require.Equal(t, tc.format, f)
+			}
+		})
+	}
+}

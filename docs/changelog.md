@@ -13,6 +13,7 @@
   `bitxor` operators.
 - `promql/features` now checks recording rule `metadata` version and feature flag
   requirements (`metadata-wal-records` and `type-and-unit-labels`).
+- Added JSON logging support via the `--log-format` flag - [#1107](https://github.com/cloudflare/pint/issues/1107).
 
 ### Changed
 

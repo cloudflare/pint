@@ -23,15 +23,26 @@ type handler struct {
 	noColor bool
 }
 
-func newHandler(dst io.Writer, level slog.Level, noColor bool) *handler {
-	h := handler{
-		mtx:     sync.Mutex{},
-		dst:     dst,
-		level:   level,
-		noColor: noColor,
-		escaper: strings.NewReplacer(`"`, `\"`),
+func newHandler(dst io.Writer, level slog.Level, format Format, noColor bool) slog.Handler {
+	if format == FormatText {
+		return &handler{
+			mtx:     sync.Mutex{},
+			dst:     dst,
+			level:   level,
+			noColor: noColor,
+			escaper: strings.NewReplacer(`"`, `\"`),
+		}
 	}
-	return &h
+	return slog.NewJSONHandler(dst, &slog.HandlerOptions{
+		AddSource: false,
+		Level:     level,
+		ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {
+			if len(groups) == 0 && a.Key == slog.TimeKey {
+				return slog.Attr{Key: "", Value: slog.Value{}}
+			}
+			return a
+		},
+	})
 }
 
 func (h *handler) Enabled(_ context.Context, level slog.Level) bool {

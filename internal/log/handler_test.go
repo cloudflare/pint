@@ -16,6 +16,7 @@ import (
 func TestHandler(t *testing.T) {
 	type testCaseT struct {
 		run      func(l *slog.Logger)
+		format   Format
 		expected string
 		noColor  bool
 	}
@@ -118,12 +119,44 @@ func TestHandler(t *testing.T) {
 			},
 			expected: "level=ERROR msg=bar err=error\n",
 		},
+		{
+			format: FormatJSON,
+			run: func(l *slog.Logger) {
+				l.Debug("foo", slog.Int("count", 5))
+			},
+			expected: "{\"level\":\"DEBUG\",\"msg\":\"foo\",\"count\":5}\n",
+		},
+		{
+			format: FormatJSON,
+			run: func(l *slog.Logger) {
+				l.Info("bar", slog.String("string", "a b c"), slog.Any("list", []int{1, 2, 3}))
+			},
+			expected: "{\"level\":\"INFO\",\"msg\":\"bar\",\"string\":\"a b c\",\"list\":[1,2,3]}\n",
+		},
+		{
+			format: FormatJSON,
+			run: func(l *slog.Logger) {
+				l.Error("bar", slog.Any("err", errors.New("error")))
+			},
+			expected: "{\"level\":\"ERROR\",\"msg\":\"bar\",\"err\":\"error\"}\n",
+		},
+		{
+			format: FormatJSON,
+			run: func(l *slog.Logger) {
+				l.Info("bar", slog.Group("group", slog.String("time", "keep")))
+			},
+			expected: "{\"level\":\"INFO\",\"msg\":\"bar\",\"group\":{\"time\":\"keep\"}}\n",
+		},
 	}
 
 	for i, tc := range testCases {
 		t.Run(strconv.Itoa(i), func(t *testing.T) {
+			format := tc.format
+			if format == "" {
+				format = FormatText
+			}
 			dst := bytes.NewBufferString("")
-			tc.run(slog.New(newHandler(dst, slog.LevelDebug.Level(), tc.noColor)))
+			tc.run(slog.New(newHandler(dst, slog.LevelDebug.Level(), format, tc.noColor)))
 			require.Equal(t, tc.expected, dst.String())
 		})
 	}
@@ -137,7 +170,7 @@ func (w failWriter) Write(_ []byte) (int, error) {
 
 // Verify that Handle returns an error when the underlying writer fails.
 func TestHandlerWriteError(t *testing.T) {
-	h := newHandler(failWriter{}, slog.LevelDebug.Level(), true)
+	h := newHandler(failWriter{}, slog.LevelDebug.Level(), FormatText, true)
 	r := slog.NewRecord(time.Now(), slog.LevelInfo, "bar", 0)
 	err := h.Handle(context.Background(), r)
 	require.EqualError(t, err, "failed to write buffer: write error")
