@@ -1242,13 +1242,11 @@ func TestCommentsCommonPaths(t *testing.T) {
 			description: "returns an error on HTTP response timeout",
 			branch:      "fakeBranch",
 			token:       "fakeToken",
-			timeout:     time.Second,
+			timeout:     50 * time.Millisecond,
 			maxComments: 50,
 			reports:     []Report{fooReport},
-			httpHandler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-				time.Sleep(time.Second * 2)
-				w.WriteHeader(http.StatusBadRequest)
-				_, _ = w.Write([]byte("Bad Request"))
+			httpHandler: http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+				<-r.Context().Done()
 			}),
 			errorHandler: func(err error) error {
 				if err != nil && strings.HasSuffix(err.Error(), "context deadline exceeded") {

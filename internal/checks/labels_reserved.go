@@ -53,10 +53,10 @@ func (c LabelsReservedCheck) Check(_ context.Context, entry *discovery.Entry, _ 
 		var msg, details string
 		switch {
 		case label.Key.Value == model.MetricTypeLabel || label.Key.Value == model.MetricUnitLabel:
-			msg = fmt.Sprintf("`%s` is a reserved label. Prometheus sets it from metric metadata and removes it from alerts.", label.Key.Value)
+			msg = fmt.Sprintf("`%s` is a reserved label.", label.Key.Value)
 			details = LabelsReservedCheckDetails
 		case strings.HasPrefix(label.Key.Value, "__"):
-			msg = fmt.Sprintf("`%s` is a reserved label. Label names starting with `__` are reserved for internal use.", label.Key.Value)
+			msg = fmt.Sprintf("`%s` is a reserved label.", label.Key.Value)
 			details = LabelsReservedConventionDetails
 		default:
 			continue

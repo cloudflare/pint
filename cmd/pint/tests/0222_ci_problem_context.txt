@@ -91,7 +91,7 @@ body: |-
   :warning: **Warning** reported by [pint](https://cloudflare.github.io/pint/) **promql/aggregate** check.
 
   <details>
-  <summary>required label is being removed via aggregation</summary>
+  <summary>required label removed</summary>
 
   ```yaml
   5 |     expr: count by (a, b, c) (bar)

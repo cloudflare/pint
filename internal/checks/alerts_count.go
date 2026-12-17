@@ -17,12 +17,11 @@ const (
 	AlertsCheckName = "alerts/count"
 )
 
-func NewAlertsCheck(prom *promapi.FailoverGroup, lookBack, step, resolve time.Duration, minCount int, comment string, severity Severity) AlertsCheck {
+func NewAlertsCheck(prom *promapi.FailoverGroup, lookBack, step time.Duration, minCount int, comment string, severity Severity) AlertsCheck {
 	return AlertsCheck{
 		prom:     prom,
 		lookBack: lookBack,
 		step:     step,
-		resolve:  resolve,
 		minCount: minCount,
 		comment:  comment,
 		severity: severity,
@@ -36,7 +35,6 @@ type AlertsCheck struct {
 	instance string
 	lookBack time.Duration
 	step     time.Duration
-	resolve  time.Duration
 	minCount int
 	severity Severity
 }

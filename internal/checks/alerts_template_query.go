@@ -84,7 +84,7 @@ func (c TemplateCheck) templateQueryLabelProblems(rule parser.Rule, label *parse
 			problems = append(problems, c.nonExistentLabelProblem(
 				rule,
 				diags.Diagnostic{
-					Message:     fmt.Sprintf("The template query is using `%s` label but the query results won't have this label.", ql.name),
+					Message:     fmt.Sprintf("The template is using `%s` label from the query result, but the query results won't have this label.", ql.name),
 					Pos:         label.Value.Pos,
 					Expr:        nil,
 					FirstColumn: int(ql.pos.Start) + 1,

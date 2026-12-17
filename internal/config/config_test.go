@@ -913,7 +913,6 @@ rule {
   alerts {
 	range      = "1h"
 	step       = "1m"
-	resolve    = "5m"
   }
 }
 checks {
@@ -953,7 +952,6 @@ rule {
   alerts {
 	range      = "1h"
 	step       = "1m"
-	resolve    = "5m"
   }
 }
 checks {
@@ -984,7 +982,6 @@ rule {
   alerts {
 	range      = "1h"
 	step       = "1m"
-	resolve    = "5m"
   }
 }
 checks {
@@ -1021,7 +1018,6 @@ rule {
   alerts {
 	range      = "1h"
 	step       = "1m"
-	resolve    = "5m"
   }
 }
 prometheus "prom1" {
@@ -1058,7 +1054,6 @@ rule {
   alerts {
 	range      = "1h"
 	step       = "1m"
-	resolve    = "5m"
   }
 }
 prometheus "prom1" {
@@ -1508,7 +1503,6 @@ rule {
   alerts {
     range    = "1d"
     step     = "1m"
-    resolve  = "5m"
   }
 }
 `,
@@ -1533,7 +1527,6 @@ rule {
   alerts {
     range    = "1d"
     step     = "1m"
-    resolve  = "5m"
 	minCount = 100
 	comment  = "this is rule comment"
 	severity = "bug"
@@ -2040,7 +2033,6 @@ func TestConfigErrors(t *testing.T) {
   alerts {
     range   = "abc"
 	step    = "abc"
-	resolve = "abc"
   }
 }`,
 			err: `not a valid duration string: "abc"`,
@@ -2050,7 +2042,6 @@ func TestConfigErrors(t *testing.T) {
   alerts {
     range    = "1d"
 	step     = "5m"
-	resolve  = "5m"
 	minCount = -10
   }
 }`,
@@ -2061,7 +2052,6 @@ func TestConfigErrors(t *testing.T) {
   alerts {
     range    = "1d"
 	step     = "5m"
-	resolve  = "5m"
 	severity = "bug"
   }
 }`,
@@ -2355,6 +2345,15 @@ func TestConfigErrors(t *testing.T) {
   }
 }`,
 			err: "unknown severity: xxx",
+		},
+		{
+			config: `rule {
+  report {
+    comment = "foo"
+	severity = ""
+  }
+}`,
+			err: "unknown severity: ",
 		},
 		{
 			config: `rule {

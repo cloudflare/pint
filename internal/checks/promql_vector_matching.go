@@ -21,9 +21,9 @@ import (
 
 const (
 	VectorMatchingCheckName    = "promql/vector_matching"
-	VectorMatchingCheckDetails = `Trying to match two different time series together will only work if both have the exact same set of labels.
-You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-[Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.`
+	VectorMatchingCheckDetails = `Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+You can match time series with different labels using vector matching modifiers.
+See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.`
 )
 
 func NewVectorMatchingCheck(prom *promapi.FailoverGroup) VectorMatchingCheck {
@@ -192,7 +192,7 @@ func (c VectorMatchingCheck) checkNode(ctx context.Context, rule parser.Rule, ex
 						Diagnostics: []diags.Diagnostic{
 							{
 								Message: fmt.Sprintf(
-									"Using `on(%s)` won't produce any results on %s because [series returned by this query](%s) don't have the `%s` label.",
+									"Using `on(%s)` won't produce any results on %s because [series returned from the left hand side of the query](%s) don't have the `%s` label.",
 									name, promText(c.prom.Name(), qr.URI), link, name,
 								),
 								Pos:         expr.Value.Pos,
@@ -218,7 +218,7 @@ func (c VectorMatchingCheck) checkNode(ctx context.Context, rule parser.Rule, ex
 						Severity: Bug,
 						Diagnostics: []diags.Diagnostic{
 							{
-								Message: fmt.Sprintf("Using `on(%s)` won't produce any results on %s because [series returned by this query](%s) don't have the `%s` label.",
+								Message: fmt.Sprintf("Using `on(%s)` won't produce any results on %s because [series returned from the right hand side of the query](%s) don't have the `%s` label.",
 									name, promText(c.prom.Name(), qr.URI), link, name),
 								Pos:         expr.Value.Pos,
 								Expr:        expr.Query().Expr,
@@ -261,8 +261,8 @@ func (c VectorMatchingCheck) checkNode(ctx context.Context, rule parser.Rule, ex
 			if n.VectorMatching.Card == promParser.CardOneToMany {
 				rhsDiag = diags.Diagnostic{
 					Message: fmt.Sprintf(
-						"The right hand side of the query on %s returns labels: `%s`, which don't match the left hand side labels: `%s`. This query will never return any results.",
-						promText(c.prom.Name(), qr.URI), r, l,
+						"The right hand side of the query on %s returns labels: `%s`, which don't match the left hand side. This query will never return any results.",
+						promText(c.prom.Name(), qr.URI), r,
 					),
 					Pos:         expr.Value.Pos,
 					Expr:        expr.Query().Expr,
@@ -284,8 +284,8 @@ func (c VectorMatchingCheck) checkNode(ctx context.Context, rule parser.Rule, ex
 			} else {
 				lhsDiag = diags.Diagnostic{
 					Message: fmt.Sprintf(
-						"The left hand side of the query on %s returns labels: `%s`, which don't match the right hand side labels: `%s`. This query will never return any results.",
-						promText(c.prom.Name(), qr.URI), l, r,
+						"The left hand side of the query on %s returns labels: `%s`, which don't match the right hand side. This query will never return any results.",
+						promText(c.prom.Name(), qr.URI), l,
 					),
 					Pos:         expr.Value.Pos,
 					Expr:        expr.Query().Expr,

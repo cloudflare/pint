@@ -123,8 +123,8 @@ cross-group dependencies.
 ### `ignoreGroupMismatch`
 
 A list of regular expressions matching metric names that should be ignored
-when checking for cross-group dependencies. Metrics matching any of these
-patterns won't trigger a warning when used by a recording rule from a different
+when checking for cross-group dependencies. Each pattern is fully anchored (`^pattern$`).
+Metrics matching any of these patterns won't trigger a warning when used by a recording rule from a different
 group.
 
 Example:

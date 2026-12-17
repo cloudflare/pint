@@ -9,9 +9,7 @@
         __unit__: seconds
   output: |
     4 |     __type__: counter
-            ^^^^^^^^
-            `__type__` is a reserved label. Prometheus sets it from metric metadata and removes it from
-            alerts.
+            ^^^^^^^^ `__type__` is a reserved label.
   problem:
     reporter: labels/reserved
     summary: reserved label
@@ -19,8 +17,7 @@
       Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
       Recording rules overwrite them with metric metadata.
     diagnostics:
-    - message: '`__type__` is a reserved label. Prometheus sets it from metric metadata
-        and removes it from alerts.'
+    - message: '`__type__` is a reserved label.'
       firstcolumn: 1
       lastcolumn: 8
       kind: 0
@@ -38,9 +35,7 @@
         __unit__: seconds
   output: |
     5 |     __unit__: seconds
-            ^^^^^^^^
-            `__unit__` is a reserved label. Prometheus sets it from metric metadata and removes it from
-            alerts.
+            ^^^^^^^^ `__unit__` is a reserved label.
   problem:
     reporter: labels/reserved
     summary: reserved label
@@ -48,8 +43,7 @@
       Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
       Recording rules overwrite them with metric metadata.
     diagnostics:
-    - message: '`__unit__` is a reserved label. Prometheus sets it from metric metadata
-        and removes it from alerts.'
+    - message: '`__unit__` is a reserved label.'
       firstcolumn: 1
       lastcolumn: 8
       kind: 0
@@ -70,9 +64,7 @@
         __type__: counter
   output: |
     4 |     __type__: counter
-            ^^^^^^^^
-            `__type__` is a reserved label. Prometheus sets it from metric metadata and removes it from
-            alerts.
+            ^^^^^^^^ `__type__` is a reserved label.
   problem:
     reporter: labels/reserved
     summary: reserved label
@@ -80,8 +72,7 @@
       Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
       Recording rules overwrite them with metric metadata.
     diagnostics:
-    - message: '`__type__` is a reserved label. Prometheus sets it from metric metadata
-        and removes it from alerts.'
+    - message: '`__type__` is a reserved label.'
       firstcolumn: 1
       lastcolumn: 8
       kind: 0
@@ -111,9 +102,7 @@
         expr: up
   output: |
     4 |     __type__: counter
-            ^^^^^^^^
-            `__type__` is a reserved label. Prometheus sets it from metric metadata and removes it from
-            alerts.
+            ^^^^^^^^ `__type__` is a reserved label.
   problem:
     reporter: labels/reserved
     summary: reserved label
@@ -121,8 +110,7 @@
       Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
       Recording rules overwrite them with metric metadata.
     diagnostics:
-    - message: '`__type__` is a reserved label. Prometheus sets it from metric metadata
-        and removes it from alerts.'
+    - message: '`__type__` is a reserved label.'
       firstcolumn: 1
       lastcolumn: 8
       kind: 0
@@ -143,9 +131,7 @@
         expr: up
   output: |
     5 |     __unit__: seconds
-            ^^^^^^^^
-            `__unit__` is a reserved label. Prometheus sets it from metric metadata and removes it from
-            alerts.
+            ^^^^^^^^ `__unit__` is a reserved label.
   problem:
     reporter: labels/reserved
     summary: reserved label
@@ -153,8 +139,7 @@
       Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
       Recording rules overwrite them with metric metadata.
     diagnostics:
-    - message: '`__unit__` is a reserved label. Prometheus sets it from metric metadata
-        and removes it from alerts.'
+    - message: '`__unit__` is a reserved label.'
       firstcolumn: 1
       lastcolumn: 8
       kind: 0
@@ -181,9 +166,7 @@
         __unit__: seconds
   output: |
     4 |     __type__: counter
-            ^^^^^^^^
-            `__type__` is a reserved label. Prometheus sets it from metric metadata and removes it from
-            alerts.
+            ^^^^^^^^ `__type__` is a reserved label.
   problem:
     reporter: labels/reserved
     summary: reserved label
@@ -191,8 +174,7 @@
       Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
       Recording rules overwrite them with metric metadata.
     diagnostics:
-    - message: '`__type__` is a reserved label. Prometheus sets it from metric metadata
-        and removes it from alerts.'
+    - message: '`__type__` is a reserved label.'
       firstcolumn: 1
       lastcolumn: 8
       kind: 0
@@ -210,9 +192,7 @@
         __unit__: seconds
   output: |
     5 |     __unit__: seconds
-            ^^^^^^^^
-            `__unit__` is a reserved label. Prometheus sets it from metric metadata and removes it from
-            alerts.
+            ^^^^^^^^ `__unit__` is a reserved label.
   problem:
     reporter: labels/reserved
     summary: reserved label
@@ -220,8 +200,7 @@
       Prometheus removes the `__type__` and `__unit__` labels from alert labels and from `ALERTS` and `ALERTS_FOR_STATE` series.
       Recording rules overwrite them with metric metadata.
     diagnostics:
-    - message: '`__unit__` is a reserved label. Prometheus sets it from metric metadata
-        and removes it from alerts.'
+    - message: '`__unit__` is a reserved label.'
       firstcolumn: 1
       lastcolumn: 8
       kind: 0
@@ -247,8 +226,7 @@
         __custom__: value
   output: |
     4 |     __custom__: value
-            ^^^^^^^^^^
-            `__custom__` is a reserved label. Label names starting with `__` are reserved for internal use.
+            ^^^^^^^^^^ `__custom__` is a reserved label.
   problem:
     reporter: labels/reserved
     summary: reserved label
@@ -256,8 +234,7 @@
       Prometheus reserves label names starting with `__` for internal use.
       Using them in rules can conflict with labels managed by Prometheus.
     diagnostics:
-    - message: '`__custom__` is a reserved label. Label names starting with `__` are
-        reserved for internal use.'
+    - message: '`__custom__` is a reserved label.'
       firstcolumn: 1
       lastcolumn: 10
       kind: 0

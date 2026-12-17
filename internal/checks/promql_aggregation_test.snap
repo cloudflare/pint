@@ -13,7 +13,7 @@
                                   `without(...)` will be removed from the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -46,7 +46,7 @@
                              `by(...)` will be present on the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -79,7 +79,7 @@
                                 `without(...)` will be removed from the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -112,7 +112,7 @@
                        will be present on the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -177,7 +177,7 @@
            removed from the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -212,7 +212,7 @@
              present on the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -258,7 +258,7 @@
                                            results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: 'Rule comment: some text'
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -291,7 +291,7 @@
                             `by(...)` will be present on the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -323,7 +323,7 @@
                     Query is using aggregation that removes all labels.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -354,7 +354,7 @@
                     Query is using aggregation that removes all labels.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -394,7 +394,7 @@
                                            results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -427,7 +427,7 @@
                             `by(...)` will be present on the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -458,7 +458,7 @@
                          ^^^^^^^ `job` label should be removed when aggregating all rules.
   problem:
     reporter: promql/aggregate
-    summary: label must be removed in aggregations
+    summary: disallowed label preserved
     details: ''
     diagnostics:
     - message: '`job` label should be removed when aggregating all rules.'
@@ -483,7 +483,7 @@
                             ^^^ `job` label should be removed when aggregating all rules.
   problem:
     reporter: promql/aggregate
-    summary: label must be removed in aggregations
+    summary: disallowed label preserved
     details: ''
     diagnostics:
     - message: '`job` label should be removed when aggregating all rules.'
@@ -528,7 +528,7 @@
                          ^^^^^^^^^ `job` label should be removed when aggregating all rules.
   problem:
     reporter: promql/aggregate
-    summary: label must be removed in aggregations
+    summary: disallowed label preserved
     details: ''
     diagnostics:
     - message: '`job` label should be removed when aggregating all rules.'
@@ -573,7 +573,7 @@
                                                    from the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -609,7 +609,7 @@
                                                        from the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -642,7 +642,7 @@
                                 `by(...)` will be present on the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -673,7 +673,7 @@
                                 ^^^^^^^^ `instance` label should be removed when aggregating all rules.
   problem:
     reporter: promql/aggregate
-    summary: label must be removed in aggregations
+    summary: disallowed label preserved
     details: ''
     diagnostics:
     - message: '`instance` label should be removed when aggregating all rules.'
@@ -717,7 +717,7 @@
                                      inside `without(...)` will be removed from the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -750,7 +750,7 @@
                                 `by(...)` will be present on the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -784,7 +784,7 @@
                                  `without(...)` will be removed from the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -819,7 +819,7 @@
                                      inside `without(...)` will be removed from the results.
   problem:
     reporter: promql/aggregate
-    summary: required label is being removed via aggregation
+    summary: required label removed
     details: ''
     diagnostics:
     - message: '`job` label is required and should be preserved when aggregating all
@@ -850,7 +850,7 @@
                              ^^^^^^^ `instance` label should be removed when aggregating all rules.
   problem:
     reporter: promql/aggregate
-    summary: label must be removed in aggregations
+    summary: disallowed label preserved
     details: ''
     diagnostics:
     - message: '`instance` label should be removed when aggregating all rules.'

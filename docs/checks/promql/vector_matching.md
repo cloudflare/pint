@@ -38,6 +38,10 @@ http_errors / ignoring(instance) cluster:http_errors
 
 This check aims to find all queries using vector matching where both sides
 of the query have different sets of labels causing no results to be returned.
+It also reports:
+
+- queries with `on(...)` where one or both sides do not have a label listed in `on(...)`
+- binary operations where the left-hand and right-hand selectors require different values for the same label (for example `foo{job="a"} / bar{job="b"}`)
 
 **NOTE**: it's impossible for this check to inspect all time series in Prometheus
 against all other series as it would be too expensive.

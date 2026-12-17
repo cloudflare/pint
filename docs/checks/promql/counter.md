@@ -44,19 +44,18 @@ Example of a better rule:
 
 ### Metadata mismatch
 
-Metric type checks are using
+Metric type checks use the
 [metadata API](https://prometheus.io/docs/prometheus/latest/querying/api/#querying-metric-metadata).
-Metadata is aggregated from all scraped metrics.
+Metadata is aggregated across all scraped targets. When you query metadata
+for `my_metric`, the Prometheus API will return a list of metadata objects
+for all time series with the name `my_metric`. If there are time series
+with the same name but different metadata, we can't tell which time series
+matches which metadata, so we don't know which individual series is
+what type.
 
-This can cause a few potential problems:
-
-- You might have the same metric reported with multiple different types and Prometheus or pint won't know
-  which time series is which type, because all we have to match a metric to a type is its name.
-  Best solution here is to never export same name as multiple metrics with different types.
-- If you change the type of some exported metric then the old type will still show up in metadata,
-  plus the new one, as long as there's at least one target still exporting old metric type.
-  If you accidentally exported some metric with wrong type, then fixed it, but pint is still complaining,
-  then it's very likely that you didn't release your fix to all targets yet.
+Pint only warns when every metadata entry for a metric name is a counter.
+If there's metadata that marks a given selector as both counter and non-counter
+types, pint does not report a problem.
 
 ## Configuration
 

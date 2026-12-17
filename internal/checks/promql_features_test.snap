@@ -12,9 +12,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`end` requires `--enable-feature=promql-experimental-functions` to
         be set on `prom` Prometheus server at https://simple.example.com.'
@@ -47,9 +46,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`start` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -126,9 +124,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`mad_over_time` was added in Prometheus 2.49.0 and requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -170,9 +167,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`mad_over_time` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -200,17 +196,15 @@
   output: |
     2 |   expr: rate(bar[5m+1m])
                          ^^^^^
-                         `duration_expr` requires Prometheus 3.4.0 or later but `prom` Prometheus server at
-                         https://simple.example.com is running 2.0.0.
+                         Duration expression requires Prometheus 3.4.0 or later but `prom` Prometheus server
+                         at https://simple.example.com is running 2.0.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
-    - message: '`duration_expr` requires Prometheus 3.4.0 or later but `prom` Prometheus
-        server at https://simple.example.com is running 2.0.0.'
+    - message: Duration expression requires Prometheus 3.4.0 or later but `prom` Prometheus
+        server at https://simple.example.com is running 2.0.0.
       firstcolumn: 10
       lastcolumn: 14
       kind: 0
@@ -230,17 +224,16 @@
   output: |
     2 |   expr: rate(bar[5m+1m])
                          ^^^^^
-                         `duration_expr` requires `--enable-feature=promql-duration-expr` to be set on
+                         Duration expression requires `--enable-feature=promql-duration-expr` to be set on
                          `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`duration_expr` requires `--enable-feature=promql-duration-expr` to
-        be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Duration expression requires `--enable-feature=promql-duration-expr`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 10
       lastcolumn: 14
       kind: 0
@@ -275,9 +268,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`end` requires `--enable-feature=promql-experimental-functions` to
         be set on `prom` Prometheus server at https://simple.example.com.'
@@ -301,9 +293,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`start` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -335,10 +326,8 @@
                 https://simple.example.com is running 2.0.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`mad_over_time` requires Prometheus 2.49.0 or later but `prom` Prometheus
         server at https://simple.example.com is running 2.0.0.'
@@ -375,10 +364,8 @@
                 https://simple.example.com is running 2.0.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`mad_over_time` requires Prometheus 2.49.0 or later but `prom` Prometheus
         server at https://simple.example.com is running 2.0.0.'
@@ -405,10 +392,8 @@
                       https://simple.example.com is running 2.0.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`fill` requires Prometheus 3.10.0 or later but `prom` Prometheus server
         at https://simple.example.com is running 2.0.0.'
@@ -436,9 +421,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`first_over_time` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -519,9 +503,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`integral` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -548,10 +531,8 @@
                 https://simple.example.com is running 3.15.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`integral` requires Prometheus 3.16.0 or later but `prom` Prometheus
         server at https://simple.example.com is running 3.15.0.'
@@ -584,9 +565,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`max_of` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -613,10 +593,8 @@
                 https://simple.example.com is running 3.12.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`max_of` requires Prometheus 3.13.0 or later but `prom` Prometheus
         server at https://simple.example.com is running 3.12.0.'
@@ -649,9 +627,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`min_of` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -678,10 +655,8 @@
                 https://simple.example.com is running 3.12.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`min_of` requires Prometheus 3.13.0 or later but `prom` Prometheus
         server at https://simple.example.com is running 3.12.0.'
@@ -714,10 +689,8 @@
             running 2.0.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`fill` requires Prometheus 3.10.0 or later but `prom` Prometheus server
         at https://simple.example.com is running 2.0.0.'
@@ -736,17 +709,15 @@
   output: |
     2 |   expr: mad_over_time(bar[5m+1m] smoothed) + on(job) fill(0) baz
                                   ^^^^^
-                                  `duration_expr` requires Prometheus 3.4.0 or later but `prom` Prometheus
-                                  server at https://simple.example.com is running 2.0.0.
+                                  Duration expression requires Prometheus 3.4.0 or later but `prom`
+                                  Prometheus server at https://simple.example.com is running 2.0.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
-    - message: '`duration_expr` requires Prometheus 3.4.0 or later but `prom` Prometheus
-        server at https://simple.example.com is running 2.0.0.'
+    - message: Duration expression requires Prometheus 3.4.0 or later but `prom` Prometheus
+        server at https://simple.example.com is running 2.0.0.
       firstcolumn: 19
       lastcolumn: 23
       kind: 0
@@ -766,10 +737,8 @@
                 https://simple.example.com is running 2.0.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`mad_over_time` requires Prometheus 2.49.0 or later but `prom` Prometheus
         server at https://simple.example.com is running 2.0.0.'
@@ -792,10 +761,8 @@
                               https://simple.example.com is running 2.0.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`smoothed` requires Prometheus 3.7.0 or later but `prom` Prometheus
         server at https://simple.example.com is running 2.0.0.'
@@ -828,9 +795,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`mad_over_time` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -858,17 +824,16 @@
   output: |
     2 |   expr: rate(foo_total[range()])
                                ^^^^^^^
-                               `duration_expr` requires `--enable-feature=promql-duration-expr` to be set on
-                               `prom` Prometheus server at https://simple.example.com.
+                               Duration expression requires `--enable-feature=promql-duration-expr` to be
+                               set on `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`duration_expr` requires `--enable-feature=promql-duration-expr` to
-        be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Duration expression requires `--enable-feature=promql-duration-expr`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 16
       lastcolumn: 22
       kind: 0
@@ -889,9 +854,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`range` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -924,9 +888,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`range` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -949,17 +912,16 @@
   output: |
     2 |   expr: rate(foo_total[range()])
                                ^^^^^^^
-                               `duration_expr` requires `--enable-feature=promql-duration-expr` to be set on
-                               `prom` Prometheus server at https://simple.example.com.
+                               Duration expression requires `--enable-feature=promql-duration-expr` to be
+                               set on `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`duration_expr` requires `--enable-feature=promql-duration-expr` to
-        be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Duration expression requires `--enable-feature=promql-duration-expr`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 16
       lastcolumn: 22
       kind: 0
@@ -980,19 +942,18 @@
   output: |
     3 |   metadata: {}
           ^^^^^^^^
-          `recording_rule_metadata` requires `--enable-feature=metadata-wal-records` or
+          Recording rule metadata requires `--enable-feature=metadata-wal-records` or
           `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus server at
           https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`recording_rule_metadata` requires `--enable-feature=metadata-wal-records`
+    - message: Recording rule metadata requires `--enable-feature=metadata-wal-records`
         or `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus
-        server at https://simple.example.com.'
+        server at https://simple.example.com.
       firstcolumn: 1
       lastcolumn: 8
       kind: 0
@@ -1015,17 +976,16 @@
   output: |
     5 |     help: Up status
             ^^^^
-            `recording_rule_metadata_help` requires `--enable-feature=metadata-wal-records` to be set on
+            Recording rule `help` metadata requires `--enable-feature=metadata-wal-records` to be set on
             `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`recording_rule_metadata_help` requires `--enable-feature=metadata-wal-records`
-        to be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Recording rule `help` metadata requires `--enable-feature=metadata-wal-records`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 1
       lastcolumn: 4
       kind: 0
@@ -1047,38 +1007,24 @@
         unit: seconds
         help: Up status
   output: |
-    4 |     type: gauge
+    6 |     help: Up status
             ^^^^
-            `recording_rule_metadata` requires `--enable-feature=metadata-wal-records` or
-            `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus server at
-            https://simple.example.com.
-    5 |     unit: seconds
-            ^^^^
-            `recording_rule_metadata` requires `--enable-feature=metadata-wal-records` or
-            `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus server at
-            https://simple.example.com.
+            Recording rule `help` metadata requires `--enable-feature=metadata-wal-records` to be set on
+            `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`recording_rule_metadata` requires `--enable-feature=metadata-wal-records`
-        or `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus
-        server at https://simple.example.com.'
-      firstcolumn: 1
-      lastcolumn: 4
-      kind: 0
-    - message: '`recording_rule_metadata` requires `--enable-feature=metadata-wal-records`
-        or `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus
-        server at https://simple.example.com.'
+    - message: Recording rule `help` metadata requires `--enable-feature=metadata-wal-records`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 1
       lastcolumn: 4
       kind: 0
     lines:
-      first: 4
-      last: 5
+      first: 6
+      last: 6
     severity: 1
     anchor: 0
 - description: recording rule metadata missing feature flags
@@ -1090,25 +1036,37 @@
         unit: seconds
         help: Up status
   output: |
-    6 |     help: Up status
+    4 |     type: gauge
             ^^^^
-            `recording_rule_metadata_help` requires `--enable-feature=metadata-wal-records` to be set on
-            `prom` Prometheus server at https://simple.example.com.
+            Recording rule metadata requires `--enable-feature=metadata-wal-records` or
+            `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus server at
+            https://simple.example.com.
+    5 |     unit: seconds
+            ^^^^
+            Recording rule metadata requires `--enable-feature=metadata-wal-records` or
+            `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus server at
+            https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`recording_rule_metadata_help` requires `--enable-feature=metadata-wal-records`
-        to be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Recording rule metadata requires `--enable-feature=metadata-wal-records`
+        or `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus
+        server at https://simple.example.com.
+      firstcolumn: 1
+      lastcolumn: 4
+      kind: 0
+    - message: Recording rule metadata requires `--enable-feature=metadata-wal-records`
+        or `--enable-feature=type-and-unit-labels` to be set on `prom` Prometheus
+        server at https://simple.example.com.
       firstcolumn: 1
       lastcolumn: 4
       kind: 0
     lines:
-      first: 6
-      last: 6
+      first: 4
+      last: 5
     severity: 1
     anchor: 0
 
@@ -1124,34 +1082,23 @@
         unit: seconds
         help: Up status
   output: |
-    4 |     type: gauge
+    6 |     help: Up status
             ^^^^
-            `recording_rule_metadata` requires Prometheus 3.17.0 or later but `prom` Prometheus server at
-            https://simple.example.com is running 3.16.0.
-    5 |     unit: seconds
-            ^^^^
-            `recording_rule_metadata` requires Prometheus 3.17.0 or later but `prom` Prometheus server at
-            https://simple.example.com is running 3.16.0.
+            Recording rule `help` metadata requires Prometheus 3.17.0 or later but `prom` Prometheus server
+            at https://simple.example.com is running 3.16.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
-    - message: '`recording_rule_metadata` requires Prometheus 3.17.0 or later but
-        `prom` Prometheus server at https://simple.example.com is running 3.16.0.'
-      firstcolumn: 1
-      lastcolumn: 4
-      kind: 0
-    - message: '`recording_rule_metadata` requires Prometheus 3.17.0 or later but
-        `prom` Prometheus server at https://simple.example.com is running 3.16.0.'
+    - message: Recording rule `help` metadata requires Prometheus 3.17.0 or later
+        but `prom` Prometheus server at https://simple.example.com is running 3.16.0.
       firstcolumn: 1
       lastcolumn: 4
       kind: 0
     lines:
-      first: 4
-      last: 5
+      first: 6
+      last: 6
     severity: 2
     anchor: 0
 - description: recording rule metadata version too old
@@ -1163,25 +1110,32 @@
         unit: seconds
         help: Up status
   output: |
-    6 |     help: Up status
+    4 |     type: gauge
             ^^^^
-            `recording_rule_metadata_help` requires Prometheus 3.17.0 or later but `prom` Prometheus server
-            at https://simple.example.com is running 3.16.0.
+            Recording rule metadata requires Prometheus 3.17.0 or later but `prom` Prometheus server at
+            https://simple.example.com is running 3.16.0.
+    5 |     unit: seconds
+            ^^^^
+            Recording rule metadata requires Prometheus 3.17.0 or later but `prom` Prometheus server at
+            https://simple.example.com is running 3.16.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
-    - message: '`recording_rule_metadata_help` requires Prometheus 3.17.0 or later
-        but `prom` Prometheus server at https://simple.example.com is running 3.16.0.'
+    - message: Recording rule metadata requires Prometheus 3.17.0 or later but `prom`
+        Prometheus server at https://simple.example.com is running 3.16.0.
+      firstcolumn: 1
+      lastcolumn: 4
+      kind: 0
+    - message: Recording rule metadata requires Prometheus 3.17.0 or later but `prom`
+        Prometheus server at https://simple.example.com is running 3.16.0.
       firstcolumn: 1
       lastcolumn: 4
       kind: 0
     lines:
-      first: 6
-      last: 6
+      first: 4
+      last: 5
     severity: 2
     anchor: 0
 
@@ -1209,10 +1163,8 @@
                      https://simple.example.com is running 2.0.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`smoothed` requires Prometheus 3.7.0 or later but `prom` Prometheus
         server at https://simple.example.com is running 2.0.0.'
@@ -1245,9 +1197,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`end` requires `--enable-feature=promql-experimental-functions` to
         be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1271,9 +1222,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`start` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1302,9 +1252,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`end` requires `--enable-feature=promql-experimental-functions` to
         be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1330,9 +1279,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`start` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1360,9 +1308,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`end` requires `--enable-feature=promql-experimental-functions` to
         be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1386,9 +1333,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`start` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1416,9 +1362,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`end` requires `--enable-feature=promql-experimental-functions` to
         be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1443,9 +1388,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`start` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1473,9 +1417,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`end` requires `--enable-feature=promql-experimental-functions` to
         be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1499,9 +1442,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`start` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1529,9 +1471,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`end` requires `--enable-feature=promql-experimental-functions` to
         be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1555,9 +1496,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`start` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1585,9 +1525,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`end` requires `--enable-feature=promql-experimental-functions` to
         be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1612,9 +1551,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`start` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1642,9 +1580,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`end` requires `--enable-feature=promql-experimental-functions` to
         be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1668,9 +1605,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`start` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1697,10 +1633,8 @@
                        https://simple.example.com is running 3.11.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`end` requires Prometheus 3.12.0 or later but `prom` Prometheus server
         at https://simple.example.com is running 3.11.0.'
@@ -1723,10 +1657,8 @@
                                https://simple.example.com is running 3.11.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`start` requires Prometheus 3.12.0 or later but `prom` Prometheus
         server at https://simple.example.com is running 3.11.0.'
@@ -1753,10 +1685,8 @@
                        https://simple.example.com is running 3.11.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`end` requires Prometheus 3.12.0 or later but `prom` Prometheus server
         at https://simple.example.com is running 3.11.0.'
@@ -1779,10 +1709,8 @@
                                https://simple.example.com is running 3.11.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`start` requires Prometheus 3.12.0 or later but `prom` Prometheus
         server at https://simple.example.com is running 3.11.0.'
@@ -1815,9 +1743,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`start_timestamp` requires `--enable-feature=promql-experimental-functions`
         to be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1844,10 +1771,8 @@
                 https://simple.example.com is running 3.13.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
     - message: '`start_timestamp` requires Prometheus 3.14.0 or later but `prom` Prometheus
         server at https://simple.example.com is running 3.13.0.'
@@ -1875,17 +1800,16 @@
   output: |
     2 |   expr: rate(foo_total[step() * 4])
                                ^^^^^^^^^^
-                               `duration_expr` requires `--enable-feature=promql-duration-expr` to be set on
-                               `prom` Prometheus server at https://simple.example.com.
+                               Duration expression requires `--enable-feature=promql-duration-expr` to be
+                               set on `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`duration_expr` requires `--enable-feature=promql-duration-expr` to
-        be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Duration expression requires `--enable-feature=promql-duration-expr`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 16
       lastcolumn: 25
       kind: 0
@@ -1906,9 +1830,8 @@
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
     - message: '`step` requires `--enable-feature=promql-experimental-functions` to
         be set on `prom` Prometheus server at https://simple.example.com.'
@@ -1936,17 +1859,16 @@
   output: |
     2 |   expr: sum(foo) by (service.name)
                              ^^^^^^^^^^^^
-                             `unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names` to
+                             Unquoted UTF-8 name requires `--enable-feature=promql-unquoted-utf8-names` to
                              be set on `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names`
-        to be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Unquoted UTF-8 name requires `--enable-feature=promql-unquoted-utf8-names`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 14
       lastcolumn: 25
       kind: 0
@@ -1966,26 +1888,25 @@
   output: |
     2 |   expr: foo * on(job.name) group_left(service.name) bar
                                               ^^^^^^^^^^^^
-                                              `unquoted_utf8_names` requires
+                                              Unquoted UTF-8 name requires
                                               `--enable-feature=promql-unquoted-utf8-names` to be set on
                                               `prom` Prometheus server at https://simple.example.com.
                          ^^^^^^^^
-                         `unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names` to be
+                         Unquoted UTF-8 name requires `--enable-feature=promql-unquoted-utf8-names` to be
                          set on `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names`
-        to be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Unquoted UTF-8 name requires `--enable-feature=promql-unquoted-utf8-names`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 10
       lastcolumn: 17
       kind: 0
-    - message: '`unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names`
-        to be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Unquoted UTF-8 name requires `--enable-feature=promql-unquoted-utf8-names`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 31
       lastcolumn: 42
       kind: 0
@@ -2005,26 +1926,25 @@
   output: |
     2 |   expr: http.server.request.duration{service.name="api"}
                                              ^^^^^^^^^^^^
-                                             `unquoted_utf8_names` requires
+                                             Unquoted UTF-8 name requires
                                              `--enable-feature=promql-unquoted-utf8-names` to be set on
                                              `prom` Prometheus server at https://simple.example.com.
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                `unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names` to be set on
+                Unquoted UTF-8 name requires `--enable-feature=promql-unquoted-utf8-names` to be set on
                 `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names`
-        to be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Unquoted UTF-8 name requires `--enable-feature=promql-unquoted-utf8-names`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 1
       lastcolumn: 28
       kind: 0
-    - message: '`unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names`
-        to be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Unquoted UTF-8 name requires `--enable-feature=promql-unquoted-utf8-names`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 30
       lastcolumn: 41
       kind: 0
@@ -2044,26 +1964,25 @@
   output: |
     2 |   expr: http.server.request.duration{service.name="api"}
                                              ^^^^^^^^^^^^
-                                             `unquoted_utf8_names` requires
+                                             Unquoted UTF-8 name requires
                                              `--enable-feature=promql-unquoted-utf8-names` to be set on
                                              `prom` Prometheus server at https://simple.example.com.
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                `unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names` to be set on
+                Unquoted UTF-8 name requires `--enable-feature=promql-unquoted-utf8-names` to be set on
                 `prom` Prometheus server at https://simple.example.com.
   problem:
     reporter: promql/features
     summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    details: See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/)
+      for details on enabling experimental features.
     diagnostics:
-    - message: '`unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names`
-        to be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Unquoted UTF-8 name requires `--enable-feature=promql-unquoted-utf8-names`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 1
       lastcolumn: 28
       kind: 0
-    - message: '`unquoted_utf8_names` requires `--enable-feature=promql-unquoted-utf8-names`
-        to be set on `prom` Prometheus server at https://simple.example.com.'
+    - message: Unquoted UTF-8 name requires `--enable-feature=promql-unquoted-utf8-names`
+        to be set on `prom` Prometheus server at https://simple.example.com.
       firstcolumn: 30
       lastcolumn: 41
       kind: 0
@@ -2088,26 +2007,24 @@
   output: |
     2 |   expr: http.server.request.duration{service.name="api"}
                                              ^^^^^^^^^^^^
-                                             `unquoted_utf8_names` requires Prometheus 3.16.0 or later but
+                                             Unquoted UTF-8 name requires Prometheus 3.16.0 or later but
                                              `prom` Prometheus server at https://simple.example.com is
                                              running 3.15.0.
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                `unquoted_utf8_names` requires Prometheus 3.16.0 or later but `prom` Prometheus server at
+                Unquoted UTF-8 name requires Prometheus 3.16.0 or later but `prom` Prometheus server at
                 https://simple.example.com is running 3.15.0.
   problem:
     reporter: promql/features
-    summary: required feature flag not enabled
-    details: |-
-      This query uses PromQL features that require feature flags to be enabled on the Prometheus server via `--enable-feature=...` flag.
-      [Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.
+    summary: feature not supported by Prometheus version
+    details: This feature is not available in the running Prometheus version.
     diagnostics:
-    - message: '`unquoted_utf8_names` requires Prometheus 3.16.0 or later but `prom`
-        Prometheus server at https://simple.example.com is running 3.15.0.'
+    - message: Unquoted UTF-8 name requires Prometheus 3.16.0 or later but `prom`
+        Prometheus server at https://simple.example.com is running 3.15.0.
       firstcolumn: 1
       lastcolumn: 28
       kind: 0
-    - message: '`unquoted_utf8_names` requires Prometheus 3.16.0 or later but `prom`
-        Prometheus server at https://simple.example.com is running 3.15.0.'
+    - message: Unquoted UTF-8 name requires Prometheus 3.16.0 or later but `prom`
+        Prometheus server at https://simple.example.com is running 3.15.0.
       firstcolumn: 30
       lastcolumn: 41
       kind: 0

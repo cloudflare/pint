@@ -87,31 +87,6 @@
       last: 2
     severity: 1
     anchor: 0
-- description: flag parse error
-  content: |
-    - record: foo
-      expr: foo offset 30d
-  output: |
-    2 |   expr: foo offset 30d
-                    ^^^^^^^^^^
-                    `foo offset 30d` selector is using a 30d offset, but `prom` Prometheus server at
-                    https://simple.example.com is configured to only keep 0s of metrics history.
-  problem:
-    reporter: promql/offset
-    summary: query offset beyond configured retention
-    details: ''
-    diagnostics:
-    - message: '`foo offset 30d` selector is using a 30d offset, but `prom` Prometheus
-        server at https://simple.example.com is configured to only keep 0s of metrics
-        history.'
-      firstcolumn: 5
-      lastcolumn: 14
-      kind: 0
-    lines:
-      first: 2
-      last: 2
-    severity: 1
-    anchor: 0
 
 ---
 

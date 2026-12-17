@@ -128,7 +128,7 @@ with this checks config.
 Examples:
 
 All rules from files matching `rules/dev/.+` pattern will be tested against
-`dev` server. Results will be reported as information regardless of results.
+`dev` server. When a query returns at least one series, pint reports the cost estimate as information.
 
 ```js
 prometheus "dev" {

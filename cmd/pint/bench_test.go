@@ -96,7 +96,6 @@ rule {
   alerts {
     range    = "1h"
     step     = "1m"
-    resolve  = "5m"
     minCount = 50
   }
 }

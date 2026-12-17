@@ -29,7 +29,7 @@ import (
 const (
 	TemplateCheckName             = "alerts/template"
 	TemplateCheckSyntaxDetails    = `Supported template syntax is documented [here](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/#templating).`
-	TemplateCheckReferenceDetails = "[Click here](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/) for a full list of all available template functions."
+	TemplateCheckReferenceDetails = "See the [Prometheus template reference](https://prometheus.io/docs/prometheus/latest/configuration/template_reference/) for available formatting functions (`humanize`, `humanize1024`, `humanizeDuration`, `humanizePercentage`, `printf`)."
 )
 
 var (
@@ -181,7 +181,7 @@ func (c TemplateCheck) checkSyntax(ctx context.Context, kv *parser.YamlKeyValue,
 		Severity: Fatal,
 		Diagnostics: []diags.Diagnostic{
 			{
-				Message:     fmt.Sprintf("Template failed to parse with this error: `%s`.", err),
+				Message:     fmt.Sprintf("Template failed with this error: `%s`.", err),
 				Pos:         kv.Value.Pos,
 				Expr:        nil,
 				FirstColumn: firstCol,
@@ -250,7 +250,7 @@ func (c TemplateCheck) checkHumanizeIsNeeded(expr parser.PromQLExpr, ann *parser
 				for _, va := range valAliases {
 					if v.value[0] == va {
 						dgs = append(dgs, diags.Diagnostic{
-							Message:     "Use one of the humanize template functions to make the result more readable.",
+							Message:     "Format this value with a template function such as `humanize` or `printf` to make it easier to read.",
 							Pos:         ann.Value.Pos,
 							Expr:        nil,
 							FirstColumn: v.column,
@@ -268,7 +268,7 @@ func (c TemplateCheck) checkHumanizeIsNeeded(expr parser.PromQLExpr, ann *parser
 					Last:  max(expr.Value.Pos.Lines().Last, ann.Value.Pos.Lines().Last),
 				},
 				Reporter:    c.Reporter(),
-				Summary:     "use humanize filters for the results",
+				Summary:     "unformatted value in template",
 				Details:     TemplateCheckReferenceDetails,
 				Diagnostics: dgs,
 				Severity:    Information,

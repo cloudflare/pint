@@ -16,10 +16,8 @@ func (rs ReportSettings) validate() error {
 		return errors.New("report comment cannot be empty")
 	}
 
-	if rs.Severity != "" {
-		if _, err := checks.ParseSeverity(rs.Severity); err != nil {
-			return err
-		}
+	if _, err := checks.ParseSeverity(rs.Severity); err != nil {
+		return err
 	}
 
 	return nil

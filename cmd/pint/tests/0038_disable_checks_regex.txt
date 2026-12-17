@@ -6,7 +6,7 @@ cmp stderr stderr.txt
 level=INFO msg="Loading configuration file" path=.pint.hcl
 level=INFO msg="Finding all rules to check" paths=["rules"]
 level=INFO msg="Checking Prometheus rules" entries=3 workers=10 online=true
-Warning: required label is being removed via aggregation (promql/aggregate)
+Warning: required label removed (promql/aggregate)
   ---> rules/0001.yml:6 -> `sum:job`
 6 |   expr: sum(foo)
             ^^^ Query is using aggregation that removes all labels.

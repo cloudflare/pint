@@ -19,7 +19,6 @@ Syntax:
 alerts {
   range      = "1h"
   step       = "1m"
-  resolve    = "5m"
   minCount   = 0
   comment    = "..."
   severity   = "bug|warning|info"
@@ -32,7 +31,6 @@ alerts {
 - `step` - query resolution, for most accurate result use step equal
   to `scrape_interval`, try to reduce it if that would load too many samples.
   Defaults to `1m`.
-- `resolve` - duration after which stale alerts are resolved. Defaults to `5m`.
 - `minCount` - minimal number of alerts for this check to report it. Defaults to `0`.
   Set this to a non-zero value if you want this check to report only if the estimated
   number of alerts is high enough.
@@ -59,7 +57,6 @@ rule {
   alerts {
     range      = "1d"
     step       = "1m"
-    resolve    = "5m"
   }
 }
 ```
@@ -76,7 +73,6 @@ rule {
   alerts {
     range      = "1d"
     step       = "1m"
-    resolve    = "5m"
     minCount   = 50
     comment    = "You cannot add a rule that would immediately fire 50+ alerts, fix the problem first"
     severity   = "bug"

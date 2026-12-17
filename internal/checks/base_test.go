@@ -151,6 +151,7 @@ type checkTest struct {
 	content       string
 	entries       []*discovery.Entry
 	mocks         []*prometheusMock
+	state         discovery.ChangeType
 	problems      bool
 	contentStrict bool
 }
@@ -227,6 +228,7 @@ func runTests(t *testing.T, testCases []checkTest) {
 			entries, err := parseContent(tc.content, parser.DefaultOptions.WithStrict(tc.contentStrict), nil)
 			require.NoError(t, err, "cannot parse rule content")
 			for _, entry := range entries {
+				entry.State = tc.state
 				if tc.ctx != nil {
 					ctx = tc.ctx(ctx, uri)
 				}

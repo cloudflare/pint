@@ -845,17 +845,19 @@ func walkAggregation(expr string, n *promParser.AggregateExpr) (src []*Source) {
 			}
 			src = append(src, s)
 		}
-	case promParser.TOPK, promParser.BOTTOMK:
+	case promParser.TOPK, promParser.BOTTOMK, promParser.LIMITK, promParser.LIMIT_RATIO:
 		for _, s = range walkNode(expr, n.Expr) {
 			for i := range s.Joins {
 				s.Joins[i].Depth++
 			}
 			s.Type = AggregateSource
+			name := promParser.ItemTypeStr[n.Op]
 			s.Operations = append(s.Operations, Operation{
-				Operation: promParser.ItemTypeStr[n.Op],
+				Operation: name,
 				Node:      n,
 				Arguments: args,
 			})
+			s.requireFeature(name, FindFuncNamePosition(expr, n.PosRange, name))
 			src = append(src, s)
 		}
 	default:
@@ -1230,7 +1232,7 @@ func (s *Source) requireDurationExprFeatures(de *promParser.DurationExpr) {
 	if de == nil {
 		return
 	}
-	s.requireFeature("duration_expr", de.PositionRange())
+	s.requireFeature(durationExprFeature, de.PositionRange())
 	walkDurationExprFeatures(s, de)
 }
 

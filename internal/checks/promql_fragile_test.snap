@@ -29,7 +29,6 @@
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
       When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
       Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
       If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -63,7 +62,6 @@
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
       When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
       Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
       If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -97,7 +95,6 @@
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
       When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
       Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
       If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -131,7 +128,6 @@
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
       When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
       Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
       If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -165,7 +161,6 @@
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
       When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
       Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
       If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -199,7 +194,6 @@
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
       When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
       Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
       If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -233,7 +227,6 @@
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
       When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
       Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
       If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -272,7 +265,6 @@
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
       When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
       Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
       If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -306,7 +298,6 @@
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
       When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
       Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
       If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -340,7 +331,6 @@
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
       When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
       Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
       If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -374,7 +364,6 @@
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      This alerting rule performs arithmetic operation on results of two aggregations, this might cause false positive alerts when Prometheus restarts.
       When Prometheus is started it doesn't scrape all targets at once, it spreads it over the first scrape interval.
       Until it finishes scraping all target queries that use aggregation will return results calculated from only a subset of targets.
       If each of these aggregates comes from a different scrape job then one aggregate might have data from more targets than the other.
@@ -431,21 +420,82 @@
   output: |
     2 |   expr: bottomk(10, foo)
                             ^^^
-                            Using `bottomk` to select time series might return different set of time series
-                            on every query, which would cause flapping alerts.
+                            Using `bottomk` can return a different set of time series on each evaluation,
+                            which causes flapping alerts.
   problem:
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      Alerts are identified by labels, two alerts with identical sets of labels are identical.
-      If two alerts have the same name but the rest of labels isn't 100% identical then they are two different alerts.
-      If the same alert query returns results that over time have different labels on them then previous alert instances will resolve and new alerts will be fired.
-      This can happen when using one of the aggregation operation like topk or bottomk as they can return a different time series each time they are evaluated.
+      Alerts are identified by their label set.
+      When an alert query returns different labels on consecutive evaluations, Prometheus resolves the previous alert instances and fires new ones.
+      Avoid sampling aggregations like `topk`, `bottomk`, `limitk`, or `limit_ratio` in alerting rules, or aggregate the result to a fixed set of labels.
     diagnostics:
-    - message: Using `bottomk` to select time series might return different set of
-        time series on every query, which would cause flapping alerts.
+    - message: Using `bottomk` can return a different set of time series on each evaluation,
+        which causes flapping alerts.
       firstcolumn: 13
       lastcolumn: 15
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
+[TestFragileCheck/warns_about_limit_ratio()_as_source_of_series - 1]
+- description: warns about limit_ratio() as source of series
+  content: |
+    - alert: foo
+      expr: limit_ratio(0.5, foo)
+  output: |
+    2 |   expr: limit_ratio(0.5, foo)
+                                 ^^^
+                                 Using `limit_ratio` can return a different set of time series on each
+                                 evaluation, which causes flapping alerts.
+  problem:
+    reporter: promql/fragile
+    summary: fragile query
+    details: |-
+      Alerts are identified by their label set.
+      When an alert query returns different labels on consecutive evaluations, Prometheus resolves the previous alert instances and fires new ones.
+      Avoid sampling aggregations like `topk`, `bottomk`, `limitk`, or `limit_ratio` in alerting rules, or aggregate the result to a fixed set of labels.
+    diagnostics:
+    - message: Using `limit_ratio` can return a different set of time series on each
+        evaluation, which causes flapping alerts.
+      firstcolumn: 18
+      lastcolumn: 20
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
+[TestFragileCheck/warns_about_limitk()_as_source_of_series - 1]
+- description: warns about limitk() as source of series
+  content: |
+    - alert: foo
+      expr: limitk(10, foo)
+  output: |
+    2 |   expr: limitk(10, foo)
+                           ^^^
+                           Using `limitk` can return a different set of time series on each evaluation,
+                           which causes flapping alerts.
+  problem:
+    reporter: promql/fragile
+    summary: fragile query
+    details: |-
+      Alerts are identified by their label set.
+      When an alert query returns different labels on consecutive evaluations, Prometheus resolves the previous alert instances and fires new ones.
+      Avoid sampling aggregations like `topk`, `bottomk`, `limitk`, or `limit_ratio` in alerting rules, or aggregate the result to a fixed set of labels.
+    diagnostics:
+    - message: Using `limitk` can return a different set of time series on each evaluation,
+        which causes flapping alerts.
+      firstcolumn: 12
+      lastcolumn: 14
       kind: 0
     lines:
       first: 2
@@ -463,19 +513,18 @@
   output: |
     2 |   expr: topk(10, foo)
                          ^^^
-                         Using `topk` to select time series might return different set of time series on
-                         every query, which would cause flapping alerts.
+                         Using `topk` can return a different set of time series on each evaluation, which
+                         causes flapping alerts.
   problem:
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      Alerts are identified by labels, two alerts with identical sets of labels are identical.
-      If two alerts have the same name but the rest of labels isn't 100% identical then they are two different alerts.
-      If the same alert query returns results that over time have different labels on them then previous alert instances will resolve and new alerts will be fired.
-      This can happen when using one of the aggregation operation like topk or bottomk as they can return a different time series each time they are evaluated.
+      Alerts are identified by their label set.
+      When an alert query returns different labels on consecutive evaluations, Prometheus resolves the previous alert instances and fires new ones.
+      Avoid sampling aggregations like `topk`, `bottomk`, `limitk`, or `limit_ratio` in alerting rules, or aggregate the result to a fixed set of labels.
     diagnostics:
-    - message: Using `topk` to select time series might return different set of time
-        series on every query, which would cause flapping alerts.
+    - message: Using `topk` can return a different set of time series on each evaluation,
+        which causes flapping alerts.
       firstcolumn: 10
       lastcolumn: 12
       kind: 0
@@ -495,19 +544,18 @@
   output: |
     2 |   expr: bar or topk(10, foo) or bottomk(10, foo)
                                 ^^^
-                                Using `topk` to select time series might return different set of time series
-                                on every query, which would cause flapping alerts.
+                                Using `topk` can return a different set of time series on each evaluation,
+                                which causes flapping alerts.
   problem:
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      Alerts are identified by labels, two alerts with identical sets of labels are identical.
-      If two alerts have the same name but the rest of labels isn't 100% identical then they are two different alerts.
-      If the same alert query returns results that over time have different labels on them then previous alert instances will resolve and new alerts will be fired.
-      This can happen when using one of the aggregation operation like topk or bottomk as they can return a different time series each time they are evaluated.
+      Alerts are identified by their label set.
+      When an alert query returns different labels on consecutive evaluations, Prometheus resolves the previous alert instances and fires new ones.
+      Avoid sampling aggregations like `topk`, `bottomk`, `limitk`, or `limit_ratio` in alerting rules, or aggregate the result to a fixed set of labels.
     diagnostics:
-    - message: Using `topk` to select time series might return different set of time
-        series on every query, which would cause flapping alerts.
+    - message: Using `topk` can return a different set of time series on each evaluation,
+        which causes flapping alerts.
       firstcolumn: 17
       lastcolumn: 19
       kind: 0
@@ -523,20 +571,18 @@
   output: |
     2 |   expr: bar or topk(10, foo) or bottomk(10, foo)
                                                     ^^^
-                                                    Using `bottomk` to select time series might return
-                                                    different set of time series on every query, which would
-                                                    cause flapping alerts.
+                                                    Using `bottomk` can return a different set of time
+                                                    series on each evaluation, which causes flapping alerts.
   problem:
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      Alerts are identified by labels, two alerts with identical sets of labels are identical.
-      If two alerts have the same name but the rest of labels isn't 100% identical then they are two different alerts.
-      If the same alert query returns results that over time have different labels on them then previous alert instances will resolve and new alerts will be fired.
-      This can happen when using one of the aggregation operation like topk or bottomk as they can return a different time series each time they are evaluated.
+      Alerts are identified by their label set.
+      When an alert query returns different labels on consecutive evaluations, Prometheus resolves the previous alert instances and fires new ones.
+      Avoid sampling aggregations like `topk`, `bottomk`, `limitk`, or `limit_ratio` in alerting rules, or aggregate the result to a fixed set of labels.
     diagnostics:
-    - message: Using `bottomk` to select time series might return different set of
-        time series on every query, which would cause flapping alerts.
+    - message: Using `bottomk` can return a different set of time series on each evaluation,
+        which causes flapping alerts.
       firstcolumn: 37
       lastcolumn: 39
       kind: 0
@@ -556,19 +602,18 @@
   output: |
     2 |   expr: bar or topk(10, foo)
                                 ^^^
-                                Using `topk` to select time series might return different set of time series
-                                on every query, which would cause flapping alerts.
+                                Using `topk` can return a different set of time series on each evaluation,
+                                which causes flapping alerts.
   problem:
     reporter: promql/fragile
     summary: fragile query
     details: |-
-      Alerts are identified by labels, two alerts with identical sets of labels are identical.
-      If two alerts have the same name but the rest of labels isn't 100% identical then they are two different alerts.
-      If the same alert query returns results that over time have different labels on them then previous alert instances will resolve and new alerts will be fired.
-      This can happen when using one of the aggregation operation like topk or bottomk as they can return a different time series each time they are evaluated.
+      Alerts are identified by their label set.
+      When an alert query returns different labels on consecutive evaluations, Prometheus resolves the previous alert instances and fires new ones.
+      Avoid sampling aggregations like `topk`, `bottomk`, `limitk`, or `limit_ratio` in alerting rules, or aggregate the result to a fixed set of labels.
     diagnostics:
-    - message: Using `topk` to select time series might return different set of time
-        series on every query, which would cause flapping alerts.
+    - message: Using `topk` can return a different set of time series on each evaluation,
+        which causes flapping alerts.
       firstcolumn: 17
       lastcolumn: 19
       kind: 0

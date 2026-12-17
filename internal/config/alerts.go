@@ -9,7 +9,6 @@ import (
 type AlertsSettings struct {
 	Range    string `hcl:"range,optional" json:"range,omitempty"`
 	Step     string `hcl:"step,optional" json:"step,omitempty"`
-	Resolve  string `hcl:"resolve,optional" json:"resolve,omitempty"`
 	Comment  string `hcl:"comment,optional" json:"comment,omitempty"`
 	Severity string `hcl:"severity,optional" json:"severity,omitempty"`
 	MinCount int    `hcl:"minCount,optional" json:"minCount,omitzero"`
@@ -23,11 +22,6 @@ func (as AlertsSettings) validate() error {
 	}
 	if as.Step != "" {
 		if _, err := parseDuration(as.Step); err != nil {
-			return err
-		}
-	}
-	if as.Resolve != "" {
-		if _, err := parseDuration(as.Resolve); err != nil {
 			return err
 		}
 	}

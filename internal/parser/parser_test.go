@@ -16,6 +16,7 @@ import (
 	"github.com/cloudflare/pint/internal/comments"
 	"github.com/cloudflare/pint/internal/diags"
 	"github.com/cloudflare/pint/internal/parser"
+	"github.com/cloudflare/pint/internal/parser/source"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
@@ -3138,19 +3139,19 @@ data:
 								},
 								NeedsFeatures: []parser.RuleFeature{
 									{
-										Name: "recording_rule_metadata",
+										Name: source.RuleMetadataFeature,
 										Pos: diags.PositionRanges{
 											{Line: 4, FirstColumn: 5, LastColumn: 8},
 										},
 									},
 									{
-										Name: "recording_rule_metadata",
+										Name: source.RuleMetadataFeature,
 										Pos: diags.PositionRanges{
 											{Line: 5, FirstColumn: 5, LastColumn: 8},
 										},
 									},
 									{
-										Name: "recording_rule_metadata_help",
+										Name: source.RuleMetadataHelpFeature,
 										Pos: diags.PositionRanges{
 											{Line: 6, FirstColumn: 5, LastColumn: 8},
 										},

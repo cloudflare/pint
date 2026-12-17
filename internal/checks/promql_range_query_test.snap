@@ -187,7 +187,7 @@
                      maximum allowed range query.
   problem:
     reporter: promql/range_query
-    summary: query beyond configured retention
+    summary: query range too long
     details: 'Rule comment: some text'
     diagnostics:
     - message: '`foo[5h]` selector is trying to query Prometheus for 5h worth of metrics,
@@ -215,7 +215,7 @@
                            is the maximum allowed range query.
   problem:
     reporter: promql/range_query
-    summary: query beyond configured retention
+    summary: query range too long
     details: 'Rule comment: some text'
     diagnostics:
     - message: '`foo[5h]` selector is trying to query Prometheus for 5h worth of metrics,
@@ -243,7 +243,7 @@
                                                of metrics, but 4h is the maximum allowed range query.
   problem:
     reporter: promql/range_query
-    summary: query beyond configured retention
+    summary: query range too long
     details: 'Rule comment: some text'
     diagnostics:
     - message: '`foo[6h]` selector is trying to query Prometheus for 6h worth of metrics,
@@ -271,7 +271,7 @@
                      maximum allowed range query.
   problem:
     reporter: promql/range_query
-    summary: query beyond configured retention
+    summary: query range too long
     details: 'Rule comment: some text'
     diagnostics:
     - message: '`foo[6h]` selector is trying to query Prometheus for 6h worth of metrics,
@@ -295,7 +295,7 @@
                                      metrics, but 4h is the maximum allowed range query.
   problem:
     reporter: promql/range_query
-    summary: query beyond configured retention
+    summary: query range too long
     details: 'Rule comment: some text'
     diagnostics:
     - message: '`bar[7h]` selector is trying to query Prometheus for 7h worth of metrics,
@@ -308,5 +308,120 @@
       last: 2
     severity: 2
     anchor: 0
+
+---
+
+[TestRangeQueryCheck/limit_/_subquery_exceeding_limit - 1]
+- description: limit / subquery exceeding limit
+  content: |
+    - record: foo
+      expr: max_over_time(rate(foo[5m])[6h:1m])
+  output: |
+    2 |   expr: max_over_time(rate(foo[5m])[6h:1m])
+                              ^^^^^^^^^^^^^^^^^^^^
+                              `rate(foo[5m])[6h:1m]` selector is trying to query Prometheus for 6h worth of
+                              metrics, but 4h is the maximum allowed range query.
+  problem:
+    reporter: promql/range_query
+    summary: query range too long
+    details: 'Rule comment: some text'
+    diagnostics:
+    - message: '`rate(foo[5m])[6h:1m]` selector is trying to query Prometheus for
+        6h worth of metrics, but 4h is the maximum allowed range query.'
+      firstcolumn: 15
+      lastcolumn: 34
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+
+---
+
+[TestRangeQueryCheck/nested_subquery_with_inner_and_outer_ranges_exceeding_limit - 1]
+- description: nested subquery with inner and outer ranges exceeding limit
+  content: |
+    - record: foo
+      expr: max_over_time(avg_over_time(foo[5h:1m])[6h:5m])
+  output: |
+    2 |   expr: max_over_time(avg_over_time(foo[5h:1m])[6h:5m])
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                              `avg_over_time(foo[5h:1m])[6h:5m]` selector is trying to query Prometheus for
+                              6h worth of metrics, but 4h is the maximum allowed range query.
+  problem:
+    reporter: promql/range_query
+    summary: query range too long
+    details: 'Rule comment: some text'
+    diagnostics:
+    - message: '`avg_over_time(foo[5h:1m])[6h:5m]` selector is trying to query Prometheus
+        for 6h worth of metrics, but 4h is the maximum allowed range query.'
+      firstcolumn: 15
+      lastcolumn: 46
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+- description: nested subquery with inner and outer ranges exceeding limit
+  content: |
+    - record: foo
+      expr: max_over_time(avg_over_time(foo[5h:1m])[6h:5m])
+  output: |
+    2 |   expr: max_over_time(avg_over_time(foo[5h:1m])[6h:5m])
+                                            ^^^^^^^^^^
+                                            `foo[5h:1m]` selector is trying to query Prometheus for 5h worth
+                                            of metrics, but 4h is the maximum allowed range query.
+  problem:
+    reporter: promql/range_query
+    summary: query range too long
+    details: 'Rule comment: some text'
+    diagnostics:
+    - message: '`foo[5h:1m]` selector is trying to query Prometheus for 5h worth of
+        metrics, but 4h is the maximum allowed range query.'
+      firstcolumn: 29
+      lastcolumn: 38
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 2
+    anchor: 0
+
+---
+
+[TestRangeQueryCheck/subquery_exceeding_retention - 1]
+- description: subquery exceeding retention
+  content: |
+    - record: foo
+      expr: avg_over_time(foo[20d:1h])
+  output: |
+    2 |   expr: avg_over_time(foo[20d:1h])
+                              ^^^^^^^^^^^
+                              `foo[20d:1h]` selector is trying to query Prometheus for 20d worth of metrics,
+                              but `prom` Prometheus server at https://simple.example.com is configured to
+                              only keep 15d of metrics history.
+  problem:
+    reporter: promql/range_query
+    summary: query beyond configured retention
+    details: ''
+    diagnostics:
+    - message: '`foo[20d:1h]` selector is trying to query Prometheus for 20d worth
+        of metrics, but `prom` Prometheus server at https://simple.example.com is
+        configured to only keep 15d of metrics history.'
+      firstcolumn: 15
+      lastcolumn: 25
+      kind: 0
+    lines:
+      first: 2
+      last: 2
+    severity: 1
+    anchor: 0
+
+---
+
+[TestRangeQueryCheck/subquery_within_retention - 1]
+[]
 
 ---

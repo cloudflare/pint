@@ -9,11 +9,11 @@ import (
 
 const (
 	ComparisonCheckName    = "alerts/comparison"
-	ComparisonCheckDetails = `Prometheus alerting rules will trigger an alert for each query that returns *any* result.
-Unless you do want an alert to always fire you should write your query in a way that returns results only when some condition is met.
-In most cases this can be achieved by having some condition in the query expression.
-For example ` + "`" + `up == 0` + "`" + " or " + "`" + "rate(error_total[2m]) > 0" + "`." + `
-Be careful as some PromQL operations will cause the query to always return the results, for example using the [bool modifier](https://prometheus.io/docs/prometheus/latest/querying/operators/#comparison-binary-operators).`
+	ComparisonCheckDetails = `Prometheus alerting rules fire one alert for each result returned by the query.
+Unless you want an alert to always fire, add a comparison operator (for example ` + "`up == 0`" + ` or ` + "`rate(error_total[2m]) > 0`" + `) so the query only returns results when the alert condition is met.`
+	ComparisonCheckBoolDetails = `Prometheus alerting rules fire one alert for each result returned by the query.
+The [bool modifier](https://prometheus.io/docs/prometheus/latest/querying/operators/#comparison-binary-operators) makes a comparison return ` + "`0`" + ` or ` + "`1`" + ` instead of filtering out non-matching series, so every input series produces a result.
+Remove the ` + "`bool`" + ` modifier or add another comparison (for example ` + "`== 1`" + `) so the query only returns results when the alert condition is met.`
 )
 
 func NewComparisonCheck() ComparisonCheck {
@@ -54,7 +54,7 @@ func (c ComparisonCheck) Check(_ context.Context, entry *discovery.Entry, _ []*d
 
 	expr := entry.Rule.Expr()
 	srcs := expr.Source()
-	var msg string
+	var msg, details string
 	for _, src := range srcs {
 		if src.DeadInfo != nil {
 			continue
@@ -78,10 +78,13 @@ func (c ComparisonCheck) Check(_ context.Context, entry *discovery.Entry, _ []*d
 			} else {
 				msg = "If other parts of this query don't return anything then this part will always return a result and so this alert will fire."
 			}
+			details = ComparisonCheckDetails
 		case src.ReturnInfo.IsReturnBool:
-			msg = "Results of this query are using the `bool` modifier, which means it will always return a result and the alert will always fire."
+			msg = "This comparison uses the `bool` modifier, so it always returns a value (`0` or `1`) and this alert will always fire."
+			details = ComparisonCheckBoolDetails
 		case !src.Condition.Present:
 			msg = "This query doesn't have any condition and so this alert will always fire if it matches anything."
+			details = ComparisonCheckDetails
 		default:
 			msg = ""
 		}
@@ -92,7 +95,7 @@ func (c ComparisonCheck) Check(_ context.Context, entry *discovery.Entry, _ []*d
 				Lines:    entry.Rule.AlertingRule.Expr.Value.Pos.Lines(),
 				Reporter: c.Reporter(),
 				Summary:  "always firing alert",
-				Details:  ComparisonCheckDetails,
+				Details:  details,
 				Severity: Warning,
 				Diagnostics: []diags.Diagnostic{
 					{

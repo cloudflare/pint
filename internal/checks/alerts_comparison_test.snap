@@ -13,11 +13,8 @@
     reporter: alerts/comparison
     summary: always firing alert
     details: |-
-      Prometheus alerting rules will trigger an alert for each query that returns *any* result.
-      Unless you do want an alert to always fire you should write your query in a way that returns results only when some condition is met.
-      In most cases this can be achieved by having some condition in the query expression.
-      For example `up == 0` or `rate(error_total[2m]) > 0`.
-      Be careful as some PromQL operations will cause the query to always return the results, for example using the [bool modifier](https://prometheus.io/docs/prometheus/latest/querying/operators/#comparison-binary-operators).
+      Prometheus alerting rules fire one alert for each result returned by the query.
+      Unless you want an alert to always fire, add a comparison operator (for example `up == 0` or `rate(error_total[2m]) > 0`) so the query only returns results when the alert condition is met.
     diagnostics:
     - message: If other parts of this query don't return anything then this part will
         always return a result and so this alert will fire.
@@ -61,11 +58,8 @@
     reporter: alerts/comparison
     summary: always firing alert
     details: |-
-      Prometheus alerting rules will trigger an alert for each query that returns *any* result.
-      Unless you do want an alert to always fire you should write your query in a way that returns results only when some condition is met.
-      In most cases this can be achieved by having some condition in the query expression.
-      For example `up == 0` or `rate(error_total[2m]) > 0`.
-      Be careful as some PromQL operations will cause the query to always return the results, for example using the [bool modifier](https://prometheus.io/docs/prometheus/latest/querying/operators/#comparison-binary-operators).
+      Prometheus alerting rules fire one alert for each result returned by the query.
+      Unless you want an alert to always fire, add a comparison operator (for example `up == 0` or `rate(error_total[2m]) > 0`) so the query only returns results when the alert condition is met.
     diagnostics:
     - message: If other parts of this query don't return anything then this part will
         always return a result and so this alert will fire.
@@ -113,20 +107,18 @@
   output: |
     2 |   expr: rate(error_count[5m]) > bool 5
                      ^^^^^^^^^^^^^^^
-                     Results of this query are using the `bool` modifier, which means it will always return
-                     a result and the alert will always fire.
+                     This comparison uses the `bool` modifier, so it always returns a value (`0` or `1`) and
+                     this alert will always fire.
   problem:
     reporter: alerts/comparison
     summary: always firing alert
     details: |-
-      Prometheus alerting rules will trigger an alert for each query that returns *any* result.
-      Unless you do want an alert to always fire you should write your query in a way that returns results only when some condition is met.
-      In most cases this can be achieved by having some condition in the query expression.
-      For example `up == 0` or `rate(error_total[2m]) > 0`.
-      Be careful as some PromQL operations will cause the query to always return the results, for example using the [bool modifier](https://prometheus.io/docs/prometheus/latest/querying/operators/#comparison-binary-operators).
+      Prometheus alerting rules fire one alert for each result returned by the query.
+      The [bool modifier](https://prometheus.io/docs/prometheus/latest/querying/operators/#comparison-binary-operators) makes a comparison return `0` or `1` instead of filtering out non-matching series, so every input series produces a result.
+      Remove the `bool` modifier or add another comparison (for example `== 1`) so the query only returns results when the alert condition is met.
     diagnostics:
-    - message: Results of this query are using the `bool` modifier, which means it
-        will always return a result and the alert will always fire.
+    - message: This comparison uses the `bool` modifier, so it always returns a value
+        (`0` or `1`) and this alert will always fire.
       firstcolumn: 6
       lastcolumn: 20
       kind: 0
@@ -157,11 +149,8 @@
     reporter: alerts/comparison
     summary: always firing alert
     details: |-
-      Prometheus alerting rules will trigger an alert for each query that returns *any* result.
-      Unless you do want an alert to always fire you should write your query in a way that returns results only when some condition is met.
-      In most cases this can be achieved by having some condition in the query expression.
-      For example `up == 0` or `rate(error_total[2m]) > 0`.
-      Be careful as some PromQL operations will cause the query to always return the results, for example using the [bool modifier](https://prometheus.io/docs/prometheus/latest/querying/operators/#comparison-binary-operators).
+      Prometheus alerting rules fire one alert for each result returned by the query.
+      Unless you want an alert to always fire, add a comparison operator (for example `up == 0` or `rate(error_total[2m]) > 0`) so the query only returns results when the alert condition is met.
     diagnostics:
     - message: This query doesn't have any condition and so this alert will always
         fire if it matches anything.
@@ -220,11 +209,8 @@
     reporter: alerts/comparison
     summary: always firing alert
     details: |-
-      Prometheus alerting rules will trigger an alert for each query that returns *any* result.
-      Unless you do want an alert to always fire you should write your query in a way that returns results only when some condition is met.
-      In most cases this can be achieved by having some condition in the query expression.
-      For example `up == 0` or `rate(error_total[2m]) > 0`.
-      Be careful as some PromQL operations will cause the query to always return the results, for example using the [bool modifier](https://prometheus.io/docs/prometheus/latest/querying/operators/#comparison-binary-operators).
+      Prometheus alerting rules fire one alert for each result returned by the query.
+      Unless you want an alert to always fire, add a comparison operator (for example `up == 0` or `rate(error_total[2m]) > 0`) so the query only returns results when the alert condition is met.
     diagnostics:
     - message: This query doesn't have any condition and so this alert will always
         fire if it matches anything.
@@ -266,11 +252,8 @@
     reporter: alerts/comparison
     summary: always firing alert
     details: |-
-      Prometheus alerting rules will trigger an alert for each query that returns *any* result.
-      Unless you do want an alert to always fire you should write your query in a way that returns results only when some condition is met.
-      In most cases this can be achieved by having some condition in the query expression.
-      For example `up == 0` or `rate(error_total[2m]) > 0`.
-      Be careful as some PromQL operations will cause the query to always return the results, for example using the [bool modifier](https://prometheus.io/docs/prometheus/latest/querying/operators/#comparison-binary-operators).
+      Prometheus alerting rules fire one alert for each result returned by the query.
+      Unless you want an alert to always fire, add a comparison operator (for example `up == 0` or `rate(error_total[2m]) > 0`) so the query only returns results when the alert condition is met.
     diagnostics:
     - message: This query will always return a result and so this alert will always
         fire.
@@ -299,11 +282,8 @@
     reporter: alerts/comparison
     summary: always firing alert
     details: |-
-      Prometheus alerting rules will trigger an alert for each query that returns *any* result.
-      Unless you do want an alert to always fire you should write your query in a way that returns results only when some condition is met.
-      In most cases this can be achieved by having some condition in the query expression.
-      For example `up == 0` or `rate(error_total[2m]) > 0`.
-      Be careful as some PromQL operations will cause the query to always return the results, for example using the [bool modifier](https://prometheus.io/docs/prometheus/latest/querying/operators/#comparison-binary-operators).
+      Prometheus alerting rules fire one alert for each result returned by the query.
+      Unless you want an alert to always fire, add a comparison operator (for example `up == 0` or `rate(error_total[2m]) > 0`) so the query only returns results when the alert condition is met.
     diagnostics:
     - message: If other parts of this query don't return anything then this part will
         always return a result and so this alert will fire.

@@ -186,6 +186,45 @@ func TestRangeQueryCheck(t *testing.T) {
 			prometheus:  noProm,
 			problems:    true,
 		},
+		{
+			description: "subquery within retention",
+			content:     "- record: foo\n  expr: avg_over_time(foo[10d:1h])\n",
+			checker:     newRangeQueryCheck,
+			prometheus:  newSimpleProm,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireFlagsPath},
+					resp:  flagsResponse{flags: map[string]string{}},
+				},
+			},
+		},
+		{
+			description: "subquery exceeding retention",
+			content:     "- record: foo\n  expr: avg_over_time(foo[20d:1h])\n",
+			checker:     newRangeQueryCheck,
+			prometheus:  newSimpleProm,
+			problems:    true,
+			mocks: []*prometheusMock{
+				{
+					conds: []requestCondition{requireFlagsPath},
+					resp:  flagsResponse{flags: map[string]string{}},
+				},
+			},
+		},
+		{
+			description: "nested subquery with inner and outer ranges exceeding limit",
+			content:     "- record: foo\n  expr: max_over_time(avg_over_time(foo[5h:1m])[6h:5m])\n",
+			checker:     newRangeQueryCheckWithLimit,
+			prometheus:  noProm,
+			problems:    true,
+		},
+		{
+			description: "limit / subquery exceeding limit",
+			content:     "- record: foo\n  expr: max_over_time(rate(foo[5m])[6h:1m])\n",
+			checker:     newRangeQueryCheckWithLimit,
+			prometheus:  noProm,
+			problems:    true,
+		},
 	}
 	runTests(t, testCases)
 }

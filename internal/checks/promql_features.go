@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 
+	promParser "github.com/prometheus/prometheus/promql/parser"
+
 	"github.com/cloudflare/pint/internal/diags"
 	"github.com/cloudflare/pint/internal/discovery"
 	"github.com/cloudflare/pint/internal/parser"
@@ -16,9 +18,9 @@ import (
 )
 
 const (
-	FeaturesCheckName    = "promql/features"
-	FeaturesCheckDetails = `This query uses PromQL features that require feature flags to be enabled on the Prometheus server via ` + "`--enable-feature=...`" + ` flag.
-[Click here](https://prometheus.io/docs/prometheus/latest/feature_flags/) to see Prometheus feature flags documentation.`
+	FeaturesCheckName           = "promql/features"
+	FeaturesCheckDetails        = "See the [Prometheus feature flags documentation](https://prometheus.io/docs/prometheus/latest/feature_flags/) for details on enabling experimental features."
+	FeaturesCheckVersionDetails = "This feature is not available in the running Prometheus version."
 )
 
 func NewFeaturesCheck(prom *promapi.FailoverGroup) FeaturesCheck {
@@ -109,7 +111,14 @@ func (c FeaturesCheck) Check(ctx context.Context, entry *discovery.Entry, _ []*d
 			severity = Warning
 		}
 
-		msg := featureMessage(req.name, fv, c.prom.Name(), flags.URI, serverVersion)
+		summary := "required feature flag not enabled"
+		details := FeaturesCheckDetails
+		if versionTooOld {
+			summary = "feature not supported by Prometheus version"
+			details = FeaturesCheckVersionDetails
+		}
+
+		msg := featureMessage(req.formatName(), fv, c.prom.Name(), flags.URI, serverVersion)
 		for i := range req.diags {
 			req.diags[i].Message = msg
 		}
@@ -117,8 +126,8 @@ func (c FeaturesCheck) Check(ctx context.Context, entry *discovery.Entry, _ []*d
 			Anchor:      AnchorAfter,
 			Lines:       req.lines,
 			Reporter:    c.Reporter(),
-			Summary:     "required feature flag not enabled",
-			Details:     FeaturesCheckDetails,
+			Summary:     summary,
+			Details:     details,
 			Severity:    severity,
 			Diagnostics: req.diags,
 		})
@@ -131,6 +140,18 @@ type requiredFeature struct {
 	name  string
 	diags []diags.Diagnostic
 	lines diags.LineRange
+}
+
+func (req requiredFeature) formatName() string {
+	if _, ok := promParser.Functions[req.name]; ok {
+		return fmt.Sprintf("`%s`", req.name)
+	}
+	for _, s := range promParser.ItemTypeStr {
+		if s == req.name {
+			return fmt.Sprintf("`%s`", req.name)
+		}
+	}
+	return req.name
 }
 
 func requiredFeatures(rule parser.Rule) []requiredFeature {
@@ -196,7 +217,7 @@ func requiredFeatures(rule parser.Rule) []requiredFeature {
 func featureMessage(featureName string, fv source.FeatureVersion, name, uri string, sv source.PrometheusVersion) string {
 	if !sv.IsZero() && sv.IsLessThan(fv.MinVersion) {
 		return fmt.Sprintf(
-			"`%s` requires Prometheus %s or later but %s is running %s.",
+			"%s requires Prometheus %s or later but %s is running %s.",
 			featureName, fv.MinVersion, promText(name, uri), sv,
 		)
 	}
@@ -207,13 +228,13 @@ func featureMessage(featureName string, fv source.FeatureVersion, name, uri stri
 	flagList := strings.Join(flags, " or ")
 	if sv.IsZero() {
 		return fmt.Sprintf(
-			"`%s` was added in Prometheus %s and requires %s to be set on %s.",
+			"%s was added in Prometheus %s and requires %s to be set on %s.",
 			featureName, fv.MinVersion,
 			flagList, promText(name, uri),
 		)
 	}
 	return fmt.Sprintf(
-		"`%s` requires %s to be set on %s.",
+		"%s requires %s to be set on %s.",
 		featureName,
 		flagList, promText(name, uri),
 	)

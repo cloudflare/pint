@@ -100,7 +100,7 @@ func (c AggregationCheck) Check(_ context.Context, entry *discovery.Entry, _ []*
 				Anchor:   AnchorAfter,
 				Lines:    expr.Value.Pos.Lines(),
 				Reporter: c.Reporter(),
-				Summary:  "required label is being removed via aggregation",
+				Summary:  "required label removed",
 				Details:  maybeComment(c.comment),
 				Diagnostics: []diags.Diagnostic{
 					{
@@ -148,7 +148,7 @@ func (c AggregationCheck) Check(_ context.Context, entry *discovery.Entry, _ []*
 				Anchor:   AnchorAfter,
 				Lines:    expr.Value.Pos.Lines(),
 				Reporter: c.Reporter(),
-				Summary:  "label must be removed in aggregations",
+				Summary:  "disallowed label preserved",
 				Details:  maybeComment(c.comment),
 				Diagnostics: []diags.Diagnostic{
 					{
