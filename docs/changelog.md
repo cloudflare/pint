@@ -32,11 +32,13 @@
 - `rule/duplicate` now ignores `__type__` and `__unit__` when comparing rule labels.
 - [promql/rate](checks/promql/rate.md) now verifies actual sample intervals when a range is smaller than 2x the global `scrape_interval`.
 - [promql/rate](checks/promql/rate.md) now checks all Prometheus metric types, including native histograms.
+- Removed the unused `resolve` option from the `alerts` configuration block.
+  Existing configurations that set `resolve` inside `alerts { ... }` must remove it.
 
 ### Fixed
 
-- `alerts` configuration block now treats `range`, `step`, and `resolve` as optional
-  and applies their documented defaults (`1d`, `1m`, `5m`).
+- `alerts` configuration block now treats `range` and `step` as optional
+  and applies their documented defaults (`1d`, `1m`).
 - Added missing `$expr` variable alias for templated regexps.
 - Fixed `promql/fragile` not detecting `limitk()` and `limit_ratio()` in alerting rules.
 - `promql/offset` no longer reports false positives when the Prometheus retention flag cannot be parsed.

@@ -9,6 +9,7 @@ grand_parent: Documentation
 This check warns when a division or modulo operation inside an aggregation can produce
 non-finite values (`NaN` or `Inf`), causing the entire aggregation result to become
 non-finite.
+It also checks bitwise operations (`bitand`, `bitor`, `bitxor`) for literal operands that always return `NaN`.
 
 ## How non-finite values appear
 
@@ -66,6 +67,18 @@ error_ratio:sum{cluster="us"} = 0.05 + 0.015 + NaN = NaN
 A single `NaN` or `Inf` value in any input series makes the entire aggregation
 result `NaN` or `Inf`. The two perfectly valid series (`instance="a"` and
 `instance="b"`) are lost because of one bad series.
+
+## Invalid bitwise operands
+
+PromQL bitwise operators (`bitand`, `bitor`, `bitxor`) require non-negative whole numbers.
+If a literal operand is `NaN`, `Inf`, negative, fractional, or too large to represent accurately as a 64-bit float, the result is always `NaN`.
+
+```yaml
+- record: foo
+  expr: my_metric bitand -1
+```
+
+Pint reports a problem for any bitwise operator with an invalid literal operand.
 
 ## Details
 

@@ -10,7 +10,7 @@ This check will try to find alerting rules that might produce flapping alerts.
 
 ## Sampling functions
 
-If you use sampling functions like `topk()` in alerting rules you might end up with flapping alerts.
+If you use sampling functions like `topk()`, `bottomk()`, `limitk()`, or `limit_ratio()` in alerting rules you might end up with flapping alerts.
 Consider this rule:
 
 ```yaml
@@ -22,11 +22,12 @@ The `topk(10, mymetric > 0)` query used here might return a different set of tim
 Different time series will have different labels, and because labels from returned time series are added to the
 alert labels it means that a different set of alerts will fire each time.
 This will cause flapping alerts from this rule.
+If an outer aggregation reduces the result to a fixed set of labels, pint does not report a problem.
 
-## Arithmetic operations between aggregations
+## Arithmetic and bitwise operations between aggregations
 
-If you have an alerting rule that uses two aggregations via metrics from different targets then
-when Prometheus restarts it might cause a false positive alerts.
+If you have an alerting rule that combines two aggregations with an arithmetic or bitwise operator,
+a Prometheus restart can cause false positive alerts when the rule has no `for` duration.
 Consider this rule:
 
 ```yaml

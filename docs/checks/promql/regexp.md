@@ -24,12 +24,18 @@ foo{job=~"bar"}
 
 `job=~"bar"` uses a regexp match but since it matches `job` value to a static string
 there's no need to use a regexp here and `job="bar"` should be used instead.
+The same applies to negative static matchers like `job!~"bar"`, which can use `job!="bar"`.
 
 Example of a query that wouldn't trigger this warning:
 
 ```js
 foo{job=~"bar|baz"}
 ```
+
+This check also warns about unnecessary wildcard matchers:
+
+- `foo{job=~".*"}` matches every value of `job`, including an empty value. Remove the matcher and use `foo`.
+- `foo{job!~".*"}` and `foo{job!~".+"}` match only series without a `job` label. Use `foo{job=""}` instead.
 
 ## Redundant anchors
 

@@ -160,7 +160,7 @@ check "promql/series" {
   lookbackStep            = "5m"
   ignoreMetrics           = [ "(.*)", ... ]
   ignoreMatchingElsewhere = [ "(.*)", ... ]
-  ignoreLabelsValue       = { "...": [ "...", ... ] }
+  ignoreLabelsValue       = { "..." = [ "...", ... ] }
   fallbackTimeout         = "5m"
 }
 ```
@@ -176,9 +176,10 @@ check "promql/series" {
   checks.
   If you have a custom `--query.lookback-delta` flag passed to Prometheus you might want
   to set this option to the same value.
-- `ignoreMetrics` - list of regexp matchers, if a metric is missing from Prometheus
-  but the name matches any of provided regexp matchers then pint will only report a
+- `ignoreMetrics` - list of regexp matchers, if a metric or label value is missing from Prometheus
+  but the metric name matches any of provided regexp matchers then pint will only report a
   warning, instead of a bug level report.
+  This does not apply when the metric exists but a required label name is never present on it.
 - `ignoreMatchingElsewhere` - list of [metric selectors](https://prometheus.io/docs/prometheus/latest/querying/basics/#time-series-selectors), when `promql/series` validates if `foo` is present on Prometheus
   `promA` but it finds it on another Prometheus (`promB`) and the time series found on `promB`
   match any of the selectors specified here, then pint won't report `foo` as missing.
@@ -283,7 +284,7 @@ so pint decides NOT to report that `my_service_errors_total` is missing on `prom
 
 ### min-age
 
-By default this check will report a problem if a metric was present
+By default this check will report a problem if a metric or a series matching a label filter was present
 in Prometheus but disappeared at least two hours ago.
 You can change this duration per Prometheus rule by adding a comment around it.
 Syntax:
@@ -430,6 +431,12 @@ Example:
 # pint disable promql/series(prod)
 ```
 
+You can also disable `promql/series` on all Prometheus servers with a specific tag:
+
+```yaml
+# pint disable promql/series(+tag)
+```
+
 You can also disable `promql/series` for specific metric using
 `# pint disable promql/series($selector)` comment.
 
@@ -485,3 +492,5 @@ Where `$TIMESTAMP` is either [RFC3339](https://www.rfc-editor.org/rfc/rfc3339)
 formatted or `YYYY-MM-DD`.
 Adding this comment will disable `promql/series` *until* `$TIMESTAMP`, after which
 the check will be re-enabled.
+
+If a selector-specific `disable`, `snooze`, or `rule/set` comment does not match any checked selector in the query, pint reports a warning.

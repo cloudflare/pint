@@ -423,8 +423,8 @@ func TestGitLabReporter(t *testing.T) {
 			summary:     reporter.NewSummary([]reporter.Report{fooReport}),
 			mock: httpmock.New(func(s *httpmock.Server) {
 				s.ExpectGet(apiUser).ReturnJSON(gitlab.User{ID: 123})
-				s.ExpectGet(apiOpenMergeRequests).Times(6).
-					ReturnCode(http.StatusInternalServerError).
+				s.ExpectGet(apiOpenMergeRequests).
+					ReturnCode(http.StatusBadRequest).
 					Return("Mock error")
 			}),
 			errorHandler: func(err error) error {
@@ -440,8 +440,8 @@ func TestGitLabReporter(t *testing.T) {
 			maxComments: 50,
 			summary:     reporter.NewSummary([]reporter.Report{fooReport}),
 			mock: httpmock.New(func(s *httpmock.Server) {
-				s.ExpectGet(apiUser).Times(6).
-					ReturnCode(http.StatusInternalServerError).
+				s.ExpectGet(apiUser).
+					ReturnCode(http.StatusBadRequest).
 					Return("Mock error")
 			}),
 			errorHandler: func(err error) error {
@@ -561,12 +561,11 @@ func TestGitLabReporter(t *testing.T) {
 					{IID: 1},
 				})
 				s.ExpectGet(apiVersions(1)).
-					Times(6).
-					ReturnCode(http.StatusBadGateway).
+					ReturnCode(http.StatusBadRequest).
 					ReturnJSON(map[string]string{"error": "Mock error"})
 			}),
 			errorHandler: func(err error) error {
-				if strings.HasSuffix(err.Error(), ": 502 {error: Mock error}") {
+				if strings.HasSuffix(err.Error(), ": 400 {error: Mock error}") {
 					return nil
 				}
 				return err
@@ -881,7 +880,7 @@ Below is the list of checks that were disabled for each Prometheus server define
 				})
 				s.ExpectPut(apiDiscussions(1, false) + "/200").WithBodyJSON(
 					gitlab.ResolveMergeRequestDiscussionOptions{Resolved: new(false)},
-				).Times(6).ReturnCode(http.StatusInternalServerError).Return("Mock error")
+				).ReturnCode(http.StatusBadRequest).Return("Mock error")
 				s.ExpectPost(apiDiscussions(1, false)).WithBodyJSON(gitlab.CreateMergeRequestDiscussionOptions{
 					Body:     discBody("b", "foo error2", "foo details"),
 					Position: discPosition("foo.txt", 2),

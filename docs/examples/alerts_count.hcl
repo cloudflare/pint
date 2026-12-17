@@ -17,9 +17,8 @@ rule {
   }
 
   alerts {
-    range   = "1d"
-    step    = "1m"
-    resolve = "5m"
+    range = "1d"
+    step  = "1m"
   }
 }
 
@@ -33,7 +32,6 @@ rule {
   alerts {
     range    = "1d"
     step     = "1m"
-    resolve  = "5m"
     minCount = 50
     comment  = "This alert would fire 50+ times immediately, narrow the query"
     severity = "bug"

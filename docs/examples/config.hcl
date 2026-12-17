@@ -69,9 +69,8 @@ rule {
 
   # Check how many times each alert would fire in the last 1d.
   alerts {
-    range   = "1d"
-    step    = "1m"
-    resolve = "5m"
+    range = "1d"
+    step  = "1m"
   }
 
   # Validate all links to ensure they point to pages that do exist.

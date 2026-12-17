@@ -61,11 +61,10 @@ func TestGitHubReporter(t *testing.T) {
 			token:       "something",
 			prNum:       123,
 			maxComments: 50,
-			httpHandler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-				time.Sleep(1 * time.Second)
-				_, _ = w.Write([]byte("OK"))
+			httpHandler: http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+				<-r.Context().Done()
 			}),
-			timeout: 100 * time.Millisecond,
+			timeout: 50 * time.Millisecond,
 			error: func(_ string) string {
 				return "failed to list pull request reviews: context deadline exceeded"
 			},

@@ -78,6 +78,14 @@ One way to fix this is to ensure that we join extra labels with the entire
 (service_ready and on (instance) (service_errors == 0)) * on (cluster) group_left(env, location) cluster_info
 ```
 
+This check also detects these issues:
+
+- **Redundant labels**: joining a label with `group_left(...)` or `group_right(...)` when that label is already present on the other side of the query.
+- **Unused labels**: joining a label with `group_left(...)` or `group_right(...)` and then removing it in an outer aggregation without using it.
+- **Unreachable `or` branch**: an `or` expression where the left-hand side always returns a result, so the right-hand side is never used.
+- **Always-empty `unless`**: an `unless` expression where the right-hand side always returns a result, so the query never returns a result.
+- **Impossible static comparisons**: comparisons between known constant values that are always false (for example `vector(0) > 1`), or with `bool` where the result is always `0`.
+
 ## Configuration
 
 This check doesn't have any configuration options.

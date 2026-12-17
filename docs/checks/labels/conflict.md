@@ -44,10 +44,7 @@ global:
 Then making a `/federate` request will return time series with `cluster="staging"` label,
 except for `prometheus_http_requests_total:rate2m` time series which will have `cluster="dev"`
 label from the recording rule, which might cause unexpected inconsistencies.
-
-If both the recording rule and `external_labels` config section uses same label value for the
-`cluster` label then this effectively makes `cluster` label redundant, so in both cases it's
-best to avoid setting labels used in `external_labels` on individual rules.
+Avoid setting labels used in `external_labels` on recording rules.
 
 ### Alerting rules
 
@@ -57,6 +54,7 @@ Any label listed in `external_labels` will be added to all firing alerts.
 Setting `cluster` label on alerting rule will override `external_labels` and
 can cause confusion when alert sent from `cluster="staging"` Prometheus has `cluster="dev"`
 label set.
+If the alerting rule sets the same value as `external_labels`, pint reports the label as redundant.
 
 ## Configuration
 

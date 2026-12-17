@@ -30,36 +30,20 @@ func TestAlertsSettings(t *testing.T) {
 		},
 		{
 			conf: AlertsSettings{
-				Resolve: "7d",
-			},
-		},
-		{
-			conf: AlertsSettings{
-				Range:   "foo",
-				Step:    "1m",
-				Resolve: "5m",
+				Range: "foo",
+				Step:  "1m",
 			},
 			err: errors.New(`not a valid duration string: "foo"`),
 		},
 		{
 			conf: AlertsSettings{
-				Range:   "7d",
-				Step:    "foo",
-				Resolve: "5m",
+				Range: "7d",
+				Step:  "foo",
 			},
 			err: errors.New(`not a valid duration string: "foo"`),
 		},
 		{
 			conf: AlertsSettings{
-				Range:   "7d",
-				Step:    "1m",
-				Resolve: "foo",
-			},
-			err: errors.New(`not a valid duration string: "foo"`),
-		},
-		{
-			conf: AlertsSettings{
-				Resolve:  "7d",
 				Severity: "xxx",
 			},
 			err: errors.New("unknown severity: xxx"),

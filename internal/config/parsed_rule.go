@@ -229,17 +229,13 @@ func parseRule(rule Rule, prometheusServers []*promapi.FailoverGroup, defaultSta
 		if rule.Alerts.Step != "" {
 			qStep, _ = parseDuration(rule.Alerts.Step)
 		}
-		qResolve := time.Minute * 5
-		if rule.Alerts.Resolve != "" {
-			qResolve, _ = parseDuration(rule.Alerts.Resolve)
-		}
 		severity := rule.Alerts.getSeverity(checks.Information)
 		for _, prom := range prometheusServers {
 			rules = append(rules, newParsedRule(
 				rule,
 				defaultStates,
 				checks.AlertsCheckName,
-				checks.NewAlertsCheck(prom, qRange, qStep, qResolve, rule.Alerts.MinCount, rule.Alerts.Comment, severity),
+				checks.NewAlertsCheck(prom, qRange, qStep, rule.Alerts.MinCount, rule.Alerts.Comment, severity),
 				prom.Tags(),
 			))
 		}

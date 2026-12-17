@@ -122,35 +122,41 @@ func (c RangeQueryCheck) Check(ctx context.Context, entry *discovery.Entry, _ []
 func (c RangeQueryCheck) checkSources(expr *parser.PromQLExpr, retention time.Duration, summary, reason string, s Severity) (problems []Problem) {
 	for _, src := range expr.Source() {
 		src.WalkSources(func(src *source.Source, _ *source.Join, _ *source.Unless) {
-			n, ok := source.MostOuterOperation[*promParser.MatrixSelector](src)
-			if !ok {
-				return
+			if n, ok := source.MostOuterOperation[*promParser.MatrixSelector](src); ok && n.Range > retention {
+				problems = append(problems, c.rangeProblem(expr, n, n.Range, summary, reason, s))
 			}
-			if n.Range <= retention {
-				return
+			for _, op := range src.Operations {
+				sq, ok := op.Node.(*promParser.SubqueryExpr)
+				if !ok || sq.Range <= retention {
+					continue
+				}
+				problems = append(problems, c.rangeProblem(expr, sq, sq.Range, summary, reason, s))
 			}
-			problems = append(problems, Problem{
-				Anchor:   AnchorAfter,
-				Lines:    expr.Value.Pos.Lines(),
-				Reporter: c.Reporter(),
-				Summary:  summary,
-				Details:  maybeComment(c.comment),
-				Severity: s,
-				Diagnostics: []diags.Diagnostic{
-					{
-						Message: fmt.Sprintf(
-							"`%s` selector is trying to query Prometheus for %s worth of metrics, but %s",
-							n, model.Duration(n.Range), reason,
-						),
-						Pos:         expr.Value.Pos,
-						Expr:        expr.Query().Expr,
-						FirstColumn: int(n.PositionRange().Start) + 1,
-						LastColumn:  int(n.PositionRange().End),
-						Kind:        diags.Issue,
-					},
-				},
-			})
 		})
 	}
 	return problems
+}
+
+func (c RangeQueryCheck) rangeProblem(expr *parser.PromQLExpr, node promParser.Node, rng time.Duration, summary, reason string, s Severity) Problem {
+	return Problem{
+		Anchor:   AnchorAfter,
+		Lines:    expr.Value.Pos.Lines(),
+		Reporter: c.Reporter(),
+		Summary:  summary,
+		Details:  maybeComment(c.comment),
+		Severity: s,
+		Diagnostics: []diags.Diagnostic{
+			{
+				Message: fmt.Sprintf(
+					"`%s` selector is trying to query Prometheus for %s worth of metrics, but %s",
+					node, model.Duration(rng), reason,
+				),
+				Pos:         expr.Value.Pos,
+				Expr:        expr.Query().Expr,
+				FirstColumn: int(node.PositionRange().Start) + 1,
+				LastColumn:  int(node.PositionRange().End),
+				Kind:        diags.Issue,
+			},
+		},
+	}
 }
