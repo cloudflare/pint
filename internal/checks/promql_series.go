@@ -101,7 +101,8 @@ To fully validate your changes it's best to first deploy the rules that generate
 	SeriesCheckMinAgeDetails          = `You have a comment that tells pint how long a metric can be missing before it warns you about it but this comment is not formatted correctly.
 [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#min-age) to see supported syntax.`
 	SeriesCheckUnusedDisableComment = "One of the `# pint disable promql/series` comments used in this rule doesn't have any effect and won't disable anything. Make sure that the comment targets series that are used in the rule query and are not already ignored.\n[Click here](https://cloudflare.github.io/pint/checks/promql/series.html#how-to-disable-it) to see docs about disable comment syntax."
-	SeriesCheckUnusedRuleSetComment = "One of the `# pint rule/set promql/series` comments used in this rule doesn't have any effect. Make sure that the comment targets series and labels that are used in the rule query and are not already ignored.\n[Click here](https://cloudflare.github.io/pint/checks/promql/series.html#ignorelabel-value) for docs about comment syntax."
+	SeriesCheckUnusedSnoozeComment  = "One of the `# pint snooze ... promql/series` comments used in this rule doesn't have any effect and won't snooze anything. Make sure that the comment targets series that are used in the rule query and are not already ignored.\n[Click here](https://cloudflare.github.io/pint/checks/promql/series.html#how-to-snooze-it) to see docs about snooze comment syntax."
+	SeriesCheckUnusedRuleSetComment = "One of the `# pint rule/set promql/series` comments used in this rule doesn't have any effect. Make sure that the comment uses a supported setting and targets series used in the rule query.\n[Click here](https://cloudflare.github.io/pint/checks/promql/series.html#configuration) for docs about comment syntax."
 )
 
 func NewSeriesCheck(prom *promapi.FailoverGroup) SeriesCheck {
@@ -694,7 +695,7 @@ func (c SeriesCheck) Check(ctx context.Context, entry *discovery.Entry, entries 
 				Anchor:   AnchorAfter,
 				Lines:    expr.Value.Pos.Lines(),
 				Reporter: c.Reporter(),
-				Details:  SeriesCheckCommonProblemDetails,
+				Details:  SeriesCheckCommonProblemDetails + "\n" + SeriesCheckSometimesPresentDetail,
 				Severity: Warning,
 				Summary:  "query on nonexistent series",
 				Diagnostics: []diags.Diagnostic{
@@ -727,11 +728,15 @@ func (c SeriesCheck) Check(ctx context.Context, entry *discovery.Entry, entries 
 		} else {
 			msg = fmt.Sprintf("pint %s comment `%s` doesn't match any selector in this query", comment.kind, comment.match)
 		}
+		details := SeriesCheckUnusedDisableComment
+		if comment.kind == comments.SnoozeComment {
+			details = SeriesCheckUnusedSnoozeComment
+		}
 		problems = append(problems, Problem{
 			Anchor:   AnchorAfter,
 			Lines:    comment.pos.Lines(),
 			Reporter: c.Reporter(),
-			Details:  SeriesCheckUnusedDisableComment,
+			Details:  details,
 			Severity: Warning,
 			Summary:  "invalid comment",
 			Diagnostics: []diags.Diagnostic{

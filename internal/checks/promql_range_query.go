@@ -78,6 +78,7 @@ func (c RangeQueryCheck) Check(ctx context.Context, entry *discovery.Entry, _ []
 			problems, c.checkSources(
 				expr,
 				c.limit,
+				"query range too long",
 				fmt.Sprintf("%s is the maximum allowed range query.", model.Duration(c.limit)),
 				c.severity,
 			)...,
@@ -108,6 +109,7 @@ func (c RangeQueryCheck) Check(ctx context.Context, entry *discovery.Entry, _ []
 		problems, c.checkSources(
 			expr,
 			retention,
+			"query beyond configured retention",
 			fmt.Sprintf("%s is configured to only keep %s of metrics history.", promText(c.prom.Name(), flags.URI),
 				model.Duration(retention)),
 			Warning,
@@ -117,7 +119,7 @@ func (c RangeQueryCheck) Check(ctx context.Context, entry *discovery.Entry, _ []
 	return problems
 }
 
-func (c RangeQueryCheck) checkSources(expr *parser.PromQLExpr, retention time.Duration, reason string, s Severity) (problems []Problem) {
+func (c RangeQueryCheck) checkSources(expr *parser.PromQLExpr, retention time.Duration, summary, reason string, s Severity) (problems []Problem) {
 	for _, src := range expr.Source() {
 		src.WalkSources(func(src *source.Source, _ *source.Join, _ *source.Unless) {
 			n, ok := source.MostOuterOperation[*promParser.MatrixSelector](src)
@@ -131,7 +133,7 @@ func (c RangeQueryCheck) checkSources(expr *parser.PromQLExpr, retention time.Du
 				Anchor:   AnchorAfter,
 				Lines:    expr.Value.Pos.Lines(),
 				Reporter: c.Reporter(),
-				Summary:  "query beyond configured retention",
+				Summary:  summary,
 				Details:  maybeComment(c.comment),
 				Severity: s,
 				Diagnostics: []diags.Diagnostic{

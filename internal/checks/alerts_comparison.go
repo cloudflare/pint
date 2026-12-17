@@ -9,9 +9,9 @@ import (
 
 const (
 	ComparisonCheckName    = "alerts/comparison"
-	ComparisonCheckDetails = `Prometheus alerting rules fire for every time series returned by the query.
+	ComparisonCheckDetails = `Prometheus alerting rules fire one alert for each result returned by the query.
 Unless you want an alert to always fire, add a comparison operator (for example ` + "`up == 0`" + ` or ` + "`rate(error_total[2m]) > 0`" + `) so the query only returns results when the alert condition is met.`
-	ComparisonCheckBoolDetails = `Prometheus alerting rules fire for every time series returned by the query.
+	ComparisonCheckBoolDetails = `Prometheus alerting rules fire one alert for each result returned by the query.
 The [bool modifier](https://prometheus.io/docs/prometheus/latest/querying/operators/#comparison-binary-operators) makes a comparison return ` + "`0`" + ` or ` + "`1`" + ` instead of filtering out non-matching series, so every input series produces a result.
 Remove the ` + "`bool`" + ` modifier or add another comparison (for example ` + "`== 1`" + `) so the query only returns results when the alert condition is met.`
 )

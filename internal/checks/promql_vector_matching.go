@@ -21,9 +21,9 @@ import (
 
 const (
 	VectorMatchingCheckName    = "promql/vector_matching"
-	VectorMatchingCheckDetails = `Trying to match two different time series together will only work if both have the exact same set of labels.
-You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-[Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.`
+	VectorMatchingCheckDetails = `Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+You can match time series with different labels using vector matching modifiers.
+See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.`
 )
 
 func NewVectorMatchingCheck(prom *promapi.FailoverGroup) VectorMatchingCheck {

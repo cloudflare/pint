@@ -475,8 +475,9 @@
   problem:
     reporter: promql/series
     summary: query on nonexistent series
-    details: '[Click here](https://cloudflare.github.io/pint/checks/promql/series.html#common-problems)
-      to see a list of common problems that might cause this.'
+    details: |-
+      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#common-problems) to see a list of common problems that might cause this.
+      If this metric is expected to exist only under certain conditions, you might want to add a `# pint disable promql/series(...)` comment to avoid pint reports when it's missing. [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#how-to-disable-it) for docs about disable comment syntax.
     diagnostics:
     - message: The `found` metric is only sometimes present on `prom` Prometheus server
         at https://simple.example.com with an average life span of 5m in the last
@@ -505,8 +506,9 @@
   problem:
     reporter: promql/series
     summary: query on nonexistent series
-    details: '[Click here](https://cloudflare.github.io/pint/checks/promql/series.html#common-problems)
-      to see a list of common problems that might cause this.'
+    details: |-
+      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#common-problems) to see a list of common problems that might cause this.
+      If this metric is expected to exist only under certain conditions, you might want to add a `# pint disable promql/series(...)` comment to avoid pint reports when it's missing. [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#how-to-disable-it) for docs about disable comment syntax.
     diagnostics:
     - message: The `found` metric is only sometimes present on `prom` Prometheus server
         at https://simple.example.com with an average life span of 1d5m in the last
@@ -535,8 +537,9 @@
   problem:
     reporter: promql/series
     summary: query on nonexistent series
-    details: '[Click here](https://cloudflare.github.io/pint/checks/promql/series.html#common-problems)
-      to see a list of common problems that might cause this.'
+    details: |-
+      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#common-problems) to see a list of common problems that might cause this.
+      If this metric is expected to exist only under certain conditions, you might want to add a `# pint disable promql/series(...)` comment to avoid pint reports when it's missing. [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#how-to-disable-it) for docs about disable comment syntax.
     diagnostics:
     - message: The `found` metric is only sometimes present on `prom` Prometheus server
         at https://simple.example.com with an average life span of 1d5m in the last
@@ -689,8 +692,8 @@
     reporter: promql/series
     summary: invalid comment
     details: |-
-      One of the `# pint rule/set promql/series` comments used in this rule doesn't have any effect. Make sure that the comment targets series and labels that are used in the rule query and are not already ignored.
-      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#ignorelabel-value) for docs about comment syntax.
+      One of the `# pint rule/set promql/series` comments used in this rule doesn't have any effect. Make sure that the comment uses a supported setting and targets series used in the rule query.
+      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#configuration) for docs about comment syntax.
     diagnostics:
     - message: pint rule/set comment `promql/series(bar) min-age 5d` doesn't match
         any label matcher in this query
@@ -860,8 +863,8 @@
     reporter: promql/series
     summary: invalid comment
     details: |-
-      One of the `# pint rule/set promql/series` comments used in this rule doesn't have any effect. Make sure that the comment targets series and labels that are used in the rule query and are not already ignored.
-      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#ignorelabel-value) for docs about comment syntax.
+      One of the `# pint rule/set promql/series` comments used in this rule doesn't have any effect. Make sure that the comment uses a supported setting and targets series used in the rule query.
+      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#configuration) for docs about comment syntax.
     diagnostics:
     - message: pint rule/set comment `promql/series(foo{job="bob"}) ignore/label-value
         error` doesn't match any label matcher in this query
@@ -1155,8 +1158,9 @@
   problem:
     reporter: promql/series
     summary: query on nonexistent series
-    details: '[Click here](https://cloudflare.github.io/pint/checks/promql/series.html#common-problems)
-      to see a list of common problems that might cause this.'
+    details: |-
+      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#common-problems) to see a list of common problems that might cause this.
+      If this metric is expected to exist only under certain conditions, you might want to add a `# pint disable promql/series(...)` comment to avoid pint reports when it's missing. [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#how-to-disable-it) for docs about disable comment syntax.
     diagnostics:
     - message: The `sometimes` metric is only sometimes present on `prom` Prometheus
         server at https://simple.example.com with an average life span of 35m in the
@@ -2353,8 +2357,8 @@
     reporter: promql/series
     summary: invalid comment
     details: |-
-      One of the `# pint disable promql/series` comments used in this rule doesn't have any effect and won't disable anything. Make sure that the comment targets series that are used in the rule query and are not already ignored.
-      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#how-to-disable-it) to see docs about disable comment syntax.
+      One of the `# pint snooze ... promql/series` comments used in this rule doesn't have any effect and won't snooze anything. Make sure that the comment targets series that are used in the rule query and are not already ignored.
+      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#how-to-snooze-it) to see docs about snooze comment syntax.
     diagnostics:
     - message: pint snooze comment `promql/series(notfound{job=foo})` doesn't match
         any selector in this query
@@ -2443,8 +2447,8 @@
     reporter: promql/series
     summary: invalid comment
     details: |-
-      One of the `# pint disable promql/series` comments used in this rule doesn't have any effect and won't disable anything. Make sure that the comment targets series that are used in the rule query and are not already ignored.
-      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#how-to-disable-it) to see docs about disable comment syntax.
+      One of the `# pint snooze ... promql/series` comments used in this rule doesn't have any effect and won't snooze anything. Make sure that the comment targets series that are used in the rule query and are not already ignored.
+      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#how-to-snooze-it) to see docs about snooze comment syntax.
     diagnostics:
     - message: pint snooze comment `promql/series(notfound{job="bob"})` doesn't match
         any selector in this query
@@ -2834,8 +2838,8 @@
     reporter: promql/series
     summary: invalid comment
     details: |-
-      One of the `# pint rule/set promql/series` comments used in this rule doesn't have any effect. Make sure that the comment targets series and labels that are used in the rule query and are not already ignored.
-      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#ignorelabel-value) for docs about comment syntax.
+      One of the `# pint rule/set promql/series` comments used in this rule doesn't have any effect. Make sure that the comment uses a supported setting and targets series used in the rule query.
+      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#configuration) for docs about comment syntax.
     diagnostics:
     - message: pint rule/set comment `promql/series(mymetric) ignore/label-value type`
         doesn't match any label matcher in this query
@@ -2867,8 +2871,8 @@
     reporter: promql/series
     summary: invalid comment
     details: |-
-      One of the `# pint rule/set promql/series` comments used in this rule doesn't have any effect. Make sure that the comment targets series and labels that are used in the rule query and are not already ignored.
-      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#ignorelabel-value) for docs about comment syntax.
+      One of the `# pint rule/set promql/series` comments used in this rule doesn't have any effect. Make sure that the comment uses a supported setting and targets series used in the rule query.
+      [Click here](https://cloudflare.github.io/pint/checks/promql/series.html#configuration) for docs about comment syntax.
     diagnostics:
     - message: pint rule/set comment `promql/series(mymetric) ignore/label-value type`
         doesn't match any label matcher in this query

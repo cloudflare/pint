@@ -17,9 +17,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
         returns labels: `[instance, job]`, which don''t match the right hand side.
@@ -176,9 +176,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
         returns labels: `[instance, job]`.'
@@ -237,9 +237,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
         returns labels: `[instance, job]`, which don''t match the right hand side.
@@ -293,9 +293,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
         returns labels: `[instance, job, notfound]`, which don''t match the right
@@ -343,9 +343,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: Using `on(cluster)` won't produce any results on `prom` Prometheus
         server at https://simple.example.com because [series returned by this query](https://simple.example.com/query?g0.expr=max+by+%28cluster%2C+env%29+%28increase%28error_total%5B10m%5D%29%29&&g0.tab=table)
@@ -377,9 +377,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: Using `on(app_name)` won't produce any results on `prom` Prometheus
         server at https://simple.example.com because [series returned by this query](https://simple.example.com/query?g0.expr=%28memory_bytes+%2F+ignoring+%28job%29+memory_limit%29&&g0.tab=table)
@@ -413,9 +413,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
         returns labels: `[instance, job, notfound]`, which don''t match the right
@@ -487,9 +487,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: Using `on(notfound)` won't produce any results on `prom` Prometheus
         server at https://simple.example.com because [series returned from both sides
@@ -522,9 +522,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: Using `on(notfound)` won't produce any results on `prom` Prometheus
         server at https://simple.example.com because [series returned by this query](https://simple.example.com/query?g0.expr=foo&&g0.tab=table)
@@ -556,9 +556,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: Using `on(notfound)` won't produce any results on `prom` Prometheus
         server at https://simple.example.com because [series returned by this query](https://simple.example.com/query?g0.expr=bar&&g0.tab=table)
@@ -628,9 +628,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
         returns labels: `[instance, job, notfound]`, which don''t match the right
@@ -669,9 +669,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: 'The left hand side of the query on `prom` Prometheus server at https://simple.example.com
         returns labels: `[instance, job, notfound]`, which don''t match the right
@@ -716,9 +716,9 @@
     reporter: promql/vector_matching
     summary: impossible binary operation
     details: |-
-      Trying to match two different time series together will only work if both have the exact same set of labels.
-      You can match time series with different labels by using special keywords and follow the rules set by PromQL.
-      [Click here](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) to read PromQL documentation that explains it.
+      Trying to match two different time series together will only work if both have the exact same set of labels and label values.
+      You can match time series with different labels using vector matching modifiers.
+      See [PromQL vector matching documentation](https://prometheus.io/docs/prometheus/latest/querying/operators/#vector-matching) for details.
     diagnostics:
     - message: The left hand side uses `{job="a"}` while the right hand side uses
         `{job="b"}`, this will never match.

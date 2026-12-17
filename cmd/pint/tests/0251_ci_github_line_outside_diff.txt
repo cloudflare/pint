@@ -113,7 +113,7 @@ body: |-
 
   This query doesn't have any condition and so this alert will always fire if it matches anything.
 
-  Prometheus alerting rules fire for every time series returned by the query.
+  Prometheus alerting rules fire one alert for each result returned by the query.
   Unless you want an alert to always fire, add a comparison operator (for example `up == 0` or `rate(error_total[2m]) > 0`) so the query only returns results when the alert condition is met.
 
   </details>

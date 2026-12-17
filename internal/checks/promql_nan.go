@@ -91,10 +91,14 @@ func (c NaNCheck) Check(_ context.Context, entry *discovery.Entry, entries []*di
 					return
 				}
 			}
-			if divisorPos, ok := c.findUnsafeDivisor(s, true); ok {
+			if divisorPos, op, ok := c.findUnsafeDivisor(s, true); ok {
 				divisor := source.GetQueryFragment(expr.Value.Value, divisorPos)
 				msg := "This aggregation can return NaN or Inf if any series for `" + divisor + "` evaluates to zero."
-				problems = append(problems, c.reportProblem(expr, "unsafe division in aggregation", NaNCheckDetails, msg, divisorPos))
+				summary := "unsafe division in aggregation"
+				if op == promParser.MOD {
+					summary = "unsafe modulo in aggregation"
+				}
+				problems = append(problems, c.reportProblem(expr, summary, NaNCheckDetails, msg, divisorPos))
 				return
 			}
 			problems = append(problems, c.checkRecordingRules(expr, s, recordingRulesByName)...)
@@ -275,7 +279,7 @@ func (c NaNCheck) collectSelectorNames(s *source.Source) map[string]bool {
 // aggregation. In that case a top-level `foo / bar` in the recording rule is
 // still unsafe, because the aggregation using the recording rule will consume
 // its result.
-func (c NaNCheck) findUnsafeDivisor(s *source.Source, skipTopLevelJoin bool) (posrange.PositionRange, bool) {
+func (c NaNCheck) findUnsafeDivisor(s *source.Source, skipTopLevelJoin bool) (posrange.PositionRange, promParser.ItemType, bool) {
 	for _, j := range s.Joins {
 		if j.Op != promParser.DIV && j.Op != promParser.MOD {
 			continue
@@ -290,9 +294,9 @@ func (c NaNCheck) findUnsafeDivisor(s *source.Source, skipTopLevelJoin bool) (po
 			continue
 		}
 		if vs, ok := source.MostOuterOperation[*promParser.VectorSelector](j.Src); ok {
-			return vs.PosRange, true
+			return vs.PosRange, j.Op, true
 		}
-		return j.Src.Position, true
+		return j.Src.Position, j.Op, true
 	}
 	for _, ind := range s.Indirect {
 		if ind.Op != promParser.DIV && ind.Op != promParser.MOD {
@@ -304,21 +308,21 @@ func (c NaNCheck) findUnsafeDivisor(s *source.Source, skipTopLevelJoin bool) (po
 				continue
 			}
 			vs, _ := source.MostOuterOperation[*promParser.VectorSelector](s)
-			return vs.PosRange, true
+			return vs.PosRange, ind.Op, true
 		}
 		if c.safeDivisorSource(ind.Src) {
 			continue
 		}
-		return ind.Src.Position, true
+		return ind.Src.Position, ind.Op, true
 	}
-	return posrange.PositionRange{}, false
+	return posrange.PositionRange{}, 0, false
 }
 
 func (c NaNCheck) sourceHasUnsafeDivision(expr *parser.PromQLExpr) bool {
 	for _, src := range expr.Source() {
 		var found bool
 		src.WalkSources(func(s *source.Source, _ *source.Join, _ *source.Unless) {
-			if _, ok := c.findUnsafeDivisor(s, false); ok {
+			if _, _, ok := c.findUnsafeDivisor(s, false); ok {
 				found = true
 			}
 		})
