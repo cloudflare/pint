@@ -1,0 +1,11 @@
+! exec pint --log-format=invalid --no-color lint rules
+! stdout .
+stderr 'ERROR Execution completed with error\(s\) err="failed to set log format: \\"invalid\\" is not a valid log format"'
+
+! exec pint --log-format=invalid --no-color config
+! stdout .
+stderr 'ERROR Execution completed with error\(s\) err="failed to set log format: \\"invalid\\" is not a valid log format"'
+
+! exec pint --log-format=invalid --no-color parse 'foo'
+! stdout .
+stderr 'ERROR Execution completed with error\(s\) err="failed to set log format: \\"invalid\\" is not a valid log format"'

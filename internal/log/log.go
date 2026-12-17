@@ -7,11 +7,29 @@ import (
 	"strings"
 )
 
+type Format string
+
+const (
+	FormatText Format = "text"
+	FormatJSON Format = "json"
+)
+
+func ParseFormat(s string) (Format, error) {
+	switch Format(s) {
+	case FormatText:
+		return FormatText, nil
+	case FormatJSON:
+		return FormatJSON, nil
+	default:
+		return FormatText, fmt.Errorf("%q is not a valid log format", s)
+	}
+}
+
 var Level = &slog.LevelVar{}
 
-func Setup(level slog.Level, noColor bool) {
+func Setup(level slog.Level, format Format, noColor bool) {
 	Level.Set(level.Level())
-	logger := slog.New(newHandler(os.Stderr, Level.Level(), noColor))
+	logger := slog.New(newHandler(os.Stderr, Level.Level(), format, noColor))
 	slog.SetDefault(logger)
 }
 
