@@ -72,7 +72,8 @@ func TestQueryCacheGetAndSet(t *testing.T) {
 func TestQueryCachePurgeZeroTTL(t *testing.T) {
 	const maxSize = 100
 	mockErr := errors.New("Fake Error")
-	cache := newQueryCache(time.Minute, time.Now)
+	now := time.Unix(100, 0)
+	cache := newQueryCache(time.Minute, func() time.Time { return now })
 
 	var i uint64
 	for i = 1; i <= maxSize; i++ {
@@ -82,7 +83,7 @@ func TestQueryCachePurgeZeroTTL(t *testing.T) {
 	require.Len(t, cache.entries, 100)
 	require.Equal(t, 0, cache.evictions)
 
-	time.Sleep(time.Second)
+	now = now.Add(time.Second)
 
 	cache.gc()
 	require.Len(t, cache.entries, 100)
@@ -137,7 +138,8 @@ func TestQueryCacheGetExpiredEntryIsMiss(t *testing.T) {
 
 func TestQueryCacheEvictMaxStale(t *testing.T) {
 	mockErr := errors.New("Fake Error")
-	cache := newQueryCache(time.Second, time.Now)
+	now := time.Unix(100, 0)
+	cache := newQueryCache(time.Second, func() time.Time { return now })
 
 	var i, j uint64
 	for i = 1; i <= 100; i++ {
@@ -153,7 +155,7 @@ func TestQueryCacheEvictMaxStale(t *testing.T) {
 	require.Len(t, cache.entries, 100)
 	require.Equal(t, 0, cache.evictions)
 
-	time.Sleep(time.Second + time.Millisecond*100)
+	now = now.Add(time.Second + time.Millisecond*100)
 	for i = 1; i <= 50; i++ {
 		_, _ = cache.get(i, "/foo")
 	}

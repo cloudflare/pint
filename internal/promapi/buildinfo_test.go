@@ -41,14 +41,19 @@ func TestBuildInfo(t *testing.T) {
 		{
 			name:    "connection timeout",
 			timeout: time.Millisecond * 10,
+			ctx: func(t *testing.T) context.Context {
+				ctx, cancel := context.WithTimeout(t.Context(), time.Millisecond*10)
+				t.Cleanup(cancel)
+				return ctx
+			},
 			assertErr: func(t *testing.T, err error) {
 				require.EqualError(t, err, "connection timeout")
 			},
 			mock: httpmock.New(func(s *httpmock.Server) {
 				s.ExpectGet(promapi.APIPathBuildInfo).
-					Run(func(_ *http.Request) ([]byte, error) {
-						time.Sleep(time.Second * 2)
-						return []byte(`{"status":"success","data":{"version":"2.49.0","revision":"abc","branch":"HEAD","buildUser":"","buildDate":"","goVersion":"go1.21"}}`), nil
+					Run(func(r *http.Request) ([]byte, error) {
+						<-r.Context().Done()
+						return nil, nil
 					}).
 					UnlimitedTimes()
 			}),
