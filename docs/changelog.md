@@ -58,6 +58,8 @@
   `labels`.
 - `promql/features` no longer reports colon-separated grouping and matching label
   names as requiring `--enable-feature=promql-unquoted-utf8-names`.
+- [promql/range_query](checks/promql/range_query.md) now checks subquery ranges
+  in addition to range vector selectors.
 
 ## v0.90.0
 

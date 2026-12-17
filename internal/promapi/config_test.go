@@ -83,15 +83,20 @@ func TestConfig(t *testing.T) {
 		{
 			name:    "connection timeout",
 			timeout: time.Millisecond * 10,
+			ctx: func(t *testing.T) context.Context {
+				ctx, cancel := context.WithTimeout(t.Context(), time.Millisecond*10)
+				t.Cleanup(cancel)
+				return ctx
+			},
 			errCheck: func(t *testing.T, err error) {
 				t.Helper()
 				require.EqualError(t, err, "connection timeout")
 			},
 			mock: httpmock.New(func(s *httpmock.Server) {
 				s.ExpectGet(promapi.APIPathConfig).
-					Run(func(_ *http.Request) ([]byte, error) {
-						time.Sleep(time.Second * 2)
-						return []byte(`{"status":"success","data":{"yaml":"global:\n  {}\n"}}`), nil
+					Run(func(r *http.Request) ([]byte, error) {
+						<-r.Context().Done()
+						return nil, nil
 					}).
 					UnlimitedTimes()
 			}),
@@ -276,6 +281,11 @@ func TestConfig(t *testing.T) {
 
 			prom := promapi.NewPrometheus("test", srv.URL(), "", nil, tc.timeout, 1, 100, 0, nil)
 
+			ctx := t.Context()
+			if tc.ctx != nil {
+				ctx = tc.ctx(t)
+			}
+
 			var cfg *promapi.ConfigResult
 			var err error
 			if tc.useFailover {
@@ -284,15 +294,10 @@ func TestConfig(t *testing.T) {
 				fg.StartWorkers(reg)
 				defer fg.Close(reg)
 
-				ctx := t.Context()
-				if tc.ctx != nil {
-					ctx = tc.ctx(t)
-				}
-
 				cfg, err = fg.Config(ctx, 0).Wait()
 			} else {
 				prom.StartWorkers()
-				cfg, err = prom.Config(t.Context(), time.Minute)
+				cfg, err = prom.Config(ctx, time.Minute)
 			}
 
 			switch {

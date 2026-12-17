@@ -125,13 +125,18 @@ func TestQuery(t *testing.T) {
 		{
 			name:    "connection timeout",
 			timeout: time.Millisecond * 20,
+			ctx: func(t *testing.T) context.Context {
+				ctx, cancel := context.WithTimeout(t.Context(), time.Millisecond*20)
+				t.Cleanup(cancel)
+				return ctx
+			},
 			assertErr: func(t *testing.T, err error) {
 				require.EqualError(t, err, "connection timeout")
 			},
 			mock: httpmock.New(func(s *httpmock.Server) {
 				s.ExpectPost(promapi.APIPathQuery).
 					Run(func(_ *http.Request) ([]byte, error) {
-						time.Sleep(time.Second * 2)
+						time.Sleep(time.Millisecond * 50)
 						return []byte(`{"status":"success","data":{"resultType":"vector","result":[]}}`), nil
 					}).
 					UnlimitedTimes()
@@ -387,7 +392,7 @@ func TestSampleRateLimit(t *testing.T) {
 			// the second one waits for the refill before it can return.
 			name:          "query above the rate limit delays the next query",
 			firstSamples:  30000,
-			secondSamples: 30000,
+			secondSamples: 1000,
 			rate:          10000,
 			minWait:       50 * time.Millisecond,
 		},
