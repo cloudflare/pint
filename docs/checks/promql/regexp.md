@@ -35,7 +35,8 @@ foo{job=~"bar|baz"}
 This check also warns about unnecessary wildcard matchers:
 
 - `foo{job=~".*"}` matches every value of `job`, including an empty value. Remove the matcher and use `foo`.
-- `foo{job!~".*"}` and `foo{job!~".+"}` match only series without a `job` label. Use `foo{job=""}` instead.
+- `foo{job!~".*"}` never matches any series because `.*` also matches an empty value.
+- `foo{job!~".+"}` matches only series without a `job` label. Use `foo{job=""}` instead.
 
 ## Redundant anchors
 
