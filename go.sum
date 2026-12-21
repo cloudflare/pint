@@ -237,8 +237,8 @@ github.com/zclconf/go-cty v1.20.1 h1:dZONLwdUb4O7Q9GhXgPBhIDBrPxuIhP1JaHy9MXGGJQ
 github.com/zclconf/go-cty v1.20.1/go.mod h1:12W89jGn3JCOIQi7infWr9m80rOkb5RNYJqXMZcN4c8=
 github.com/zclconf/go-cty-debug v0.0.0-20240509010212-0d6042c53940 h1:4r45xpDWB6ZMSMNJFMOjqrGHynW3DIBuR2H9j0ug+Mo=
 github.com/zclconf/go-cty-debug v0.0.0-20240509010212-0d6042c53940/go.mod h1:CmBdvvj3nqzfzJ6nTCIwDTPZ56aVGvDrmztiO5g3qrM=
-gitlab.com/gitlab-org/api/client-go/v3 v3.69.0 h1:+QXJQEw1QILSqSatpAyPo3ICpR/VFhTDaETET2aNEBc=
-gitlab.com/gitlab-org/api/client-go/v3 v3.69.0/go.mod h1:JRH0Gln7L+cJ1yXdSTRKBKgdFUskvCog3Q5EpJBvh78=
+gitlab.com/gitlab-org/api/client-go/v3 v3.70.0 h1:uRt+dLl1wayT1al01mMe2TUl+L2CwZw8Tp7WkYnVC8M=
+gitlab.com/gitlab-org/api/client-go/v3 v3.70.0/go.mod h1:JRH0Gln7L+cJ1yXdSTRKBKgdFUskvCog3Q5EpJBvh78=
 go.nhat.io/httpmock v0.12.1 h1:TQlfppf0zM0FHH1N/wswJLZQ0ceaa/gatOxSgBQnfpQ=
 go.nhat.io/httpmock v0.12.1/go.mod h1:IiaeSIPDqGNawUjQkAhbnPIUFsZVm8DRX0NGbAHwa9I=
 go.nhat.io/matcher/v2 v2.0.0 h1:W+rbHi0hKuZHtOQH4U5g+KwyKyfVioIxrxjoGRcUETE=

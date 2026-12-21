@@ -18,7 +18,7 @@ require (
 	github.com/stretchr/testify v1.12.1
 	github.com/urfave/cli/v3 v3.15.2
 	github.com/zclconf/go-cty v1.20.1
-	gitlab.com/gitlab-org/api/client-go/v3 v3.69.0
+	gitlab.com/gitlab-org/api/client-go/v3 v3.70.0
 	go.nhat.io/httpmock v0.12.1
 	go.uber.org/ratelimit v0.3.1
 	go.yaml.in/yaml/v4 v4.0.0
